@@ -1,96 +1,97 @@
 /* =========================
    Theme Tokens — OKLCH Hue-Driven Palette + M3 Expressive
-   Default: Uji Matcha (hue: 137) & Yuzu Tea (tertiary: 86)
+   Default: Wind Barley (hue: 102), Dusk Horizon (tertiary: 14) & Twilight Slate (sky: 278)
    ========================= */
 
 :root {
-  --hue-primary: 137;
-  --hue-tertiary: calc(var(--hue-primary) - 51);
+  --hue-primary: 102;
+  --hue-tertiary: 14;
+  --hue-sky: calc(var(--hue-primary) + 176);
 
-  --background: oklch(0.98 0.012 calc(var(--hue-primary) - 29));
-  --foreground: oklch(0.22 0.032 calc(var(--hue-primary) + 1));
+  --background: oklch(0.972 0.009 calc(var(--hue-primary) - 14));
+  --foreground: oklch(0.225 0.016 var(--hue-sky));
 
-  --primary: oklch(0.54 0.165 var(--hue-primary));
-  --primary-foreground: oklch(0.99 0.008 calc(var(--hue-primary) - 22));
-  --primary-container: oklch(0.915 0.088 calc(var(--hue-primary) - 7));
-  --on-primary-container: oklch(0.26 0.075 calc(var(--hue-primary) + 1));
+  --primary: oklch(0.495 0.095 var(--hue-primary));
+  --primary-foreground: oklch(0.985 0.008 calc(var(--hue-primary) - 12));
+  --primary-container: oklch(0.912 0.044 calc(var(--hue-primary) - 4));
+  --on-primary-container: oklch(0.265 0.048 calc(var(--hue-primary) + 2));
 
-  --tertiary: oklch(0.64 0.145 var(--hue-tertiary));
-  --tertiary-container: oklch(0.935 0.082 calc(var(--hue-tertiary) + 10));
-  --on-tertiary-container: oklch(0.32 0.075 calc(var(--hue-tertiary) - 2));
+  --tertiary: oklch(0.555 0.082 var(--hue-tertiary));
+  --tertiary-container: oklch(0.924 0.032 calc(var(--hue-tertiary) + 4));
+  --on-tertiary-container: oklch(0.305 0.048 calc(var(--hue-tertiary) - 2));
 
-  --muted: oklch(0.942 0.022 calc(var(--hue-primary) - 15));
-  --muted-foreground: oklch(0.45 0.038 calc(var(--hue-primary) - 3));
+  --muted: oklch(0.938 0.012 calc(var(--hue-primary) - 16));
+  --muted-foreground: oklch(0.46 0.018 calc(var(--hue-sky) - 4));
 
-  --accent: oklch(0.905 0.068 calc(var(--hue-primary) - 4));
-  --accent-foreground: oklch(0.23 0.042 calc(var(--hue-primary) + 1));
+  --accent: oklch(0.905 0.034 calc(var(--hue-primary) - 6));
+  --accent-foreground: oklch(0.24 0.026 calc(var(--hue-primary) + 2));
 
-  --border: oklch(0.875 0.032 calc(var(--hue-primary) - 11));
+  --border: oklch(0.87 0.014 calc(var(--hue-primary) - 14));
 
-  --card: oklch(0.994 0.008 calc(var(--hue-primary) - 27));
-  --card-foreground: oklch(0.22 0.032 calc(var(--hue-primary) + 1));
+  --card: oklch(0.99 0.006 calc(var(--hue-primary) - 14));
+  --card-foreground: oklch(0.225 0.016 var(--hue-sky));
 
   /* Shiki Syntax Highlighting — OKLCH Hue-Driven Dynamic Palette */
   --astro-code-foreground: var(--card-foreground);
   --astro-code-background: var(--card);
-  --astro-code-token-comment: oklch(0.54 0.020 calc(var(--hue-primary) + 8));
-  --astro-code-token-punctuation: oklch(0.48 0.018 calc(var(--hue-primary) + 6));
-  --astro-code-token-function: oklch(0.46 0.135 calc(var(--hue-primary) + 15));
-  --astro-code-token-constant: oklch(0.46 0.135 calc(var(--hue-primary) + 65));
-  --astro-code-token-keyword: oklch(0.46 0.145 calc(var(--hue-primary) + 145));
-  --astro-code-token-string: oklch(0.48 0.130 calc(var(--hue-primary) - 125));
-  --astro-code-token-string-expression: oklch(0.48 0.130 calc(var(--hue-primary) - 95));
-  --astro-code-token-parameter: oklch(0.45 0.085 calc(var(--hue-primary) - 45));
+  --astro-code-token-comment: oklch(0.54 0.016 var(--hue-sky));
+  --astro-code-token-punctuation: oklch(0.47 0.015 var(--hue-sky));
+  --astro-code-token-function: oklch(0.47 0.098 calc(var(--hue-primary) + 18));
+  --astro-code-token-constant: oklch(0.46 0.092 calc(var(--hue-sky) - 22));
+  --astro-code-token-keyword: oklch(0.48 0.105 var(--hue-tertiary));
+  --astro-code-token-string: oklch(0.46 0.095 calc(var(--hue-primary) + 42));
+  --astro-code-token-string-expression: oklch(0.47 0.095 calc(var(--hue-primary) - 24));
+  --astro-code-token-parameter: oklch(0.47 0.072 calc(var(--hue-tertiary) + 32));
   --astro-code-token-link: var(--primary);
-  --astro-code-token-inserted: oklch(0.48 0.145 148);
-  --astro-code-token-deleted: oklch(0.50 0.165 24);
-  --astro-code-token-changed: oklch(0.52 0.145 75);
+  --astro-code-token-inserted: oklch(0.48 0.115 142);
+  --astro-code-token-deleted: oklch(0.5 0.135 20);
+  --astro-code-token-changed: oklch(0.52 0.105 82);
 
   --radius: 0.75rem;
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-spring-soft: cubic-bezier(0.22, 1.28, 0.36, 1);
 }
 
-/* Dark Mode */
+/* Dark Mode — Twilight Sky & Golden Barley */
 .dark {
-  --background: oklch(0.18 0.018 calc(var(--hue-primary) + 1));
-  --foreground: oklch(0.94 0.016 calc(var(--hue-primary) - 25));
+  --background: oklch(0.195 0.013 var(--hue-sky));
+  --foreground: oklch(0.935 0.012 calc(var(--hue-primary) - 12));
 
-  --primary: oklch(0.80 0.165 calc(var(--hue-primary) - 3));
-  --primary-foreground: oklch(0.17 0.028 calc(var(--hue-primary) + 1));
-  --primary-container: oklch(0.31 0.075 calc(var(--hue-primary) - 1));
-  --on-primary-container: oklch(0.92 0.095 calc(var(--hue-primary) - 7));
+  --primary: oklch(0.795 0.096 calc(var(--hue-primary) - 4));
+  --primary-foreground: oklch(0.175 0.02 calc(var(--hue-primary) + 4));
+  --primary-container: oklch(0.305 0.046 var(--hue-primary));
+  --on-primary-container: oklch(0.918 0.056 calc(var(--hue-primary) - 6));
 
-  --tertiary: oklch(0.84 0.135 calc(var(--hue-tertiary) + 6));
-  --tertiary-container: oklch(0.33 0.068 calc(var(--hue-tertiary) + 2));
-  --on-tertiary-container: oklch(0.95 0.085 calc(var(--hue-tertiary) + 10));
+  --tertiary: oklch(0.79 0.066 calc(var(--hue-tertiary) + 4));
+  --tertiary-container: oklch(0.315 0.036 var(--hue-tertiary));
+  --on-tertiary-container: oklch(0.928 0.034 calc(var(--hue-tertiary) + 6));
 
-  --muted: oklch(0.255 0.024 calc(var(--hue-primary) - 1));
-  --muted-foreground: oklch(0.73 0.036 calc(var(--hue-primary) - 9));
+  --muted: oklch(0.255 0.015 calc(var(--hue-sky) + 2));
+  --muted-foreground: oklch(0.745 0.016 calc(var(--hue-primary) - 12));
 
-  --accent: oklch(0.295 0.058 calc(var(--hue-primary) - 2));
-  --accent-foreground: oklch(0.95 0.025 calc(var(--hue-primary) - 15));
+  --accent: oklch(0.29 0.032 calc(var(--hue-primary) - 2));
+  --accent-foreground: oklch(0.94 0.016 calc(var(--hue-primary) - 10));
 
-  --border: oklch(0.31 0.028 calc(var(--hue-primary) - 1));
+  --border: oklch(0.325 0.016 calc(var(--hue-sky) + 2));
 
-  --card: oklch(0.22 0.022 calc(var(--hue-primary) + 1));
-  --card-foreground: oklch(0.94 0.016 calc(var(--hue-primary) - 25));
+  --card: oklch(0.232 0.014 var(--hue-sky));
+  --card-foreground: oklch(0.935 0.012 calc(var(--hue-primary) - 12));
 
   /* Shiki Syntax Highlighting — Dark Mode OKLCH Dynamic Palette */
   --astro-code-foreground: var(--card-foreground);
   --astro-code-background: var(--card);
-  --astro-code-token-comment: oklch(0.64 0.020 calc(var(--hue-primary) + 8));
-  --astro-code-token-punctuation: oklch(0.72 0.018 calc(var(--hue-primary) + 6));
-  --astro-code-token-function: oklch(0.81 0.120 calc(var(--hue-primary) + 15));
-  --astro-code-token-constant: oklch(0.80 0.125 calc(var(--hue-primary) + 65));
-  --astro-code-token-keyword: oklch(0.79 0.135 calc(var(--hue-primary) + 145));
-  --astro-code-token-string: oklch(0.82 0.120 calc(var(--hue-primary) - 125));
-  --astro-code-token-string-expression: oklch(0.82 0.120 calc(var(--hue-primary) - 95));
-  --astro-code-token-parameter: oklch(0.83 0.080 calc(var(--hue-primary) - 45));
+  --astro-code-token-comment: oklch(0.64 0.016 var(--hue-sky));
+  --astro-code-token-punctuation: oklch(0.73 0.014 var(--hue-sky));
+  --astro-code-token-function: oklch(0.81 0.09 calc(var(--hue-primary) + 18));
+  --astro-code-token-constant: oklch(0.8 0.085 calc(var(--hue-sky) - 38));
+  --astro-code-token-keyword: oklch(0.8 0.082 calc(var(--hue-tertiary) + 6));
+  --astro-code-token-string: oklch(0.82 0.09 calc(var(--hue-primary) + 42));
+  --astro-code-token-string-expression: oklch(0.82 0.088 calc(var(--hue-primary) - 24));
+  --astro-code-token-parameter: oklch(0.82 0.068 calc(var(--hue-tertiary) + 32));
   --astro-code-token-link: var(--primary);
-  --astro-code-token-inserted: oklch(0.79 0.135 148);
-  --astro-code-token-deleted: oklch(0.76 0.145 24);
-  --astro-code-token-changed: oklch(0.82 0.135 75);
+  --astro-code-token-inserted: oklch(0.79 0.115 142);
+  --astro-code-token-deleted: oklch(0.77 0.12 20);
+  --astro-code-token-changed: oklch(0.82 0.105 82);
 }
 
 @media (prefers-reduced-motion: reduce) {

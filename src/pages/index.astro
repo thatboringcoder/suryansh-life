@@ -1,309 +1,204 @@
 ---
-import { Image } from "astro:assets";
 import { siteConfig } from "@/site.config";
 import { withBase } from "@/utils/url";
-import { INITIAL_M3E_PATH } from "@/scripts/m3eLoader";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import ExpressiveFlex from "@/components/expressive/ExpressiveFlex.astro";
 import ExpressiveItalic from "@/components/expressive/ExpressiveItalic.astro";
-import ExpressiveBadge from "@/components/expressive/ExpressiveBadge.astro";
-import ExpressiveHighlight from "@/components/expressive/ExpressiveHighlight.astro";
 
 const { author } = siteConfig;
 
-const avatarImgClass =
-  "home-avatar-img relative z-2 block h-full w-full rounded-[inherit] object-cover opacity-0 [clip-path:circle(0%_at_50%_50%)] group-data-[instant=1]:opacity-100 group-data-[instant=1]:[clip-path:none] group-data-[settled=1]:opacity-100 group-data-[settled=1]:[clip-path:none]";
+const posterUrl = withBase("/videos/wind-barley-poster.webp");
+const webmUrl = withBase("/videos/wind-barley.webm");
+const mp4Url = withBase("/videos/wind-barley.mp4");
 
 const navPillBase =
-  "inline-flex h-8 items-center rounded-2xl px-2.75 text-muted-foreground no-underline transition-[border-radius,transform,background-color,color] duration-300 ease-(--ease-spring) hover:rounded-[10px] hover:bg-primary-container/65 hover:text-on-primary-container active:scale-95 active:rounded-lg";
+  "home-nav-pill inline-flex h-9 items-center rounded-2xl px-3.5 font-mono text-[13px] no-underline transition-[border-radius,transform,background-color,border-color,color] duration-300 ease-(--ease-spring) hover:rounded-[10px] active:scale-95 active:rounded-lg";
 ---
 
 <BaseLayout dontIncludeFABPadding>
-  <div class="relative min-h-dvh overflow-hidden">
-    <main
-      class="mx-auto flex min-h-dvh max-w-5xl flex-col items-center justify-center gap-10 px-6 py-16 md:flex-row md:gap-16"
+  <main
+    class="home-stage relative h-dvh w-full overflow-hidden"
+    style={`--home-poster: url("${posterUrl}");`}
+  >
+    <!-- Full-bleed optimized Wind Barley ambient video -->
+    <video
+      id="home-barley-video"
+      class="home-barley-video pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+      autoplay
+      muted
+      loop
+      playsinline
+      preload="auto"
+      poster={posterUrl}
+      disablepictureinpicture
+      aria-hidden="true"
+      tabindex="-1"
     >
-      <!-- Left: M3E Morphing Squircle Avatar + Name -->
-      <section class="flex shrink-0 flex-col items-center text-center">
-        <div class="home-reveal [animation-delay:40ms]">
-          <div
-            id="home-avatar-tilt"
-            class="home-avatar-m3e group relative inline-flex rounded-[40%] border-[1.5px] border-primary/35 bg-primary-container/35 p-1.5 will-change-transform hover:rounded-[50%] hover:border-primary hover:bg-primary-container/65"
-            data-state="loading"
-          >
-            <span
-              class="relative isolate block h-28 w-28 overflow-hidden rounded-[inherit] bg-accent [transform:translateZ(0)] md:h-36 md:w-36"
-            >
-              <span
-                class="home-avatar-loader pointer-events-none absolute inset-0 z-1 flex items-center justify-center text-primary will-change-[transform,opacity] group-data-[instant=1]:hidden group-data-[state=error]:opacity-40 group-data-[state=error]:transition-opacity"
-                aria-hidden="true"
-              >
-                <svg
-                  class="h-[46%] w-[46%] will-change-transform"
-                  data-m3e-svg
-                  viewBox="-52 -52 104 104"
-                >
-                  <path
-                    data-m3e-path
-                    fill="currentColor"
-                    d={INITIAL_M3E_PATH}
-                  />
-                </svg>
-              </span>
-              {
-                typeof author.avatar === "string" ? (
-                  <Image
-                    src={author.avatar}
-                    alt={author.name}
-                    width={288}
-                    height={288}
-                    loading="eager"
-                    fetchpriority="high"
-                    class={avatarImgClass}
-                    data-home-avatar-img
-                  />
-                ) : (
-                  <Image
-                    src={author.avatar}
-                    alt={author.name}
-                    loading="eager"
-                    fetchpriority="high"
-                    class={avatarImgClass}
-                    data-home-avatar-img
-                  />
-                )
-              }
-              <span
-                class="home-avatar-sweep pointer-events-none absolute -inset-[20%] z-3 opacity-0"
-                aria-hidden="true"
-              ></span>
-              <span
-                class="home-avatar-sheen pointer-events-none absolute inset-0 z-4 rounded-[inherit] opacity-0 transition-opacity duration-200 group-hover:opacity-100"
-                aria-hidden="true"
-              ></span>
-            </span>
-          </div>
-          <script is:inline>
-            (() => {
-              const avatar = document.getElementById("home-avatar-tilt");
-              const img = avatar?.querySelector("[data-home-avatar-img]");
-              if (avatar && img && img.complete && img.naturalWidth > 0) {
-                avatar.dataset.instant = "1";
-                avatar.dataset.state = "loaded";
-              }
-            })();
-          </script>
-        </div>
+      <source src={webmUrl} type="video/webm" />
+      <source src={mp4Url} type="video/mp4" />
+    </video>
 
-        <h1
-          class="home-owner-name home-reveal mt-5 text-3xl tracking-tight text-foreground [animation-delay:110ms]"
-        >
+    <!-- Soft atmospheric scrims for readable contrast without dulling the scene -->
+    <div
+      class="home-scrim-top pointer-events-none absolute inset-0"
+      aria-hidden="true"
+    >
+    </div>
+    <div
+      class="home-scrim-bottom pointer-events-none absolute inset-0"
+      aria-hidden="true"
+    >
+    </div>
+
+    <!-- Top-left expressive site title (echoing Blog on /blog) -->
+    <header
+      class="home-reveal relative z-10 px-6 pt-8 sm:px-10 sm:pt-10 md:px-12 md:pt-11"
+    >
+      <h1 class="page-title home-title m-0 inline-block">
+        <ExpressiveItalic class="home-title-italic">
           {author.name}
-        </h1>
-      </section>
+        </ExpressiveItalic>
+      </h1>
+    </header>
 
-      <!-- Right: Expressive Variable Typography + Quiet Links -->
-      <section class="max-w-xl text-center md:text-left">
-        <h2
-          class="home-reveal flex flex-col gap-2 leading-[1.26] tracking-tight text-foreground [animation-delay:110ms] md:gap-1.5"
-          aria-label={author.bio}
-        >
-          <span class="block">
-            <ExpressiveFlex class="text-[clamp(2rem,4.5vw,2.75rem)]">
-              Crafting
-            </ExpressiveFlex>{" "}
-            <ExpressiveItalic class="text-[clamp(2.35rem,5.2vw,3.25rem)]">
-              Calm
-            </ExpressiveItalic>
-          </span>
-          <span class="block">
-            <ExpressiveFlex class="text-[clamp(1.85rem,4vw,2.5rem)]">
-              Web
-            </ExpressiveFlex>{" "}
-            <ExpressiveBadge class="text-[clamp(2.4rem,5.5vw,3.375rem)]">
-              Spaces<span class="text-primary">.</span>
-            </ExpressiveBadge>
-          </span>
-        </h2>
-
-        {
-          author.roles.length > 0 && (
-            <p class="home-reveal mt-6 flex flex-wrap items-center justify-center gap-2 font-mono text-xs text-muted-foreground [animation-delay:175ms] md:justify-start">
-              {author.roles.map((role, index) => (
-                <>
-                  {index > 0 && (
-                    <span
-                      class="inline-block h-1 w-1 rounded-full bg-primary/65"
-                      aria-hidden="true"
-                    />
-                  )}
-                  <span>{role}</span>
-                </>
-              ))}
-            </p>
-          )
-        }
-
-        <p
-          class="home-manifesto home-reveal mt-3 text-[clamp(1.0625rem,1.8vw,1.21875rem)] leading-[1.72] text-muted-foreground [animation-delay:235ms]"
-        >
-          A minimal space for thoughtful essays, tactile motion, and{" "}
-          <ExpressiveHighlight>expressive</ExpressiveHighlight> typography on
-          the open web.
-        </p>
-
-        <nav
-          aria-label="Quick links"
-          class="home-reveal mt-7 flex flex-wrap items-center justify-center gap-1.5 font-mono text-[13px] [animation-delay:295ms] md:justify-start"
-        >
-          <a
-            href={withBase("/blog")}
-            class={`${navPillBase} bg-primary-container px-3.5 font-semibold text-on-primary-container hover:bg-primary hover:text-primary-foreground`}
+    <!-- Quiet bottom-left navigation balanced with the bottom-right FAB -->
+    <nav
+      aria-label="Quick links"
+      class="home-reveal absolute bottom-5 left-5 right-24 z-10 flex flex-wrap items-center gap-2 sm:bottom-6 sm:left-8 md:left-12 [animation-delay:140ms]"
+    >
+      <a href={withBase("/blog")} class={`${navPillBase} home-nav-primary`}>
+        Blog
+      </a>
+      <a href={withBase("/about")} class={`${navPillBase} home-nav-ghost`}>
+        About
+      </a>
+      <a href={withBase("/explore")} class={`${navPillBase} home-nav-ghost`}>
+        Explore
+      </a>
+      {
+        siteConfig.commandPalette.enabled && (
+          <button
+            type="button"
+            data-open-cmd
+            aria-label="Open command palette"
+            class={`${navPillBase} home-nav-ghost cursor-pointer px-3 text-xs leading-none`}
           >
-            Blog
-          </a>
-          <a href={withBase("/about")} class={navPillBase}>About</a>
-          <a href={withBase("/explore")} class={navPillBase}>Explore</a>
-          {
-            siteConfig.commandPalette.enabled && (
-              <button
-                type="button"
-                data-open-cmd
-                aria-label="Open command palette"
-                class="ml-1 inline-flex h-8 cursor-pointer items-center rounded-2xl border border-primary/25 bg-card/75 px-3 font-mono text-xs leading-none text-muted-foreground transition-[border-radius,transform,border-color,background-color,color] duration-300 ease-(--ease-spring) hover:rounded-[10px] hover:border-tertiary hover:bg-tertiary-container hover:text-on-tertiary-container active:scale-95 active:rounded-lg"
-              >
-                ⌘K
-              </button>
-            )
-          }
-        </nav>
-      </section>
-    </main>
-  </div>
+            ⌘K
+          </button>
+        )
+      }
+    </nav>
+  </main>
 
   <style>
-    .home-avatar-m3e {
-      box-shadow:
-        0 2px 6px color-mix(in oklab, var(--primary) 10%, transparent),
-        0 16px 36px -20px color-mix(in oklab, var(--primary) 28%, transparent);
-      transition:
-        transform 240ms ease-out,
-        border-radius 460ms var(--ease-spring),
-        border-color 220ms ease,
-        background-color 220ms ease,
-        box-shadow 260ms ease;
+    .home-stage {
+      background-color: oklch(0.32 0.016 var(--hue-sky));
+      background-image: var(--home-poster);
+      background-position: center;
+      background-size: cover;
     }
 
-    .home-avatar-m3e[data-state="loaded"]:not([data-instant="1"]) {
-      animation: home-avatar-frame-pop 760ms cubic-bezier(0.22, 1, 0.36, 1);
+    .home-barley-video {
+      transition: filter 420ms ease;
     }
 
-    .home-avatar-m3e[data-state="loaded"]:not([data-instant="1"])
-      .home-avatar-loader {
-      animation: home-avatar-loader-bloom 500ms cubic-bezier(0.22, 1, 0.36, 1)
-        forwards;
+    :global(.dark) .home-barley-video {
+      filter: brightness(0.86) contrast(1.04) saturate(0.96);
     }
 
-    .home-avatar-m3e[data-state="loaded"]:not([data-instant="1"]):not([data-settled="1"])
-      .home-avatar-img {
-      animation: home-avatar-img-bloom 640ms cubic-bezier(0.16, 1, 0.3, 1) 110ms
-        forwards;
-    }
-
-    .home-avatar-sweep {
-      background: linear-gradient(
-        118deg,
-        transparent 34%,
-        oklch(1 0 0 / 0.34) 50%,
-        transparent 66%
-      );
-      transform: translateX(-115%) rotate(12deg);
-    }
-
-    .home-avatar-m3e[data-state="loaded"]:not([data-instant="1"])
-      .home-avatar-sweep {
-      animation: home-avatar-sweep-across 640ms cubic-bezier(0.22, 1, 0.36, 1)
-        260ms forwards;
-    }
-
-    .home-avatar-sheen {
+    /* Gentle wide upper-left twilight veil so the title stays crisp without a visible edge */
+    .home-scrim-top {
       background: radial-gradient(
-        circle 92px at var(--mx, 50%) var(--my, 50%),
-        oklch(1 0 0 / 0.26),
-        transparent 70%
+        ellipse 52rem 26rem at 0% 0%,
+        oklch(0.18 0.016 var(--hue-sky) / 0.4) 0%,
+        oklch(0.18 0.016 var(--hue-sky) / 0.16) 52%,
+        transparent 84%
       );
     }
 
-    .home-owner-name {
-      font-family: var(--font-expressive);
-      font-weight: 760;
-      font-variation-settings: "wght" 760, "wdth" 108, "opsz" 32;
-      transition: font-variation-settings 340ms var(--ease-spring);
+    :global(.dark) .home-scrim-top {
+      background: radial-gradient(
+        ellipse 52rem 26rem at 0% 0%,
+        oklch(0.16 0.016 var(--hue-sky) / 0.28) 0%,
+        oklch(0.16 0.016 var(--hue-sky) / 0.1) 52%,
+        transparent 84%
+      );
     }
 
-    .home-owner-name:hover {
-      font-variation-settings: "wght" 860, "wdth" 118, "opsz" 32;
+    /* Soft bottom ground gradient anchoring the quiet quick-nav and FAB */
+    .home-scrim-bottom {
+      background: linear-gradient(
+        to top,
+        oklch(0.15 0.016 var(--hue-sky) / 0.42) 0%,
+        oklch(0.15 0.016 var(--hue-sky) / 0.14) 16%,
+        transparent 32%
+      );
     }
 
-    .home-manifesto {
-      font-family: var(--font-expressive-serif);
-      font-variation-settings: "wght" 420, "opsz" 24, "SOFT" 60, "WONK" 0;
+    .home-title {
+      font-size: clamp(2.5rem, 5vw, 3.75rem);
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+    }
+
+    .home-title :global(.home-title-italic) {
+      color: oklch(0.968 0.022 calc(var(--hue-primary) - 8));
+      text-shadow:
+        0 2px 22px oklch(0.16 0.016 var(--hue-sky) / 0.58),
+        0 1px 4px oklch(0.14 0.014 var(--hue-sky) / 0.42);
+    }
+
+    .home-title :global(.home-title-italic:hover) {
+      color: oklch(0.935 0.06 calc(var(--hue-primary) - 4));
+    }
+
+    .home-nav-primary {
+      border: 1px solid oklch(0.92 0.05 calc(var(--hue-primary) - 6) / 0.55);
+      background: oklch(0.84 0.072 calc(var(--hue-primary) - 4) / 0.92);
+      color: oklch(0.18 0.022 calc(var(--hue-primary) + 4));
+      font-weight: 600;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 4px 18px -6px oklch(0.14 0.015 var(--hue-sky) / 0.45);
+    }
+
+    .home-nav-primary:hover {
+      background: oklch(0.89 0.068 calc(var(--hue-primary) - 6));
+      color: oklch(0.16 0.022 calc(var(--hue-primary) + 4));
+    }
+
+    .home-nav-ghost {
+      border: 1px solid oklch(0.95 0.014 calc(var(--hue-primary) - 10) / 0.22);
+      background: oklch(0.19 0.015 var(--hue-sky) / 0.44);
+      color: oklch(0.955 0.014 calc(var(--hue-primary) - 10));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 4px 16px -6px oklch(0.12 0.014 var(--hue-sky) / 0.42);
+    }
+
+    .home-nav-ghost:hover {
+      border-color: oklch(0.84 0.065 calc(var(--hue-tertiary) + 4) / 0.55);
+      background: oklch(0.24 0.022 var(--hue-sky) / 0.66);
+      color: oklch(0.98 0.012 calc(var(--hue-primary) - 10));
     }
 
     .home-reveal {
       opacity: 0;
-      animation: home-spring-rise 600ms var(--ease-spring-soft) forwards;
-    }
-
-    @keyframes home-avatar-loader-bloom {
-      0% { opacity: 1; transform: scale(1); }
-      24% { opacity: 1; transform: scale(0.84); }
-      60% { opacity: 0.25; transform: scale(2.1); }
-      100% { opacity: 0; transform: scale(2.6); }
-    }
-
-    @keyframes home-avatar-img-bloom {
-      0% { opacity: 1; clip-path: circle(0% at 50% 50%); }
-      100% { opacity: 1; clip-path: circle(75% at 50% 50%); }
-    }
-
-    @keyframes home-avatar-sweep-across {
-      0% { opacity: 0; transform: translateX(-115%) rotate(12deg); }
-      24% { opacity: 1; }
-      100% { opacity: 0; transform: translateX(115%) rotate(12deg); }
-    }
-
-    @keyframes home-avatar-frame-pop {
-      0%, 100% { border-color: color-mix(in oklab, var(--primary) 35%, transparent); }
-      45% { border-color: var(--primary); }
+      animation: home-spring-rise 620ms var(--ease-spring-soft) forwards;
     }
 
     @keyframes home-spring-rise {
-      from { opacity: 0; transform: translateY(12px) scale(0.985); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .home-reveal,
-      .home-avatar-m3e[data-state="loaded"]:not([data-instant="1"]),
-      .home-avatar-m3e[data-state="loaded"]:not([data-instant="1"]) .home-avatar-sweep {
-        animation: none;
-      }
-
-      .home-reveal { opacity: 1; }
-
-      .home-avatar-loader { transition: opacity 160ms ease; }
-      .home-avatar-m3e[data-state="loaded"]:not([data-instant="1"]) .home-avatar-loader {
-        animation: none;
-        opacity: 0;
-      }
-
-      .home-avatar-img {
-        clip-path: none;
-        transform: none;
-        transition: opacity 180ms ease;
-      }
-      .home-avatar-m3e[data-state="loaded"]:not([data-instant="1"]) .home-avatar-img {
+      .home-reveal {
         animation: none;
         opacity: 1;
       }
@@ -311,124 +206,7 @@ const navPillBase =
   </style>
 
   <script>
-    import { createM3eLoader } from "@/scripts/m3eLoader";
-
-    const MIN_LOADER_MS = 260;
-
-    let stopAvatarLoader: (() => void) | null = null;
-    let revealDelayTimer = 0;
-    let loaderStopTimer = 0;
-
-    function cleanupAvatarLoader(): void {
-      if (revealDelayTimer !== 0) {
-        window.clearTimeout(revealDelayTimer);
-        revealDelayTimer = 0;
-      }
-      if (loaderStopTimer !== 0) {
-        window.clearTimeout(loaderStopTimer);
-        loaderStopTimer = 0;
-      }
-      if (stopAvatarLoader) {
-        stopAvatarLoader();
-        stopAvatarLoader = null;
-      }
-    }
-
-    function initHomeAvatar(): void {
-      cleanupAvatarLoader();
-
-      const avatar = document.getElementById("home-avatar-tilt");
-      if (!avatar) return;
-
-      const reducedMotion: boolean = window.matchMedia(
-        "(prefers-reduced-motion: reduce)",
-      ).matches;
-
-      // 3D pointer tilt + radial sheen
-      if (
-        avatar.dataset.tiltBound !== "1" &&
-        !reducedMotion &&
-        !window.matchMedia("(pointer: coarse)").matches
-      ) {
-        avatar.dataset.tiltBound = "1";
-        avatar.addEventListener("pointermove", (e: PointerEvent) => {
-          const rect = avatar.getBoundingClientRect();
-          const rx = (e.clientX - rect.left) / rect.width;
-          const ry = (e.clientY - rect.top) / rect.height;
-          const px = rx - 0.5;
-          const py = ry - 0.5;
-          avatar.style.transform = `perspective(520px) rotateX(${(-py * 13).toFixed(1)}deg) rotateY(${(px * 13).toFixed(1)}deg) scale(1.025)`;
-          avatar.style.setProperty("--mx", `${(rx * 100).toFixed(1)}%`);
-          avatar.style.setProperty("--my", `${(ry * 100).toFixed(1)}%`);
-        });
-        avatar.addEventListener("pointerleave", () => {
-          avatar.style.transform = "";
-        });
-      }
-
-      if (avatar.dataset.state === "loaded") return;
-
-      const img = avatar.querySelector<HTMLImageElement>("[data-home-avatar-img]");
-      if (!img) return;
-
-      const loaderShownAt: number = performance.now();
-      if (!reducedMotion) {
-        stopAvatarLoader = createM3eLoader(avatar);
-      }
-
-      const triggerReveal = (): void => {
-        const remaining: number = reducedMotion
-          ? 0
-          : Math.max(0, MIN_LOADER_MS - (performance.now() - loaderShownAt));
-
-        const commit = (): void => {
-          requestAnimationFrame(() => {
-            avatar.dataset.state = "loaded";
-            loaderStopTimer = window.setTimeout(() => {
-              avatar.dataset.settled = "1";
-              cleanupAvatarLoader();
-            }, 820);
-          });
-        };
-
-        if (remaining > 0) {
-          revealDelayTimer = window.setTimeout(() => {
-            revealDelayTimer = 0;
-            commit();
-          }, remaining);
-        } else {
-          commit();
-        }
-      };
-
-      const onLoad = (): void => {
-        if (typeof img.decode === "function") {
-          img.decode().then(triggerReveal, triggerReveal);
-        } else {
-          triggerReveal();
-        }
-      };
-
-      const onError = (): void => {
-        cleanupAvatarLoader();
-        avatar.dataset.state = "error";
-      };
-
-      if (img.complete) {
-        if (img.naturalWidth > 0) {
-          onLoad();
-        } else {
-          onError();
-        }
-        return;
-      }
-
-      img.addEventListener("load", onLoad, { once: true });
-      img.addEventListener("error", onError, { once: true });
-    }
-
-    document.addEventListener("astro:before-swap", cleanupAvatarLoader);
-    document.addEventListener("astro:page-load", initHomeAvatar);
-    initHomeAvatar();
+    import { initHomeVideo } from "@/scripts/homeVideo";
+    initHomeVideo();
   </script>
 </BaseLayout>
