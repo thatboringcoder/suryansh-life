@@ -50,9 +50,9 @@ export const siteConfig: SiteConfig = defineSiteConfig({
         icon: "mdi:book-open-page-variant",
       },
       {
-        href: "/friends",
-        label: "Friends",
-        icon: "mdi:account-group",
+        href: "/about",
+        label: "About",
+        icon: "mdi:account-outline",
       },
       {
         href: "/explore",

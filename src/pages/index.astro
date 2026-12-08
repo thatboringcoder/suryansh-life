@@ -9,9 +9,6 @@ const { author } = siteConfig;
 const posterUrl = withBase("/videos/wind-barley-poster.webp");
 const webmUrl = withBase("/videos/wind-barley.webm");
 const mp4Url = withBase("/videos/wind-barley.mp4");
-
-const navPillBase =
-  "home-nav-pill inline-flex h-9 items-center rounded-2xl px-3.5 font-mono text-[13px] no-underline transition-[border-radius,transform,background-color,border-color,color] duration-300 ease-(--ease-spring) hover:rounded-[10px] active:scale-95 active:rounded-lg";
 ---
 
 <BaseLayout dontIncludeFABPadding>
@@ -59,34 +56,6 @@ const navPillBase =
         </ExpressiveItalic>
       </h1>
     </header>
-
-    <!-- Quiet bottom-left navigation balanced with the bottom-right FAB -->
-    <nav
-      aria-label="Quick links"
-      class="home-reveal absolute bottom-5 left-5 right-24 z-10 flex flex-wrap items-center gap-2 sm:bottom-6 sm:left-8 md:left-12 [animation-delay:140ms]"
-    >
-      <a href={withBase("/blog")} class={`${navPillBase} home-nav-primary`}>
-        Blog
-      </a>
-      <a href={withBase("/about")} class={`${navPillBase} home-nav-ghost`}>
-        About
-      </a>
-      <a href={withBase("/explore")} class={`${navPillBase} home-nav-ghost`}>
-        Explore
-      </a>
-      {
-        siteConfig.commandPalette.enabled && (
-          <button
-            type="button"
-            data-open-cmd
-            aria-label="Open command palette"
-            class={`${navPillBase} home-nav-ghost cursor-pointer px-3 text-xs leading-none`}
-          >
-            ⌘K
-          </button>
-        )
-      }
-    </nav>
   </main>
 
   <style>
@@ -124,7 +93,7 @@ const navPillBase =
       );
     }
 
-    /* Soft bottom ground gradient anchoring the quiet quick-nav and FAB */
+    /* Soft bottom ground gradient anchoring the shared site navigation bar */
     .home-scrim-bottom {
       background: linear-gradient(
         to top,
@@ -149,36 +118,6 @@ const navPillBase =
 
     .home-title :global(.home-title-italic:hover) {
       color: oklch(0.935 0.06 calc(var(--hue-primary) - 4));
-    }
-
-    .home-nav-primary {
-      border: 1px solid oklch(0.92 0.05 calc(var(--hue-primary) - 6) / 0.55);
-      background: oklch(0.84 0.072 calc(var(--hue-primary) - 4) / 0.92);
-      color: oklch(0.18 0.022 calc(var(--hue-primary) + 4));
-      font-weight: 600;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      box-shadow: 0 4px 18px -6px oklch(0.14 0.015 var(--hue-sky) / 0.45);
-    }
-
-    .home-nav-primary:hover {
-      background: oklch(0.89 0.068 calc(var(--hue-primary) - 6));
-      color: oklch(0.16 0.022 calc(var(--hue-primary) + 4));
-    }
-
-    .home-nav-ghost {
-      border: 1px solid oklch(0.95 0.014 calc(var(--hue-primary) - 10) / 0.22);
-      background: oklch(0.19 0.015 var(--hue-sky) / 0.44);
-      color: oklch(0.955 0.014 calc(var(--hue-primary) - 10));
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      box-shadow: 0 4px 16px -6px oklch(0.12 0.014 var(--hue-sky) / 0.42);
-    }
-
-    .home-nav-ghost:hover {
-      border-color: oklch(0.84 0.065 calc(var(--hue-tertiary) + 4) / 0.55);
-      background: oklch(0.24 0.022 var(--hue-sky) / 0.66);
-      color: oklch(0.98 0.012 calc(var(--hue-primary) - 10));
     }
 
     .home-reveal {
