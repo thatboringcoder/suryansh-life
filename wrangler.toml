@@ -2,7 +2,7 @@
 # newsletter endpoints as the Worker. Install the adapter first:
 #   pnpm add @astrojs/cloudflare
 # The build detects Cloudflare's CI, or set DEPLOY_TARGET=cloudflare.
-name = "suryansh-life"
+name = "astro-orbit"
 compatibility_date = "2026-11-01"
 
 [assets]

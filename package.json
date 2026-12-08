@@ -1,9 +1,9 @@
 {
   "name": "suryansh-life",
-  "version": "1.0.0",
-  "description": "Personal website of Suryansh, built with Astro Orbit.",
+  "version": "0.1.0",
+  "description": "Astro Orbit: a portfolio and blog theme for Astro, with a 3D droplet in the hero, in four languages",
   "type": "module",
-  "author": "Suryansh",
+  "author": "Hans Martens",
   "license": "MIT",
   "keywords": [
     "astro",

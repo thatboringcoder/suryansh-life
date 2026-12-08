@@ -37,16 +37,16 @@ export const footerColumns: FooterColumn[] = [
     heading: upper(t.footer.social),
     links: [
       {
-        label: 'GitHub',
-        href: 'https://github.com/thatboringcoder',
-        external: true,
-        icon: 'fa6-brands:github',
-      },
-      {
         label: 'LinkedIn',
-        href: 'https://linkedin.com/in/suryansh5494',
+        href: 'https://www.linkedin.com/',
         external: true,
         icon: 'fa6-brands:linkedin-in',
+      },
+      {
+        label: 'GitHub',
+        href: 'https://github.com/',
+        external: true,
+        icon: 'fa6-brands:github',
       },
     ],
   },

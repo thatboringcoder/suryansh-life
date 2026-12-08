@@ -107,7 +107,6 @@ const es: Dictionary = {
     shipped: 'Entregado',
     visit: 'Visitar el sitio',
     github: 'Ver en GitHub',
-    nothingYet: 'Todavía no hay proyectos publicados.',
   },
 
   contact: {

@@ -24,7 +24,7 @@ export interface ServiceCard {
 
 export const services = {
   // false leaves the section off the homepage.
-  show: false,
+  show: true,
   title: 'Services',
   blurb: 'I design, build, optimise and maintain websites with Astro.',
   cards: [

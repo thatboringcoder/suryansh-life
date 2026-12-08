@@ -96,45 +96,41 @@ import { t, upper } from '@/i18n';
   </section>
 
   {/* --- what I build now ------------------------------------------------ */}
-  {
-    work.length > 0 && (
-      <section class="ab">
-        <div class="shell">
-          <span class="label-mono ab__label" data-reveal>{upper(about.work.label)}</span>
-          <h2 class="ab__h" data-reveal>{about.work.title}</h2>
-          <div class="ab-work">
-            {
-              work.map((project, i) => (
-                <a class="ab-work__card" href={`/projects/${project.id}/`} data-card data-reveal data-reveal-delay={i * 0.08}>
-                  <span class="ab-work__pic">
-                    {project.data.feature && (
-                      <Image
-                        src={project.data.feature}
-                        alt=""
-                        layout="none"
-                        widths={[480, 720, 960, 1280]}
-                        sizes="(max-width: 800px) 100vw, 33vw"
-                        class="ab-work__img"
-                      />
-                    )}
-                  </span>
-                  <span class="label-mono ab-work__discipline">{upper(project.data.discipline)}</span>
-                  <span class="ab-work__title">{project.data.title}</span>
-                  <span class="ab-work__go">
-                    {t.projects.view}
-                    <Icon name="lucide:arrow-right" aria-hidden="true" />
-                  </span>
-                </a>
-              ))
-            }
-          </div>
-        </div>
-      </section>
-    )
-  }
+  <section class="ab">
+    <div class="shell">
+      <span class="label-mono ab__label" data-reveal>{upper(about.work.label)}</span>
+      <h2 class="ab__h" data-reveal>{about.work.title}</h2>
+      <div class="ab-work">
+        {
+          work.map((project, i) => (
+            <a class="ab-work__card" href={`/projects/${project.id}/`} data-card data-reveal data-reveal-delay={i * 0.08}>
+              <span class="ab-work__pic">
+                {project.data.feature && (
+                  <Image
+                    src={project.data.feature}
+                    alt=""
+                    layout="none"
+                    widths={[480, 720, 960, 1280]}
+                    sizes="(max-width: 800px) 100vw, 33vw"
+                    class="ab-work__img"
+                  />
+                )}
+              </span>
+              <span class="label-mono ab-work__discipline">{upper(project.data.discipline)}</span>
+              <span class="ab-work__title">{project.data.title}</span>
+              <span class="ab-work__go">
+                {t.projects.view}
+                <Icon name="lucide:arrow-right" aria-hidden="true" />
+              </span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
 
   {/* --- tools ----------------------------------------------------------- */}
-  <section class:list={['ab', work.length > 0 && 'ab--alt', 'ab--tools']}>
+  <section class="ab ab--alt ab--tools">
     <div class="shell ab__split ab__split--tools">
       <div data-reveal>
         <span class="label-mono ab__label">{upper(about.tools.label)}</span>

@@ -53,14 +53,14 @@ export default defineConfig({
         context: 'server',
         access: 'public',
         optional: true,
-        default: 'hello@suryansh.life',
+        default: 'hello@example.com',
       }),
       // A sender on a domain verified in Resend.
       CONTACT_FROM: envField.string({
         context: 'server',
         access: 'public',
         optional: true,
-        default: 'Suryansh <hello@suryansh.life>',
+        default: 'Suryansh <hello@example.com>',
       }),
       PUBLIC_GA_MEASUREMENT_ID: envField.string({
         context: 'client',

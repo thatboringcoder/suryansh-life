@@ -59,21 +59,25 @@ export interface SiteConfig {
 }
 
 const siteConfig: SiteConfig = {
+  // Demo details: the fictive designer Alex Morgan. Put your own here.
   name: 'Suryansh',
   description:
-    'Personal website of Suryansh — trying to make my avocation into my vocation.',
+    'Suryansh is an Astro developer in Amsterdam, the Netherlands, building fast & beautiful websites.',
   url: SITE_URL || 'https://suryansh.life',
   ogImage: '/og-default.png',
   author: 'Suryansh',
-  email: 'hello@suryansh.life',
+  email: 'hello@example.com',
   phoneHref: '',
   // A wa.me link (https://wa.me/<number>) shows a WhatsApp button on the
   // contact page, in the sign-off and in the footer; empty hides them.
   whatsapp: '',
-  location: 'India',
+  location: 'Amsterdam, the Netherlands',
   mark: 's/',
-  // Feeds Person.sameAs in the JSON-LD.
-  socialLinks: ['https://github.com/thatboringcoder', 'https://linkedin.com/in/suryansh5494'],
+  // TODO: add the street address to promote Organization schema to
+  // LocalBusiness. Deliberately absent rather than guessed — a wrong postal
+  // address in structured data is worse than none at all.
+  // Feeds Organization.sameAs in the JSON-LD.
+  socialLinks: ['https://www.linkedin.com/', 'https://github.com/'],
   verification: {
     google: GOOGLE_SITE_VERIFICATION,
     bing: BING_SITE_VERIFICATION,

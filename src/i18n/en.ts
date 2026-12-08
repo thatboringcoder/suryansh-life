@@ -112,7 +112,6 @@ const en = {
     shipped: 'Shipped',
     visit: 'Visit the site',
     github: 'View on GitHub',
-    nothingYet: 'No projects published yet.',
   },
 
   contact: {

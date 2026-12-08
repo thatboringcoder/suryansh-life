@@ -109,123 +109,115 @@ import { home } from '@/config/theme.config';
 import { t } from '@/i18n';
 ---
 
-{
-  (shown.length > 0 || !showHead) && (
-    <section class:list={['shell pt-[130px] pb-15 max-[800px]:pt-[90px]', className]}>
-      {
-        showHead && (
-          <SectionHead
-            title={home.projects.title}
-            blurb={home.projects.blurb}
-            id="work"
-          />
-        )
-      }
+<section class:list={['shell pt-[130px] pb-15 max-[800px]:pt-[90px]', className]}>
+  {
+    showHead && (
+      <SectionHead
+        title={home.projects.title}
+        blurb={home.projects.blurb}
+        id="work"
+      />
+    )
+  }
 
-      {shown.length > 0 ? (
-        <div class="bento mt-16 max-[800px]:mt-10" data-work-grid>
-          {
-            shown.map((project, i) => {
-              const span = spanFor(i);
-              const sizing = SIZING[span];
-              const rest = project.data.feature ?? project.data.cover;
-              const reveal = project.data.cover ?? project.data.feature;
-              // One image only: shown as it is, no grey rest state and no swap.
-              const single = !(project.data.feature && project.data.cover);
-              return (
-                <a
-                  class="card"
-                  href={'/projects/' + project.id}
-                  data-span={span}
-                  data-card
-                  data-deliver={deliverLead && i === 0 ? '' : undefined}
-                >
-                  <div class="card__media">
-                    {/* With a feature and a cover: two layers, the rest picture
-                      (desaturated in the stylesheet) and the cover dissolving over
-                      it on hover. With only one image: that image alone, in full
-                      colour, and the hover is just the slight zoom. Colour never
-                      comes from animating a filter (that made the first hover
-                      snap; see the stylesheet). */}
-                    {rest && (
-                      <picture class="card__picture">
-                        {mobileSources[i] && (
-                          <source
-                            media="(max-width: 700px)"
-                            srcset={mobileSources[i].srcSet.attribute}
-                            sizes="calc(100vw - 48px)"
-                            type="image/webp"
-                          />
-                        )}
-                        <Image
-                          src={rest}
-                          alt={project.data.coverAlt ?? project.data.title}
-                          layout="none"
-                          widths={sizing.widths}
-                          quality={90}
-                          sizes={sizing.sizes}
-                          class:list={['card__img', single ? 'card__img--single' : 'card__img--rest']}
-                          loading={i === 0 ? 'eager' : 'lazy'}
-                          fetchpriority={i === 0 ? 'high' : undefined}
-                        />
-                      </picture>
-                    )}
+  <div class="bento mt-16 max-[800px]:mt-10" data-work-grid>
+    {
+      shown.map((project, i) => {
+        const span = spanFor(i);
+        const sizing = SIZING[span];
+        const rest = project.data.feature ?? project.data.cover;
+        const reveal = project.data.cover ?? project.data.feature;
+        // One image only: shown as it is, no grey rest state and no swap.
+        const single = !(project.data.feature && project.data.cover);
+        return (
+          <a
+            class="card"
+            href={'/projects/' + project.id}
+            data-span={span}
+            data-card
+            data-deliver={deliverLead && i === 0 ? '' : undefined}
+          >
+            <div class="card__media">
+              {/* With a feature and a cover: two layers, the rest picture
+                (desaturated in the stylesheet) and the cover dissolving over
+                it on hover. With only one image: that image alone, in full
+                colour, and the hover is just the slight zoom. Colour never
+                comes from animating a filter (that made the first hover
+                snap; see the stylesheet). */}
+              {rest && (
+                <picture class="card__picture">
+                  {mobileSources[i] && (
+                    <source
+                      media="(max-width: 700px)"
+                      srcset={mobileSources[i].srcSet.attribute}
+                      sizes="calc(100vw - 48px)"
+                      type="image/webp"
+                    />
+                  )}
+                  <Image
+                    src={rest}
+                    alt={project.data.coverAlt ?? project.data.title}
+                    layout="none"
+                    widths={sizing.widths}
+                    quality={90}
+                    sizes={sizing.sizes}
+                    class:list={['card__img', single ? 'card__img--single' : 'card__img--rest']}
+                    loading={i === 0 ? 'eager' : 'lazy'}
+                    fetchpriority={i === 0 ? 'high' : undefined}
+                  />
+                </picture>
+              )}
 
-                    {reveal && !single && (
-                      <Image
-                        src={reveal}
-                        alt=""
-                        layout="none"
-                        widths={sizing.widths}
-                        quality={90}
-                        sizes={sizing.sizes}
-                        class="card__img card__img--reveal"
-                        loading={i === 0 ? 'eager' : 'lazy'}
-                      />
-                    )}
+              {reveal && !single && (
+                <Image
+                  src={reveal}
+                  alt=""
+                  layout="none"
+                  widths={sizing.widths}
+                  quality={90}
+                  sizes={sizing.sizes}
+                  class="card__img card__img--reveal"
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                />
+              )}
 
-                    {!rest && (
-                      <Placeholder
-                        class="h-full w-full rounded-none"
-                        label={project.data.placeholder ?? project.data.title}
-                      />
-                    )}
-                  </div>
+              {!rest && (
+                <Placeholder
+                  class="h-full w-full rounded-none"
+                  label={project.data.placeholder ?? project.data.title}
+                />
+              )}
+            </div>
 
-                  <div class="card__view" aria-hidden="true">
-                    <span class="card__view-pill">
-                      {t.projects.view}
-                      <Icon name="lucide:arrow-up-right" aria-hidden="true" />
-                    </span>
-                  </div>
+            <div class="card__view" aria-hidden="true">
+              <span class="card__view-pill">
+                {t.projects.view}
+                <Icon name="lucide:arrow-up-right" aria-hidden="true" />
+              </span>
+            </div>
 
-                  <div class="card__caption">
-                    <span class="card__name">{project.data.title}</span>
-                  </div>
+            <div class="card__caption">
+              <span class="card__name">{project.data.title}</span>
+            </div>
 
-                  <span class="card__meta label-mono">{project.data.discipline}</span>
-                </a>
-              );
-            })
-          }
-        </div>
-      ) : (
-        <p class="text-foreground-secondary py-10 text-[17px]">{t.projects.nothingYet}</p>
-      )}
+            <span class="card__meta label-mono">{project.data.discipline}</span>
+          </a>
+        );
+      })
+    }
+  </div>
 
-      {
-        showMore && shown.length > 0 && (
-          <div class="mt-[72px] flex justify-center" data-reveal>
-            <PillButton href="/projects" variant="outline" class="px-9 py-4">
-              {t.projects.seeAll(projects.length)}
-              <Icon name="lucide:arrow-right" aria-hidden="true" />
-            </PillButton>
-          </div>
-        )
-      }
-    </section>
-  )
-}
+  {
+    showMore && (
+      <div class="mt-[72px] flex justify-center" data-reveal>
+        <PillButton href="/projects" variant="outline" class="px-9 py-4">
+          {t.projects.seeAll(projects.length)}
+          <Icon name="lucide:arrow-right" aria-hidden="true" />
+        </PillButton>
+      </div>
+    )
+  }
+</section>
 
 <style>
   /* Dense flow lets a 1x1 backfill a hole left by a 2x2, so the grid stays

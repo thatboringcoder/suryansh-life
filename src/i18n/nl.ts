@@ -107,7 +107,6 @@ const nl: Dictionary = {
     shipped: 'Opgeleverd',
     visit: 'Bezoek de site',
     github: 'Bekijk op GitHub',
-    nothingYet: 'Nog geen projecten gepubliceerd.',
   },
 
   contact: {

@@ -47,14 +47,10 @@ export const GET: APIRoute = async () => {
           '',
         ]
       : []),
-    ...(posts.length
-      ? [
-          '## Blog',
-          '',
-          ...posts.map(({ id, data }) => `- [${data.title}](${base}/blog/${postSlug(id)}/): ${data.description}`),
-          '',
-        ]
-      : []),
+    '## Blog',
+    '',
+    ...posts.map(({ id, data }) => `- [${data.title}](${base}/blog/${postSlug(id)}/): ${data.description}`),
+    '',
     '## Contact',
     '',
     `- ${t.contact.email}: ${siteConfig.email}`,

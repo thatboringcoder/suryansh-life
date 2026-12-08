@@ -111,7 +111,6 @@ const fr: Dictionary = {
     shipped: 'Livré',
     visit: 'Visiter le site',
     github: 'Voir sur GitHub',
-    nothingYet: 'Aucun projet publié pour le moment.',
   },
 
   contact: {

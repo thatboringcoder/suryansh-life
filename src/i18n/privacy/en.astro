@@ -30,8 +30,9 @@ const mail = `mailto:${siteConfig.email}`;
 
 <h2>Who I am</h2>
 <p>
-  This website is run by {siteConfig.name}, based in {siteConfig.location}. I'm responsible for
-  the personal data described on this page.
+  This website is run by {siteConfig.name}, an Astro developer in {siteConfig.location}. I'm
+  responsible for the personal data described on this page (the "data controller" in the
+  GDPR).
 </p>
 <p>Email: <a href={mail}>{siteConfig.email}</a></p>
 
@@ -125,7 +126,10 @@ const mail = `mailto:${siteConfig.email}`;
   </li>
 </ul>
 <p>
-  I never sell personal data or share it for advertising.
+  Both are based in the United States. Where data is transferred outside the European Economic
+  Area, this happens under appropriate safeguards, such as the EU–US Data Privacy Framework or
+  the European Commission's Standard Contractual Clauses. I never sell personal data or share
+  it for advertising.
 </p>
 
 <h2>How long I keep it</h2>
@@ -143,15 +147,21 @@ const mail = `mailto:${siteConfig.email}`;
 }
 
 <h2>Your rights</h2>
-<p>You can ask me at any time to:</p>
+<p>Under the GDPR you have the right to:</p>
 <ul>
   <li>see the personal data I hold about you;</li>
   <li>have it corrected;</li>
   <li>have it deleted;</li>
-  <li>limit or object to how I use it.</li>
+  <li>limit or object to how I use it;</li>
+  <li>receive it in a format you can take elsewhere.</li>
 </ul>
 <p>
-  To use any of these rights, email me at <a href={mail}>{siteConfig.email}</a>.
+  To use any of these rights, email me at <a href={mail}>{siteConfig.email}</a>. You can also
+  file a complaint with the Dutch Data Protection Authority, the <a
+    href="https://www.autoriteitpersoonsgegevens.nl"
+    target="_blank"
+    rel="noopener noreferrer">Autoriteit Persoonsgegevens</a
+  >.
 </p>
 
 <h2>Security</h2>

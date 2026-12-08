@@ -44,62 +44,62 @@ export const darkOnly: boolean = false;
  * demo; set it to false for your own site, and the page is only there in
  * `pnpm dev`, for you.
  */
-export const showcase: boolean = false;
+export const showcase: boolean = true;
 
 /** Homepage. */
 export const home = {
   /** The page title in the browser tab and in search results. */
-  title: 'Suryansh',
+  title: 'Astro Developer in Amsterdam',
   hero: {
     /** The headline's first line. */
-    line1: 'Building things',
+    line1: 'An Astro developer',
     /** The second line: before the accent word, the accent word (violet),
      *  and after it. */
-    line2: { before: 'that feel', accent: 'thoughtful', after: 'and fast.' },
+    line2: { before: 'building', accent: 'beautiful', after: 'websites.' },
     intro:
-      "I'm Suryansh — trying to make my avocation into my vocation. This is my corner of the web for projects, ideas, and writing.",
+      "I'm Suryansh, an Astro developer in Amsterdam. I design and build fast, accessible websites for small businesses and independent makers.",
   },
   /** The section the droplet lands in. */
   reel: {
-    title: 'A fresh start, built to last.',
-    blurb: 'A clean home on the web for the software I build and the ideas worth writing down.',
+    title: 'Fast sites, built to last.',
+    blurb: 'Design and Astro development in one pair of hands, from the first sketch to the last deploy.',
   },
   /** The card the droplet opens into; its words light up as you scroll.
    *  `accent` phrases are set in the brand colour. */
   statement: {
     label: 'What drives me',
     phrases: [
-      { text: 'Turning' },
-      { text: 'curiosity into craft', accent: true },
-      { text: 'and building' },
-      { text: 'things that matter', accent: true },
-      { text: '— one project and note at a time.' },
+      { text: 'Making something' },
+      { text: 'beautifully designed', accent: true },
+      { text: 'and' },
+      { text: 'technically solid', accent: true },
+      { text: '— that’s the work I enjoy most.' },
     ],
     button: 'More about me',
   },
   projects: {
-    title: 'Projects',
-    blurb: 'Things I have built, explored, and shipped.',
+    title: 'Latest projects',
+    blurb: 'A selection of websites I have designed and built.',
   },
   blog: {
-    title: 'Writing',
-    blurb: 'Notes, experiments, and thoughts along the way.',
+    title: 'From the blog',
+    blurb: 'Notes on Astro, design and what makes websites fast.',
   },
 };
 
 /** The About page. */
 export const about = {
-  description: 'About Suryansh — developer, builder, and curious tinkerer.',
+  description: 'About Suryansh, an Astro developer in Amsterdam, the Netherlands.',
   hero: {
     title: 'Suryansh',
     intro:
-      "I'm Suryansh — trying to make my avocation into my vocation. I like building software, exploring how systems work, and sharing what I learn.",
+      "I'm Suryansh, an Astro developer in Amsterdam. I design and build websites for small businesses and independent makers.",
     /** The facts in the strip at the foot of the hero, up to four. */
     facts: [
-      { label: 'Based in', value: 'India' },
-      { label: 'GitHub', value: '@thatboringcoder', href: 'https://github.com/thatboringcoder' },
-      { label: 'Focus', value: 'Software & Web' },
-      { label: 'Status', value: 'Starting fresh' },
+      { label: 'Based in', value: 'Amsterdam, the Netherlands' },
+      { label: 'Websites since', value: '2016' },
+      { label: 'Astro since', value: '2021' },
+      { label: 'Builds with', value: 'Claude Code' },
     ],
     /** Your photo in the hero: a file in src/assets/about/, imported in
      *  pages/about.astro. Without one, the hero shows your mark on the
@@ -108,80 +108,78 @@ export const about = {
   },
   /** The years. A year made of digits counts up as it comes into view. */
   timeline: {
-    label: 'The path',
-    title: 'Curiosity first, always building',
+    label: 'From the start to now',
+    title: 'Design first, then websites',
     items: [
       {
-        year: 'Start',
-        text: 'Picked up coding out of curiosity and never really put it back down.',
+        year: 'Studies',
+        text: 'I studied graphic design in Amsterdam, then designed logos, posters and packaging at a small studio.',
       },
-      {
-        year: 'Build',
-        text: 'Tinkering across web apps, mobile tools, networking, and machine learning experiments.',
-      },
+      { year: '2016', text: 'A friend asked me for a website for her bakery. I built it myself, and I’ve been building websites ever since.' },
+      { year: '2021', text: 'I moved to Astro, because the websites I built had to load fast on a phone.' },
       {
         year: 'Now',
-        text: 'Wiping the slate clean at suryansh.life to document new projects, write better notes, and keep shipping.',
+        text: 'I design and build every site myself, for type foundries, architects, conferences and the makers of developer tools.',
       },
     ],
   },
   craft: {
-    title: 'Avocation into',
-    accent: 'vocation',
-    lead: 'Building for the joy of understanding how things work.',
-    text: 'This site is a fresh start — a calm, fast place to share software I care about and write without clutter.',
+    title: 'Design and code,',
+    accent: 'in one pair of hands',
+    lead: 'I design and build every website myself.',
+    text: 'One person from the first sketch to the last deploy means nothing gets lost between the design and the code, and every detail is a decision someone made on purpose.',
   },
   work: {
     label: 'Recent work',
-    title: 'Selected projects',
+    title: 'A few projects',
   },
   tools: {
     label: 'Tools',
     title: 'What I work with',
-    text: 'This site is built with Astro, TypeScript, and Tailwind CSS — fast by default and easy to grow.',
+    text: 'I build my websites with Astro, TypeScript and Tailwind CSS, together with Claude Code.',
   },
 };
 
 /** The page intros. */
 export const pages = {
   projects: {
-    description: 'Projects by Suryansh.',
-    blurb: 'Things I am building and shipping — new work will appear here soon.',
+    description: 'Websites by Suryansh, Astro developer in Amsterdam.',
+    blurb: 'A selection of websites I have designed and built.',
     /** Under "Client" in a project's facts, for a project without a
      *  `client`: your own work, such as a free theme. Empty ('') leaves
      *  the slot out. */
-    noClient: 'Personal Project',
+    noClient: 'The Astro Community',
   },
   blog: {
-    description: 'Writing and notes by Suryansh.',
-    blurb: 'Starting fresh — notes, essays, and build logs will live here.',
+    description: 'Notes on Astro, design and web performance, by Suryansh.',
+    blurb: 'Notes on Astro, design and web performance: what I work on, and what I learn.',
   },
   contact: {
-    description: 'Get in touch with Suryansh.',
+    description: 'Get in touch with Suryansh, Astro developer in Amsterdam.',
     /** The page title; the accent word is set in the accent colour. */
-    title: 'Say hello',
-    accent: 'hello',
-    blurb: 'Have an idea, a question, or just want to connect? Send me a message.',
+    title: 'Let’s talk Astro',
+    accent: 'Astro',
+    blurb: 'A new website, a redesign or a question about Astro? Send me a message, and I’ll get back to you.',
   },
 };
 
 /** The sign-off above the footer on most pages. */
 export const signOff = {
-  title: ['Say', 'hello.'],
-  text: 'Always up for good conversations, interesting ideas, or just saying hi.',
-  contactLabel: 'Get in touch',
+  title: ['Let’s talk', 'Astro.'],
+  text: 'A new website, a redesign or a question about Astro? Send me a message.',
+  contactLabel: 'Start a conversation',
   /** Shown only when site.config.ts has a WhatsApp link. */
   whatsappLabel: 'WhatsApp me',
 };
 
 /** The signup under every post. `show: false` removes it. */
 export const newsletter = {
-  show: false,
+  show: true,
   title: 'New posts by email',
-  text: 'Get an email when I publish something new.',
+  text: 'Get an email when I publish a new post about Astro, design or web performance.',
 };
 
 /** The line beside the copyright in the footer. */
 export const footer = {
-  tagline: 'Trying to make my avocation into my vocation',
+  tagline: 'Building beautiful & fast websites',
 };

@@ -31,31 +31,22 @@ export function createWebsiteSchema(): WithContext<WebSite> {
  * address, which the config doesn't hold), the email and the profiles.
  */
 export function createPersonSchema(): WithContext<Person> {
-  const parts = siteConfig.location.split(',').map((part) => part.trim()).filter(Boolean);
-  const address =
-    parts.length >= 2
-      ? {
-          '@type': 'PostalAddress' as const,
-          addressLocality: parts[0],
-          addressCountry: parts[1].replace(/^the /i, ''),
-        }
-      : parts.length === 1
-        ? {
-            '@type': 'PostalAddress' as const,
-            addressCountry: parts[0].replace(/^the /i, ''),
-          }
-        : undefined;
+  const [locality, country] = siteConfig.location.split(',').map((part) => part.trim());
   return {
     '@context': 'https://schema.org',
     '@type': 'Person',
     '@id': `${siteConfig.url}/#person`,
     name: siteConfig.name,
     url: siteConfig.url,
-    jobTitle: 'Developer',
+    jobTitle: 'Astro developer',
     description: siteConfig.description,
     email: `mailto:${siteConfig.email}`,
-    ...(address ? { address } : {}),
-    knowsAbout: ['Software engineering', 'Web development', 'Astro', 'TypeScript'],
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: locality,
+      ...(country ? { addressCountry: country.replace(/^the /i, '') } : {}),
+    },
+    knowsAbout: ['Astro', 'Web design', 'Web development', 'Web performance'],
     sameAs: siteConfig.socialLinks,
   };
 }
