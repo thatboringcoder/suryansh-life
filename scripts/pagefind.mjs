@@ -36,6 +36,10 @@ if (process.env.CF_PAGES && !process.env.WORKERS_CI && source === 'dist/client')
   }
   rmSync('dist/client', { recursive: true, force: true });
   rmSync('dist/server', { recursive: true, force: true });
+  // `@astrojs/cloudflare` writes `.wrangler/deploy/config.json` pointing at
+  // `dist/server/wrangler.json` for Workers deploys; remove it on Pages so
+  // Wrangler does not fail looking for the deleted server config.
+  rmSync('.wrangler/deploy', { recursive: true, force: true });
   // eslint-disable-next-line no-console -- build output, as pagefind's own
   console.log('[cloudflare-pages] promoted dist/client to dist');
 }
