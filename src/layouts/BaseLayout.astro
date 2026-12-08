@@ -2,7 +2,7 @@
 import { ClientRouter } from "astro:transitions";
 import BaseHead from "@/components/BaseHead.astro";
 import { siteConfig } from "@/site.config";
-import FloatActionButton from "@/components/FloatActionButton.astro";
+import SiteNav from "@/components/SiteNav.astro";
 import PageLoader from "@/components/PageLoader.astro";
 import CommandPalette from "@/components/CommandPalette.astro";
 import RouteTransitionOverlay from "@/components/RouteTransitionOverlay.astro";
@@ -152,8 +152,8 @@ const themeStyle: string = themeStyleParts.join("; ");
     <ClientRouter />
     <slot />
     {siteConfig.commandPalette.enabled && <CommandPalette />}
-    <FloatActionButton />
-    <!-- Padding for FAB -->
+    <SiteNav />
+    <!-- Bottom clearance for fixed site navigation bar -->
     {!dontIncludeFABPadding && <div class="h-24" />}
   </body>
 </html>

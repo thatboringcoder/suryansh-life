@@ -1,0 +1,153 @@
+---
+import { Icon } from "astro-icon/components";
+import { siteConfig } from "@/site.config";
+import { stripBase, withBase } from "@/utils/url";
+
+const navLinks = siteConfig.navigation.fab;
+const currentPath = stripBase(Astro.url.pathname);
+const initialSurface = currentPath === "/" ? "video" : "page";
+
+const pillBase =
+  "site-nav-pill inline-flex h-9 items-center justify-center rounded-2xl font-mono text-[13px] leading-none no-underline transition-[border-radius,transform,background-color,border-color,color,box-shadow] duration-300 ease-(--ease-spring) hover:rounded-[10px] active:scale-95 active:rounded-lg";
+---
+
+<nav
+  id="site-nav"
+  aria-label="Site navigation"
+  data-surface={initialSurface}
+  class="site-nav pointer-events-none fixed right-5 bottom-5 left-5 z-50 flex items-end justify-between gap-2 sm:right-8 sm:bottom-6 sm:left-8 md:right-12 md:left-12"
+  transition:persist="site-nav"
+>
+  <div class="pointer-events-auto flex flex-wrap items-center gap-2">
+    {
+      navLinks.map((link) => {
+        const href = withBase(link.href);
+        const normalized = stripBase(link.href);
+        const isActive =
+          normalized === "/"
+            ? currentPath === "/"
+            : currentPath === normalized ||
+              currentPath.startsWith(`${normalized}/`);
+        return (
+          <a
+            href={href}
+            data-nav-item
+            data-nav-href={href}
+            data-active={String(isActive)}
+            aria-current={isActive ? "page" : undefined}
+            class={`${pillBase} px-3.5`}
+          >
+            {link.label}
+          </a>
+        );
+      })
+    }
+
+    {
+      siteConfig.commandPalette.enabled && (
+        <button
+          type="button"
+          data-open-cmd
+          aria-label="Open command palette"
+          class={`${pillBase} cursor-pointer px-3 text-xs`}
+        >
+          ⌘K
+        </button>
+      )
+    }
+
+    <button
+      id="site-nav-theme"
+      type="button"
+      aria-label="Toggle color theme"
+      title="Toggle color theme"
+      class={`${pillBase} w-9 cursor-pointer`}
+    >
+      <Icon
+        name="mdi:weather-sunny"
+        is:inline
+        class="hidden h-[18px] w-[18px] shrink-0 dark:block"
+      />
+      <Icon
+        name="mdi:weather-night"
+        is:inline
+        class="block h-[18px] w-[18px] shrink-0 dark:hidden"
+      />
+    </button>
+  </div>
+
+  <button
+    id="site-nav-top"
+    type="button"
+    aria-label="Back to top"
+    title="Back to top"
+    class={`${pillBase} pointer-events-auto hidden w-9 shrink-0 cursor-pointer`}
+  >
+    <Icon name="mdi:arrow-up" is:inline class="h-[18px] w-[18px] shrink-0" />
+  </button>
+</nav>
+
+<style>
+  /* Standard inner pages (light & dark OKLCH tokens) */
+  .site-nav[data-surface="page"] .site-nav-pill {
+    border: 1px solid color-mix(in oklab, var(--border) 88%, transparent);
+    background: color-mix(in oklab, var(--card) 84%, transparent);
+    color: color-mix(in oklab, var(--foreground) 84%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 4px 16px -8px color-mix(in oklab, var(--foreground) 18%, transparent);
+  }
+
+  .site-nav[data-surface="page"] .site-nav-pill:hover {
+    border-color: color-mix(in oklab, var(--primary) 48%, transparent);
+    background: color-mix(in oklab, var(--primary-container) 82%, transparent);
+    color: var(--on-primary-container);
+  }
+
+  .site-nav[data-surface="page"] .site-nav-pill[data-active="true"] {
+    border-color: color-mix(in oklab, var(--primary) 65%, transparent);
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-weight: 600;
+    box-shadow: 0 6px 20px -8px color-mix(in oklab, var(--primary) 45%, transparent);
+  }
+
+  .site-nav[data-surface="page"] .site-nav-pill[data-active="true"]:hover {
+    background: color-mix(in oklab, var(--primary) 92%, var(--foreground));
+    color: var(--primary-foreground);
+  }
+
+  /* Homepage over full-bleed wind_barley video */
+  .site-nav[data-surface="video"] .site-nav-pill {
+    border: 1px solid oklch(0.95 0.014 calc(var(--hue-primary) - 10) / 0.22);
+    background: oklch(0.19 0.015 var(--hue-sky) / 0.44);
+    color: oklch(0.955 0.014 calc(var(--hue-primary) - 10));
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 4px 16px -6px oklch(0.12 0.014 var(--hue-sky) / 0.42);
+  }
+
+  .site-nav[data-surface="video"] .site-nav-pill:hover {
+    border-color: oklch(0.84 0.065 calc(var(--hue-tertiary) + 4) / 0.55);
+    background: oklch(0.24 0.022 var(--hue-sky) / 0.66);
+    color: oklch(0.98 0.012 calc(var(--hue-primary) - 10));
+  }
+
+  .site-nav[data-surface="video"] .site-nav-pill[data-active="true"] {
+    border-color: oklch(0.92 0.05 calc(var(--hue-primary) - 6) / 0.55);
+    background: oklch(0.84 0.072 calc(var(--hue-primary) - 4) / 0.92);
+    color: oklch(0.18 0.022 calc(var(--hue-primary) + 4));
+    font-weight: 600;
+    box-shadow: 0 4px 18px -6px oklch(0.14 0.015 var(--hue-sky) / 0.45);
+  }
+
+  .site-nav[data-surface="video"] .site-nav-pill[data-active="true"]:hover {
+    background: oklch(0.89 0.068 calc(var(--hue-primary) - 6));
+    color: oklch(0.16 0.022 calc(var(--hue-primary) + 4));
+  }
+</style>
+
+<script>
+  import { initSiteNav } from "@/scripts/siteNav";
+  initSiteNav();
+</script>

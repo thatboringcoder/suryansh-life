@@ -66,13 +66,19 @@
   }
 }
 
-/* Global subtle Warm Washi / Dark Ceramic Chawan backdrop */
+/* Global subtle Barley Linen / Twilight Slate ambient backdrop */
 .washi-backdrop-light {
-  background: radial-gradient(
-    ellipse 68% 58% at 50% 24%,
-    color-mix(in oklab, var(--primary-container) 24%, transparent) 0%,
-    transparent 72%
-  );
+  background:
+    radial-gradient(
+      ellipse 70% 56% at 50% 18%,
+      color-mix(in oklab, var(--primary-container) 28%, transparent) 0%,
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 58% 42% at 82% 78%,
+      color-mix(in oklab, var(--tertiary-container) 20%, transparent) 0%,
+      transparent 70%
+    );
 }
 
 .washi-backdrop-grain {

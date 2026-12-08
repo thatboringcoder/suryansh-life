@@ -50,9 +50,9 @@ export const siteConfig: SiteConfig = defineSiteConfig({
         icon: "mdi:book-open-page-variant",
       },
       {
-        href: "/friends",
-        label: "Friends",
-        icon: "mdi:account-group",
+        href: "/about",
+        label: "About",
+        icon: "mdi:account-outline",
       },
       {
         href: "/explore",
@@ -133,8 +133,8 @@ export const siteConfig: SiteConfig = defineSiteConfig({
 
   theme: {
     defaultTheme: "system",
-    // OKLCH primary hue (0-360). Default 137 = Uji Matcha.
-    // Try 255 (indigo), 25 (terracotta), 195 (celadon), or 310 (plum).
-    hue: 137,
+    // OKLCH hues tuned to wind_barley: golden-olive barley (102) & dusk horizon rose (14).
+    hue: 102,
+    tertiaryHue: 14,
   },
 });
