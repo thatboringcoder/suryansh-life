@@ -1,0 +1,65 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { siteConfig } from "@/site.config";
+
+import Divider from "@/components/Divider.astro";
+import FlatGrid from "@/components/FlatGrid.astro";
+import DecorativeCard from "@/components/DecorativeCard.astro";
+import DecorativeIndex from "@/components/DecorativeIndex.astro";
+import DecorativeTitle from "@/components/DecorativeTitle.astro";
+import ExpressiveItalic from "@/components/expressive/ExpressiveItalic.astro";
+import { Icon } from "astro-icon/components";
+
+const { navigation, author } = siteConfig;
+---
+
+<BaseLayout title="Explore" showTitleTemplate>
+  <main class="page">
+    <h1 class="page-title">
+      <ExpressiveItalic>Explore</ExpressiveItalic>
+    </h1>
+    <p class="page-subtitle mb-8">
+      All top-level pages and links collected in one place.
+    </p>
+
+    <FlatGrid>
+      {
+        navigation.explore.map((link, index) => (
+          <DecorativeCard>
+            <DecorativeIndex>
+              {index < 9 ? `0${index + 1}` : index + 1}
+            </DecorativeIndex>
+
+            <DecorativeTitle
+              href={link.href}
+              title={link.title}
+              description={link.description}
+            />
+          </DecorativeCard>
+        ))
+      }
+    </FlatGrid>
+    {
+      author.socials.length > 0 && (
+        <>
+          <Divider />
+          <FlatGrid>
+            {author.socials.map((link) => (
+              <DecorativeCard>
+                <DecorativeIndex>
+                  <Icon name={link.icon} />
+                </DecorativeIndex>
+
+                <DecorativeTitle
+                  href={link.href}
+                  title={link.title}
+                  description={link.description}
+                />
+              </DecorativeCard>
+            ))}
+          </FlatGrid>
+        </>
+      )
+    }
+  </main>
+</BaseLayout>

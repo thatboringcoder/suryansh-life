@@ -1,0 +1,34 @@
+---
+import { Icon } from "astro-icon/components";
+import { withBase } from "@/utils/url";
+
+interface Props {
+  title: string;
+  subtitle?: string;
+  href: string;
+  leadingIcon?: string;
+}
+
+const { title, subtitle, href, leadingIcon } = Astro.props;
+---
+
+<div
+  class="group relative z-0 my-4 block overflow-hidden rounded-lg elevated bg-card p-6 transition-colors hover:bg-accent has-[span:hover]:bg-card"
+>
+  <a href={withBase(href)} class="absolute inset-0 z-10" aria-label="Tile Link"></a>
+
+  <div class="flex items-center">
+    <!-- Leading -->
+    <div class="mr-6 shrink-0 text-card-foreground">
+      <Icon name={leadingIcon || "mdi:book-open-page-variant"} size="32" />
+    </div>
+
+    <!-- Title and Subtitle -->
+    <div class="min-w-0 flex-1">
+      <div class="truncate font-serif font-semibold">{title}</div>
+      {subtitle && <div class="truncate text-card-foreground">{subtitle}</div>}
+    </div>
+
+    <div class="decorative-index">LINK</div>
+  </div>
+</div>

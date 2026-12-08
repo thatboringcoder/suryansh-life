@@ -1,38 +1,34 @@
-# Build artifacts
+# build output
 dist/
+# generated types
 .astro/
 
-# Dependencies
+# dependencies
 node_modules/
 
-# Logs
+# logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# Environment
+
+# environment variables
 .env
-.env.*
-!.env.example
+.env.production
 
-# OS & Editor files
+# macOS-specific files
 .DS_Store
-Thumbs.db
-.vscode/
+
+# jetbrains setting folder
 .idea/
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
 
-# Internal Fleet Harness & Process Logs (Strictly Local)
-PROGRESS.md
-AGENTS.md
-.agents/
+# python virtual environment
+.venv/
 
-# Vault CMS / Obsidian
-.obsidian/workspace.json
-.obsidian/workspace-mobile.json
-.ref/
+**/__pycache__
+
+
+/skills-lock.json
+/.agents
+/.tmp-*
