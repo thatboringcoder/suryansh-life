@@ -1,0 +1,53 @@
+---
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+import { cn } from "@/utils/cn";
+
+interface Props {
+  src: ImageMetadata | string;
+  alt?: string | null;
+  size?: "sm" | "md" | "lg";
+  class?: string;
+}
+
+const { src, alt, size = "md" } = Astro.props;
+
+const sizes = {
+  sm: "h-20 w-20 md:h-24 md:w-24",
+  md: "h-28 w-28 md:h-36 md:w-36",
+  lg: "h-40 w-40 md:h-48 md:w-48",
+};
+---
+
+<div
+  class={cn(
+    "inline-flex shrink-0 rounded-[40%] border-[1.5px] border-primary/35 bg-primary-container/35 p-1.5 shadow-xs transition-[border-radius,border-color,background-color] duration-400 ease-(--ease-spring) hover:rounded-[50%] hover:border-primary hover:bg-primary-container/60",
+    Astro.props.class,
+  )}
+>
+  <span
+    class:list={[
+      "block overflow-hidden rounded-[inherit] bg-accent",
+      sizes[size],
+    ]}
+  >
+    {
+      typeof src === "string" ? (
+        <Image
+          src={src}
+          alt={alt ?? "Avatar"}
+          inferSize
+          loading="eager"
+          class="h-full w-full rounded-[inherit] object-cover"
+        />
+      ) : (
+        <Image
+          src={src}
+          alt={alt ?? "Avatar"}
+          loading="eager"
+          class="h-full w-full rounded-[inherit] object-cover"
+        />
+      )
+    }
+  </span>
+</div>
