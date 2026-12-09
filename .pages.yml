@@ -1,0 +1,44 @@
+media:
+  input: src/assets/blog
+  output: ../../assets/blog
+
+content:
+  - name: blog
+    label: Blog Posts
+    type: collection
+    path: src/content/blog
+    filename: "{primary}.md"
+    subfolders: false
+    view:
+      primary: title
+      fields:
+        - title
+        - pubDate
+        - wip
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: pubDate
+        label: Publish Date
+        type: date
+        required: true
+      - name: updatedDate
+        label: Updated Date
+        type: date
+      - name: tags
+        label: Tags
+        type: string
+        list: true
+      - name: heroImage
+        label: Hero Image
+        type: image
+      - name: wip
+        label: Work in Progress
+        type: boolean
+        default: false
+        description: Shows a WIP badge/callout on the post
+      - name: body
+        label: Content
+        type: rich-text
