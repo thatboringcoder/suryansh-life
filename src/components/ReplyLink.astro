@@ -1,0 +1,35 @@
+---
+import { Icon } from "astro-icon/components";
+import { siteConfig } from "@/site.config";
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+const email = siteConfig.author.socials.find(({ href }) =>
+  href.startsWith("mailto:"),
+);
+const page = new URL(Astro.url.pathname, Astro.site);
+const subject = encodeURIComponent(`Re: ${title.replace(/\s+/g, " ")}`);
+const body = encodeURIComponent(`\r\n\r\nOn “${title}”\r\n${page.href}`);
+---
+
+{
+  email && (
+    <footer class="not-prose mt-8 flex flex-col items-end gap-2 text-right font-sans">
+      <a
+        href={`${email.href}?subject=${subject}&body=${body}`}
+        class="inline-flex min-h-11 m3-pill items-center gap-2 bg-primary-container px-5 text-sm font-semibold text-on-primary-container hover:bg-primary hover:text-primary-foreground"
+        aria-describedby="reply-privacy"
+      >
+        <Icon name="mdi:reply" class="size-5" aria-hidden="true" />
+        Send a reply
+      </a>
+      <span id="reply-privacy" class="text-xs text-muted-foreground">
+        Opens your mail app. Sending shares your email address with{" "}
+        {siteConfig.author.name}.
+      </span>
+    </footer>
+  )
+}

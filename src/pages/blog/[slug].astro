@@ -193,7 +193,7 @@ const giscusConfigJson: string | null = siteConfig.comments
 
       <!-- Article Content -->
       <div class="mx-auto w-full max-w-3xl min-w-0 lg:col-start-1 lg:row-start-1">
-        <Text class="max-w-none">
+        <Text class="max-w-none" replyTitle={post.data.title}>
           <Content />
         </Text>
 

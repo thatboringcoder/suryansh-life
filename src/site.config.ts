@@ -23,7 +23,7 @@ export const siteConfig: SiteConfig = defineSiteConfig({
         icon: "mdi:github",
       },
       {
-        href: "mailto:hello@example.com",
+        href: "mailto:suryansh.endless@gmail.com",
         title: "Email",
         description: "Feel free to reach out.",
         icon: "mdi:email",

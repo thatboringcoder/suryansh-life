@@ -1,14 +1,17 @@
 ---
 import { cn } from "@/utils/cn";
+import ReplyLink from "@/components/ReplyLink.astro";
 interface Props {
   class?: string;
+  replyTitle?: string;
 }
 
-const { class: className } = Astro.props;
+const { class: className, replyTitle } = Astro.props;
 ---
 
 <article class={cn("prose", className)}>
   <slot />
+  {replyTitle && <ReplyLink title={replyTitle} />}
 </article>
 
 <style>
