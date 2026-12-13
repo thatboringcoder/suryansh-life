@@ -22,7 +22,7 @@ const overflowTags: readonly string[] = tags.slice(1);
 ---
 
 <article
-  class="group relative block overflow-hidden rounded-3xl elevated bg-card p-6 transition-[transform,border-color,box-shadow] duration-300 ease-(--ease-spring-soft) hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md active:scale-[0.99]"
+  class="group relative block overflow-hidden rounded-3xl elevated bg-card p-6 transition-[transform,border-color,box-shadow] duration-180 ease-(--ease-spring-soft) hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md active:scale-[0.99]"
 >
   {/* Hero Image (Desktop only, readable in both light & dark modes) */}
   {
@@ -34,9 +34,10 @@ const overflowTags: readonly string[] = tags.slice(1);
       >
         <Image
           src={post.data.heroImage}
+          width={512}
           alt=""
           loading={eagerLoading ? "eager" : "lazy"}
-          class="h-full w-full mask-[linear-gradient(to_left,black_20%,transparent_95%)] object-cover opacity-35 transition-transform duration-300 group-hover:scale-105 dark:opacity-25"
+          class="h-full w-full mask-[linear-gradient(to_left,black_20%,transparent_95%)] object-cover opacity-35 transition-transform duration-180 group-hover:scale-105 dark:opacity-25"
         />
       </div>
     )

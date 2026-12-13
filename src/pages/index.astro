@@ -20,11 +20,10 @@ const mp4Url = withBase("/videos/wind-barley.mp4");
     <video
       id="home-barley-video"
       class="home-barley-video pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
-      autoplay
       muted
       loop
       playsinline
-      preload="auto"
+      preload="none"
       poster={posterUrl}
       disablepictureinpicture
       aria-hidden="true"
@@ -67,7 +66,7 @@ const mp4Url = withBase("/videos/wind-barley.mp4");
     }
 
     .home-barley-video {
-      transition: filter 420ms ease;
+      transition: filter 240ms ease;
     }
 
     :global(.dark) .home-barley-video {
@@ -122,7 +121,7 @@ const mp4Url = withBase("/videos/wind-barley.mp4");
 
     .home-reveal {
       opacity: 0;
-      animation: home-spring-rise 620ms var(--ease-spring-soft) forwards;
+      animation: home-spring-rise 340ms var(--ease-spring-soft) forwards;
     }
 
     @keyframes home-spring-rise {

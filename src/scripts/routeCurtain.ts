@@ -4,7 +4,6 @@ import type {
 } from "astro:transitions/client";
 import type { TopLevelRouteConfig } from "@/types/config";
 import { stripBase } from "@/utils/url";
-import { startM3eLoader, stopM3eLoader } from "./m3eLoader";
 
 interface TopLevelRouteMeta {
   readonly section: string;
@@ -12,9 +11,9 @@ interface TopLevelRouteMeta {
   readonly index: string;
 }
 
-const STRIP_DURATION_MS = 440;
-const STRIP_STAGGER_MS = 55;
-const STRIP_EASING = "cubic-bezier(0.85, 0.15, 0.2, 1)";
+const STRIP_DURATION_MS = 300;
+const STRIP_STAGGER_MS = 30;
+const STRIP_EASING = "cubic-bezier(0.55, 0, 0.2, 1)";
 
 let initialized = false;
 let activeCurtain = false;
@@ -103,19 +102,17 @@ function setRouteCopy(
   meta: TopLevelRouteMeta,
   path: string,
 ): void {
-  overlay.querySelectorAll<HTMLElement>("[data-rt-label]").forEach((el) => {
-    el.textContent = meta.label;
-  });
-  overlay.querySelectorAll<HTMLElement>("[data-rt-index]").forEach((el) => {
-    el.textContent = meta.index;
-  });
-  overlay.querySelectorAll<HTMLElement>("[data-rt-path]").forEach((el) => {
-    el.textContent = path;
-  });
+  const icon = overlay.querySelector<SVGElement>("[data-route-icon]");
+  if (icon) icon.dataset.routeIcon = meta.section;
+  const label = overlay.querySelector("[data-rt-label]");
+  const index = overlay.querySelector("[data-rt-index]");
+  const routePath = overlay.querySelector("[data-rt-path]");
+  if (label) label.textContent = meta.label;
+  if (index) index.textContent = meta.index;
+  if (routePath) routePath.textContent = path;
 }
 
 function resetToIdle(overlay: HTMLElement): void {
-  stopM3eLoader();
   const strips: HTMLElement[] = queryStrips(overlay);
   cancelStripAnimations(strips);
   strips.forEach((strip) => {
@@ -152,10 +149,7 @@ export function initRouteCurtain(): void {
     document.documentElement.classList.add("curtain-active");
     setRouteCopy(overlay, toMeta, toPath);
 
-    overlay.classList.add("is-idle");
-    void overlay.offsetWidth;
-    overlay.classList.remove("is-idle");
-    startM3eLoader(overlay);
+    overlay.classList.remove("is-idle", "is-leaving");
 
     const coverPromise: Promise<void[]> = animateStrips(
       overlay,
@@ -185,19 +179,18 @@ export function initRouteCurtain(): void {
   });
 
   document.addEventListener("astro:after-swap", () => {
-    if (!activeCurtain) return;
-    try {
-      pendingViewTransition?.skipTransition();
-    } catch {
-      // Transition may already be finished or skipped.
-    }
+    if (!activeCurtain || !pendingViewTransition) return;
+    // The curtain replaces the native fade. Skipping rejects ready asynchronously.
+    pendingViewTransition.ready.catch((error) => {
+      if (error.name !== "AbortError") console.error(error);
+    });
+    pendingViewTransition.skipTransition();
   });
 
   document.addEventListener("astro:page-load", async () => {
     if (!activeCurtain) return;
     const overlay: HTMLElement | null = queryOverlay();
     if (!overlay) {
-      stopM3eLoader();
       activeCurtain = false;
       pendingViewTransition = null;
       document.documentElement.classList.remove("curtain-active");
@@ -215,9 +208,8 @@ export function initRouteCurtain(): void {
     if (token !== runToken) return;
 
     document.documentElement.classList.remove("curtain-active");
-    await new Promise<number>((resolve) => requestAnimationFrame(resolve));
-    if (token !== runToken) return;
 
+    overlay.classList.add("is-leaving");
     await animateStrips(overlay, "inset(0 0 0 0)", "inset(0 0 0 100%)");
     if (token === runToken) {
       resetToIdle(overlay);

@@ -52,7 +52,11 @@ const giscusConfigJson: string | null = siteConfig.comments
               src={post.data.heroImage}
               alt={post.data.title}
               class="h-full max-h-104 w-full object-cover"
+              width={1728}
+              widths={[480, 768, 1152, 1728]}
+              sizes="(min-width: 56rem) 54rem, calc(100vw - 2rem)"
               loading="eager"
+              fetchpriority="high"
             />
           </div>
         </div>

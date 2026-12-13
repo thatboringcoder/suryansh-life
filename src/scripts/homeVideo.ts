@@ -123,12 +123,14 @@ function mountHomeVideo(forceRestart = false): void {
   video.defaultMuted = true;
   video.playsInline = true;
 
-  if (reducedMotion) {
+  const { connection } = navigator as Navigator & {
+    connection?: { saveData?: boolean };
+  };
+  if (reducedMotion || connection?.saveData) {
     autoPaused = true;
     remainingMs = 0;
     video.pause();
-    video.currentTime = 0;
-    video.dataset.playbackState = "reduced-motion";
+    video.dataset.playbackState = reducedMotion ? "reduced-motion" : "save-data";
     return;
   }
 
