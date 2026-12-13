@@ -21,7 +21,6 @@ const mp4Url = withBase("/videos/wind-barley.mp4");
       id="home-barley-video"
       class="home-barley-video pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
       muted
-      loop
       playsinline
       preload="none"
       poster={posterUrl}
@@ -32,6 +31,13 @@ const mp4Url = withBase("/videos/wind-barley.mp4");
       <source src={webmUrl} type="video/webm" />
       <source src={mp4Url} type="video/mp4" />
     </video>
+    <img
+      id="home-barley-end"
+      class="home-barley-video pointer-events-none absolute inset-0 h-full w-full object-cover opacity-0"
+      src={withBase("/videos/wind-barley-end.webp")}
+      alt=""
+      fetchpriority="low"
+    />
 
     <!-- Soft atmospheric scrims for readable contrast without dulling the scene -->
     <div
