@@ -72,6 +72,11 @@ export const siteConfig: SiteConfig = defineSiteConfig({
         href: "/blog",
       },
       {
+        title: "Projects",
+        description: "Browse my repositories on GitHub.",
+        href: "https://github.com/thatboringcoder?tab=repositories",
+      },
+      {
         title: "About Me",
         description: "A short introduction and links.",
         href: "/about",
