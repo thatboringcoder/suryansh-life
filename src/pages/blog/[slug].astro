@@ -13,6 +13,14 @@ import { siteConfig } from "@/site.config";
 
 export async function getStaticPaths() {
   const posts = await getCollection("blog");
+  const byId = new Map(posts.map((post) => [post.id, post]));
+  for (const { id, data } of posts) {
+    if (!data.project) continue;
+    const overview = byId.get(data.project);
+    if (!overview || overview.data.project) {
+      throw new Error(`${id}: project "${data.project}" must refer to a top-level blog post.`);
+    }
+  }
   return posts.map((post) => ({
     params: { slug: post.id },
     props: post,
@@ -22,6 +30,9 @@ export async function getStaticPaths() {
 type Props = CollectionEntry<"blog">;
 
 const post = Astro.props;
+const overviewId = post.data.project ?? post.id;
+const chapters = (await getCollection("blog", ({ data }) => data.project === overviewId))
+  .sort((a, b) => a.data.pubDate.valueOf() - b.data.pubDate.valueOf() || a.id.localeCompare(b.id));
 const { Content, headings } = await render(post);
 const sortedTags: string[] = post.data.tags
   ? [...post.data.tags].sort((a, b) => a.localeCompare(b))
@@ -67,11 +78,11 @@ const giscusConfigJson: string | null = siteConfig.comments
     <header class="mx-auto max-w-3xl px-4 pt-8 pb-6 text-center md:px-6">
       <div class="mb-4 flex items-center justify-center">
         <a
-          href={withBase("/blog")}
+          href={withBase(post.data.project ? `/blog/${overviewId}` : "/blog")}
           class="m3-pill inline-flex items-center gap-1.5 border border-border bg-card/80 px-3.5 py-1 font-mono text-xs text-muted-foreground hover:border-primary/45 hover:bg-primary-container hover:text-on-primary-container"
         >
           <Icon name="mdi:arrow-left" class="h-3.5 w-3.5" />
-          <span>Back to Blog</span>
+          <span>{post.data.project ? "Back to project" : "Back to Blog"}</span>
         </a>
       </div>
 
@@ -200,6 +211,30 @@ const giscusConfigJson: string | null = siteConfig.comments
         <Text class="max-w-none" replyTitle={post.data.title}>
           <Content />
         </Text>
+
+        {
+          chapters.length > 0 && (
+            <nav aria-label="Project updates" class="mt-8 rounded-3xl border border-border bg-card/80 p-5">
+              <h2 class="mb-2 text-xl font-semibold">Project updates</h2>
+              <ol class="divide-y divide-border">
+                {chapters.map(({ id, data }) => (
+                  <li>
+                    <a
+                      href={withBase(`/blog/${id}`)}
+                      aria-current={id === post.id ? "page" : undefined}
+                      class="flex flex-wrap items-center justify-between gap-2 py-3 hover:text-primary aria-[current=page]:font-bold aria-[current=page]:text-primary"
+                    >
+                      <span>{data.title}</span>
+                      <span class="font-mono text-xs text-muted-foreground">
+                        <FormattedDate date={data.pubDate} />
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )
+        }
 
         <!-- Tags -->
         {
