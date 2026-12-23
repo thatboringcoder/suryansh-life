@@ -51,6 +51,11 @@ export const siteConfig: SiteConfig = defineSiteConfig({
         icon: "mdi:book-open-page-variant",
       },
       {
+        href: "/projects",
+        label: "Projects",
+        icon: "mdi:folder-outline",
+      },
+      {
         href: "/about",
         label: "About",
         icon: "mdi:account-outline",
@@ -73,6 +78,11 @@ export const siteConfig: SiteConfig = defineSiteConfig({
         href: "/blog",
       },
       {
+        title: "Projects",
+        description: "Public repositories.",
+        href: "/projects",
+      },
+      {
         title: "About Me",
         description: "A short introduction and links.",
         href: "/about",
@@ -92,6 +102,7 @@ export const siteConfig: SiteConfig = defineSiteConfig({
     routes: [
       { path: "/", label: "HOME" },
       { path: "/blog", label: "BLOG" },
+      { path: "/projects", label: "PROJECTS" },
       { path: "/explore", label: "EXPLORE" },
       { path: "/friends", label: "FRIENDS" },
       { path: "/about", label: "ABOUT" },

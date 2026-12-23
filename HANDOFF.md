@@ -112,7 +112,7 @@ Scroll phases in the checkpoint:
 
 ### What this checkpoint does not yet do well
 
-The field now continues from the video end frame, and dusk fireflies, constellations, and the sphere read as separate scenes. The constellation frame can still look dusky rather than fully night, and the journey has not yet been captured on mobile or in dark mode. The blog graph is started. Other-page scenes, page transitions, and the projects page are still unstarted.
+The field now continues from the video end frame, and dusk fireflies, constellations, and the sphere read as separate scenes. The constellation frame can still look dusky rather than fully night. The blog graph, a light veil on the other pages, and a projects page are now on the branch. Final mobile, dark-mode, and recording checks may still be outstanding; see Known problems.
 
 ## What is left, in order
 
@@ -172,6 +172,8 @@ Likely files: `src/pages/blog/[...page].astro`, `src/pages/blog/[slug].astro`, a
 
 ### 3. Scenes for the other pages
 
+Started as `#world-veil` in `src/layouts/BaseLayout.astro` and `src/scripts/worldVeil.ts`. Keep the veil light, still for reduced motion, and away from article body text.
+
 After the blog graph, give the other pages a quiet piece of the same world. Reading and scanning come first.
 
 - Blog list, tag pages, and Explore: a light constellation or wave field behind the content, without making the list harder to tap.
@@ -181,26 +183,26 @@ After the blog graph, give the other pages a quiet piece of the same world. Read
 - Keep text contrast strong in light and dark mode.
 - Lazy-load motion, keep it light on text pages, and provide a still version for reduced motion.
 
-Pages to cover: `/blog`, `/blog/[slug]`, `/tag`, `/tag/[tag]`, `/explore`, `/about`, `/friends`.
+Pages to cover: `/blog`, `/blog/[slug]`, `/tag`, `/tag/[tag]`, `/explore`, `/about`, `/friends`, `/projects`.
 
 ### 4. Page transitions
 
-Build on the existing Astro view transitions and the current route curtain in `src/components/RouteTransitionOverlay.astro`. A short carry of light from one page to the next is enough. Do not block navigation, and skip the extra motion for reduced motion.
+The existing Astro view transitions and route curtain in `src/components/RouteTransitionOverlay.astro` still run. A separate short carry of light from one page to the next was left out. If you add it, do not block navigation, and skip the extra motion for reduced motion.
 
 ### 5. Projects page
 
-`main` has no `/projects` page. Blog posts can already point at a project overview through the `project` frontmatter field, and the main blog list hides those chapter posts. Check Explore and the rest of the site first.
-
-If a projects page is still missing, add `/projects` and a nav link only from the owner's public, non-fork repositories at https://github.com/thatboringcoder. Use each repository's real name, description, and link. Leave a description blank rather than guess. If there is too little real material for a good page, do not add it, and record that decision here.
+`/projects` is on the branch, with a nav link, an Explore card, and a route-curtain entry. It lists public non-fork repositories from https://github.com/thatboringcoder, using each repository's GitHub name, description, and link. If a repository description is empty, leave it blank rather than guess. Do not add private repositories.
 
 ## Known problems and half-finished work
 
 - The homepage field now continues from the video end frame, with wind motion on that picture. Drawn stalks remain only as a fallback if the photo fails to load.
 - At the constellation scroll point the sky can still read as late dusk. Night deepens as the sphere forms.
-- Mobile, dark-mode, reduced-motion, and full-scroll captures are still outstanding.
+- Mobile, dark-mode, reduced-motion, and full-scroll captures still need a final pass.
 - The blog graph is in place on `/blog` and at the end of each post. It still needs mobile, dark-mode, drag, and wormhole checks.
-- Other-page scenes, the extra page-transition treatment, and the projects page are not started.
-- Final desktop and mobile captures, the full scroll recording, and the diff review against `origin/main` still need to be done after the remaining work.
+- Other pages have a faint fixed veil of lights. Friends shows two lights that mirror each other. Post pages keep that veil in the upper part of the screen only. The veil is hidden on the homepage.
+- `/projects` lists public non-fork repositories from https://github.com/thatboringcoder, using each repository's GitHub name, description, and link. The private repository was left out.
+- The existing route curtain is unchanged. A separate light-carry transition was left out rather than half built.
+- The diff review against `origin/main` still needs to be confirmed in the pull request report.
 - `pnpm build` prints a warning that `src/icons` is missing. The build still completes. Icons used by the site come from the Iconify set already configured in `astro.config.mjs`.
 
 ## How to check the work
@@ -210,7 +212,7 @@ If a projects page is still missing, add `/projects` and a nav link only from th
 3. Scroll down. The page should move through field, dusk lights, constellations, and the sphere, then show the latest posts. Scrolling should never stick.
 4. Turn on reduced motion and confirm the homepage shows a still scene.
 5. Check light mode and dark mode.
-6. Open `/blog`, a post, `/about`, `/explore`, `/friends`, `/tag`, and `/rss.xml`.
+6. Open `/blog`, a post, `/about`, `/explore`, `/friends`, `/projects`, `/tag`, and `/rss.xml`.
 7. Confirm search with the command palette, and confirm a route change still uses the existing view transition.
 8. Run `pnpm build`.
 9. Compare the branch with `origin/main` and confirm no original page, post, or video file was removed.

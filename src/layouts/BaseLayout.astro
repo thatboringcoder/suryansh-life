@@ -146,6 +146,15 @@ const themeStyle: string = themeStyleParts.join("; ");
       aria-hidden="true"
     >
     </div>
+    <canvas
+      id="world-veil"
+      class="pointer-events-none fixed inset-0 -z-10 h-full w-full"
+      aria-hidden="true"></canvas>
+    <style>
+      body:has(#home-barley-video) #world-veil {
+        display: none;
+      }
+    </style>
     <PageLoader />
     <RouteTransitionOverlay />
     <OverlayScrollbar />
@@ -153,6 +162,10 @@ const themeStyle: string = themeStyleParts.join("; ");
     <slot />
     {siteConfig.commandPalette.enabled && <CommandPalette />}
     <SiteNav />
+    <script>
+      import { initWorldVeil } from "@/scripts/worldVeil";
+      initWorldVeil();
+    </script>
     <!-- Bottom clearance for fixed site navigation bar -->
     {!dontIncludeFABPadding && <div class="h-24" />}
   </body>

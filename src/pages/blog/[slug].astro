@@ -63,7 +63,7 @@ const graph = {
   description={post.body ? clip_markdown(post.body, 100) : post.data.title}
   showTitleTemplate
 >
-  <main class="pb-12">
+  <main class="pb-12" data-world="post">
     <!-- Hero Image -->
     {
       post.data.heroImage && (
