@@ -78,14 +78,14 @@ This pass answers two owner notes: the old wireframe sphere did not feel magical
 
 The wireframe sphere and constellation lines are gone. The journey is one continuous scroll:
 
-1. The opening still plays the barley video and fades to the held end frame, `/videos/wind-barley-end.webp`. The first frame after that hold is the same picture, with the same cover crop and scrims. A desktop check after the video finished showed that held frame and the first scrolled frame as the same soft barley field.
+1. The opening still plays the barley video and fades to the held end frame, `/videos/wind-barley-end.webp`. The first frame after that hold is the same picture, with the same cover crop and scrims. `#field-scene` now sits under the sticky opening (`margin-top: -100dvh`) and stays invisible until the video hold. After the hold, the field picture is already pinned, and scrolling changes that same picture in place. A desktop check after the video finished showed the held frame, then the next scrolled frames, as one full picture with no sliding horizontal edge.
 2. The same barley picture stays underneath as dusk falls. Wind sway, slow camera drift, grain, and the dusk grade continue from that frame. A speck of light lifts off a stalk, becomes the first firefly, then a star, then the spark that the later core gathers around.
-3. A real night-sky photograph and a real moon photograph fade in over the same field. The field stays visible, darkened, rather than cutting to a new landscape.
+3. A real night-sky photograph and a real moon photograph fade in over the same field. The field stays visible, darkened, rather than cutting to a new landscape. The moon is now the LRO WAC nearside mosaic, cut with a clean limb and no black ring or notch. It is drawn with screen blending, a slight warm grade, thin haze across the disk, a faint uneven glow, and a little moonlight on the mist and field.
 4. Sparks from the field spiral inward and form a restless glowing core of fine particles with motion trails, additive glow, varied size, and soft depth. There are no mesh lines. The core keeps moving if scrolling stops. The animation loop now stays running while the scene is on screen, including after a jump scroll.
 5. The core opens into a slow wave of light and settles into a quieter living ember. The KIIT sentence fades in only then. The release is a widening glow, not a full-screen flash.
 6. Latest posts follow.
 
-`#field-scene` is `640vh` so the changes overlap instead of cutting. Scroll progress is eased toward the scroll position, and the canvas keeps animating while the section is on screen.
+`#field-scene` is `520vh` so the changes overlap instead of cutting. Scroll progress starts only after the barley hold, is eased toward the scroll position, and the canvas keeps animating while the section is on screen.
 
 `src/scripts/fieldScene.ts` draws the land on `#field-land` and the sparks on `#field-canvas`. Particle counts are about 1600 on a coarse or narrow screen, 2400 on a low-core machine, and 3600 otherwise. Pixel ratio is capped. Reduced motion draws a still ember and shows the KIIT line. The scene lazy-loads after the opening.
 

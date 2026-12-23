@@ -240,7 +240,9 @@ const posts = (await getCollection("blog", ({ data }) => !data.project))
     .field-scene {
       position: relative;
       z-index: 1;
-      height: 640vh;
+      height: 520vh;
+      margin-top: -100dvh;
+      pointer-events: none;
     }
 
     .field-sticky {
@@ -248,6 +250,7 @@ const posts = (await getCollection("blog", ({ data }) => !data.project))
       top: 0;
       height: 100dvh;
       overflow: hidden;
+      opacity: 0;
     }
 
     .field-sky {

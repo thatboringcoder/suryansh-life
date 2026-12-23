@@ -106,6 +106,10 @@ function mountFieldScene(): void {
   const skyPhoto = root.querySelector(".field-sky-photo") as HTMLElement | null;
   const mist = root.querySelector(".field-mist") as HTMLElement | null;
   const grain = root.querySelector(".field-grain") as HTMLElement | null;
+  const sticky = root.querySelector(".field-sticky") as HTMLElement | null;
+  const title = document.querySelector(".home-reveal") as HTMLElement | null;
+  const barleyVideo = document.getElementById("home-barley-video") as HTMLVideoElement | null;
+  const barleyEnd = document.getElementById("home-barley-end");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const mobile = window.matchMedia("(max-width: 720px), (pointer: coarse)").matches;
   const count = sparkCount();
@@ -188,10 +192,26 @@ function mountFieldScene(): void {
 
   const isDark = (): boolean => document.documentElement.classList.contains("dark");
 
+  const barleyHeld = (): boolean => {
+    if (reducedMotion) return true;
+    const state = barleyVideo?.dataset.playbackState;
+    if (state === "ended" || state === "reduced-motion" || state === "save-data") return true;
+    if (barleyVideo?.ended) return true;
+    if (barleyEnd && Number(barleyEnd.style.opacity) > 0.98) return true;
+    return false;
+  };
+
+  let holdScroll: number | null = null;
+
   const readProgress = (): void => {
-    const rect = root.getBoundingClientRect();
+    if (!barleyHeld()) {
+      holdScroll = null;
+      scrollProgress = 0;
+      return;
+    }
+    if (holdScroll === null) holdScroll = window.scrollY;
     const span = Math.max(root.offsetHeight - window.innerHeight, 1);
-    scrollProgress = clamp(-rect.top / span, 0, 1);
+    scrollProgress = clamp((window.scrollY - holdScroll) / span, 0, 1);
   };
 
   const syncSky = (progress: number): void => {
@@ -208,6 +228,8 @@ function mountFieldScene(): void {
         ? 0.16
         : smoothstep(0.14, 0.36, progress) * 0.42 * (1 - smoothstep(0.82, 0.98, progress) * 0.35);
       mist.style.opacity = String(mistShow);
+      const moonLit = reducedMotion ? 0.7 : smoothstep(0.4, 0.58, progress);
+      mist.style.filter = moonLit > 0.02 ? `brightness(${1 + moonLit * 0.18}) sepia(${moonLit * 0.22})` : "";
     }
     if (grain) {
       const grainShow = reducedMotion ? 0.05 : lerp(0.012, 0.055, smoothstep(0.04, 0.28, progress));
@@ -460,16 +482,65 @@ function mountFieldScene(): void {
       const radius = Math.min(width, height) * (mobile ? 0.068 : 0.052);
       const mx = width * 0.78 - drift * 0.18;
       const my = height * (0.18 - night * 0.015);
-      const glow = ctx.createRadialGradient(mx, my, radius * 0.3, mx, my, radius * 2.8);
-      glow.addColorStop(0, `rgba(255, 236, 206, ${0.2 * moonIn})`);
-      glow.addColorStop(1, "rgba(255, 236, 206, 0)");
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(mx, my, radius * 2.8, 0, TAU);
-      ctx.fill();
+
+      // Uneven, very faint scatter. Several offset washes, not one circular halo.
       ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const washes: Array<[number, number, number, number]> = [
+        [mx - radius * 0.55, my + radius * 0.35, radius * 3.4, 0.055],
+        [mx + radius * 0.8, my - radius * 0.45, radius * 2.5, 0.034],
+        [mx + radius * 0.15, my + radius * 1.15, radius * 2.9, 0.04],
+        [mx - radius * 1.1, my - radius * 0.2, radius * 2.2, 0.026],
+      ];
+      for (const [gx, gy, gr, ga] of washes) {
+        const glow = ctx.createRadialGradient(gx, gy, radius * 0.2, gx, gy, gr);
+        glow.addColorStop(0, `rgba(255, 214, 170, ${ga * moonIn})`);
+        glow.addColorStop(0.45, `rgba(232, 196, 150, ${ga * moonIn * 0.35})`);
+        glow.addColorStop(1, "rgba(220, 186, 146, 0)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(gx - gr, gy - gr, gr * 2, gr * 2);
+      }
+      ctx.restore();
+
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
       ctx.globalAlpha = moonIn * (dark ? 0.9 : 0.94);
+      ctx.filter = dark
+        ? "brightness(0.96) sepia(0.18) saturate(1.15)"
+        : "brightness(1.02) sepia(0.16) saturate(1.12)";
       ctx.drawImage(moonImage, mx - radius, my - radius, radius * 2, radius * 2);
+      ctx.restore();
+
+      // Thin haze drifting across the lower limb.
+      const hazeShift = reducedMotion ? 0 : Math.sin(time * 0.07) * radius * 0.35;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(mx, my, radius * 0.98, 0, TAU);
+      ctx.clip();
+      ctx.globalCompositeOperation = "screen";
+      const haze = ctx.createLinearGradient(
+        mx - radius,
+        my + radius * 0.05,
+        mx + radius,
+        my + radius * 0.72,
+      );
+      haze.addColorStop(0, "rgba(210, 206, 198, 0)");
+      haze.addColorStop(0.42, `rgba(214, 208, 196, ${0.16 * moonIn})`);
+      haze.addColorStop(0.62, `rgba(198, 196, 190, ${0.1 * moonIn})`);
+      haze.addColorStop(1, "rgba(190, 188, 184, 0)");
+      ctx.fillStyle = haze;
+      ctx.fillRect(mx - radius + hazeShift, my - radius, radius * 2, radius * 2);
+      ctx.restore();
+
+      // Moonlight falling onto the mist and the field.
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const fall = ctx.createRadialGradient(mx, my + radius, radius * 0.4, width * 0.62, height * 0.78, height * 0.72);
+      fall.addColorStop(0, `rgba(255, 220, 176, ${0.07 * moonIn})`);
+      fall.addColorStop(0.38, `rgba(214, 196, 164, ${0.035 * moonIn})`);
+      fall.addColorStop(1, "rgba(180, 170, 150, 0)");
+      ctx.fillStyle = fall;
+      ctx.fillRect(0, 0, width, height);
       ctx.restore();
     }
 
@@ -688,6 +759,20 @@ function mountFieldScene(): void {
     shownProgress = reducedMotion ? 1 : lerp(shownProgress, target, ease);
     if (Math.abs(target - shownProgress) < 0.0004) shownProgress = target;
     const progress = shownProgress;
+    const held = barleyHeld();
+    if (sticky) sticky.style.opacity = held ? "1" : "0";
+    if (title) {
+      const titleShow = held ? 1 - smoothstep(0.01, 0.08, progress) : 1;
+      title.style.opacity = String(titleShow);
+    }
+    if (!held) {
+      const landCtx = land.getContext("2d");
+      const sparkCtx = canvas.getContext("2d");
+      landCtx?.clearRect(0, 0, land.width, land.height);
+      sparkCtx?.clearRect(0, 0, canvas.width, canvas.height);
+      painted = false;
+      return;
+    }
     drawLand(time, progress);
     syncSky(progress);
     stepSparks(time, progress, canvas.clientWidth, canvas.clientHeight);

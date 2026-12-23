@@ -4,12 +4,13 @@ The homepage night scene uses real photographs. Each file was cropped, resized, 
 
 ## Moon
 
-- Photograph: Apollo 13, view of a near full moon, NASA photo ID AS13-60-8703, April 1970
-- Author: NASA / Johnson Space Center
+- Photograph: LROC WAC nearside mosaic, Nearside Spectacular, NASA photojournal PIA14011, December 2010
+- Author: NASA / GSFC / Arizona State University
 - Licence: Public domain in the United States (NASA material)
-- Source: https://commons.wikimedia.org/wiki/File:Apollo_13_-_View_of_a_near_full_moon.jpg
-- Also: https://images.nasa.gov/details/as13-60-8703
-- Changes: cropped to the lunar disk, given a soft circular edge, resized, compressed
+- Source: https://science.nasa.gov/photojournal/nearside-spectacular/
+- Also: https://images.nasa.gov/details/PIA14011
+- Also: https://commons.wikimedia.org/wiki/File:Moon_nearside_LRO_5000.jpg
+- Changes: the earlier Apollo 13 frame was replaced because that photograph has a dark bite on the lower-right limb. The LRO disk was cut just inside the limb, given a soft transparent edge, warmed slightly, resized, and compressed
 - Used as: `public/photos/moon.webp`
 
 ## Night sky
