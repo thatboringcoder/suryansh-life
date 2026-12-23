@@ -14,12 +14,11 @@ The homepage night scene uses real photographs. Each file was cropped, resized, 
 
 ## Night sky
 
-- Photograph: Bright Stars of Milky Way on the Dark blue Sky of Astronomy
-- Author: epSos.de
-- Licence: Creative Commons Attribution 2.0 Generic, https://creativecommons.org/licenses/by/2.0/
-- Source: https://commons.wikimedia.org/wiki/File:Bright_Stars_of_Milky_Way_on_the_Dark_blue_Sky_of_Astronomy.jpg
-- Original: https://www.flickr.com/photos/36495803@N05/8267730661/
-- Changes: cropped to open sky, resized, compressed, and graded to sit with the twilight field
+- Photograph: Creative Photography - Night Sky. Sea oats under the night sky at NASA’s Kennedy Space Center, 31 October 2019
+- Author: NASA / Glenn Benson
+- Licence: Public domain in the United States (NASA material). NASA guidelines: https://www.nasa.gov/nasa-brand-center/images-and-media/
+- Source: https://images.nasa.gov/details/KSC-20191031-PH-GEB01_0004
+- Changes: cropped to the open star field above the grass, leaving out the sea oats and the aircraft streak, resized, compressed, and graded to sit with the twilight field
 - Used as: `public/photos/sky-900.webp`, `public/photos/sky-1600.webp`, and the matching AVIF files
 
 ## Barley field

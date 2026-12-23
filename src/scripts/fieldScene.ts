@@ -180,6 +180,11 @@ function mountFieldScene(): void {
   let shownProgress = 0;
   let painted = false;
   let sparksReady = false;
+  const onScreen = (): boolean => {
+    const rect = root.getBoundingClientRect();
+    return rect.bottom > 0 && rect.top < window.innerHeight;
+  };
+  visible = onScreen();
 
   const isDark = (): boolean => document.documentElement.classList.contains("dark");
 
@@ -401,53 +406,20 @@ function mountFieldScene(): void {
     const drift = reducedMotion ? 0 : progress * 16 + Math.sin(time * 0.11) * 3.5 * Math.max(wind, 0.2);
     const dusk = smoothstep(0.12, 0.34, progress);
     const night = smoothstep(0.3, 0.52, progress);
-    const fieldIn = smoothstep(0.22, 0.46, progress);
-    const photoFilter =
-      `${darkFilter} brightness(${lerp(1, 0.78, dusk) * lerp(1, 0.58, night)}) saturate(${lerp(1, 0.7, night)}) contrast(1.03)`.trim();
     const endFilter =
       progress < 0.04
         ? darkFilter
-        : `${darkFilter} brightness(${lerp(1, 0.92, dusk) * lerp(1, 0.7, night)}) saturate(${lerp(1, 0.84, night)})`.trim();
+        : `${darkFilter} brightness(${lerp(1, 0.9, dusk) * lerp(1, 0.62, night)}) saturate(${lerp(1, 0.78, night)}) contrast(${lerp(1, 1.06, night)})`.trim();
 
     if (ready(endPhoto)) {
-      const endAlpha = 1 - smoothstep(0.58, 0.84, progress) * 0.38;
-      drawWindPhoto(ctx, endPhoto, width, height, endAlpha, time, wind, endFilter, drift * 0.12, 0, 1);
-    }
-
-    if (ready(farImage) && fieldIn > 0.01) {
-      drawMaskedBand(
-        ctx,
-        farImage,
-        width,
-        height,
-        fieldIn * 0.16,
-        0.58,
-        time,
-        wind * 0.7,
-        `${photoFilter} blur(2.4px)`,
-        drift * 0.3,
-      );
-    }
-    if (ready(fieldImage) && fieldIn > 0.01) {
-      drawMaskedBand(
-        ctx,
-        fieldImage,
-        width,
-        height,
-        fieldIn * 0.12,
-        0.64,
-        time,
-        wind,
-        `${photoFilter} blur(3px)`,
-        drift * 0.48,
-      );
+      drawWindPhoto(ctx, endPhoto, width, height, 1, time, wind, endFilter, drift * 0.1, 0, 1);
     }
 
     if (dusk > 0.01) {
       const wash = ctx.createLinearGradient(0, 0, 0, height);
-      wash.addColorStop(0, `rgba(48, 40, 72, ${dusk * 0.14})`);
-      wash.addColorStop(0.5, `rgba(78, 46, 42, ${dusk * 0.08})`);
-      wash.addColorStop(1, `rgba(16, 12, 16, ${dusk * 0.16})`);
+      wash.addColorStop(0, `rgba(36, 32, 58, ${dusk * 0.16})`);
+      wash.addColorStop(0.55, `rgba(62, 40, 36, ${dusk * 0.05})`);
+      wash.addColorStop(1, `rgba(18, 14, 16, ${dusk * 0.1})`);
       ctx.fillStyle = wash;
       ctx.fillRect(0, 0, width, height);
     }
@@ -464,20 +436,20 @@ function mountFieldScene(): void {
         skyCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         skyCtx.clearRect(0, 0, width, height);
         const skyFilter = dark
-          ? "brightness(0.78) contrast(1.04) saturate(0.72)"
-          : "brightness(0.84) saturate(0.7) contrast(1.02)";
-        drawCover(skyCtx, skyImage, width, height, 1, 1.08, -drift * 0.22, -night * 10, skyFilter);
-        const skyFade = skyCtx.createLinearGradient(0, height * 0.18, 0, height * 0.86);
+          ? "brightness(0.92) contrast(1.08) saturate(0.8)"
+          : "brightness(1.02) saturate(0.78) contrast(1.06)";
+        drawCover(skyCtx, skyImage, width, height * 0.72, 1, 1.06, -drift * 0.18, -night * 8, skyFilter);
+        const skyFade = skyCtx.createLinearGradient(0, height * 0.08, 0, height * 0.68);
         skyFade.addColorStop(0, "rgba(0,0,0,1)");
-        skyFade.addColorStop(0.42, "rgba(0,0,0,0.82)");
-        skyFade.addColorStop(0.72, "rgba(0,0,0,0.28)");
+        skyFade.addColorStop(0.55, "rgba(0,0,0,0.88)");
+        skyFade.addColorStop(0.82, "rgba(0,0,0,0.28)");
         skyFade.addColorStop(1, "rgba(0,0,0,0)");
         skyCtx.globalCompositeOperation = "destination-in";
         skyCtx.fillStyle = skyFade;
         skyCtx.fillRect(0, 0, width, height);
         skyCtx.globalCompositeOperation = "source-over";
         ctx.save();
-        ctx.globalAlpha = night * 0.92;
+        ctx.globalAlpha = night * 0.94;
         ctx.drawImage(bandCanvas, 0, 0, width, height);
         ctx.restore();
       }
@@ -506,12 +478,12 @@ function mountFieldScene(): void {
     const gatherGlow = smoothstep(0.54, 0.74, progress);
     const ember = smoothstep(0.88, 0.98, progress);
     if (gatherGlow > 0.02 || reducedMotion) {
-      const pulse = reducedMotion ? 1 : 0.92 + Math.sin(time * 0.65) * 0.07 + Math.sin(time * 1.45) * 0.025;
-      const radius = Math.min(width, height) * lerp(0.07, 0.18, gatherGlow) * pulse;
-      const glow = ctx.createRadialGradient(width * 0.5, height * 0.44, 2, width * 0.5, height * 0.44, radius * 2.4);
-      const strength = Math.max(gatherGlow, reducedMotion ? 1 : 0) * (0.12 + ember * 0.06);
-      glow.addColorStop(0, `rgba(255, 228, 176, ${0.28 * strength})`);
-      glow.addColorStop(0.32, `rgba(255, 156, 64, ${0.1 * strength})`);
+      const pulse = reducedMotion ? 1 : 0.94 + Math.sin(time * 0.55) * 0.05 + Math.sin(time * 1.2) * 0.02;
+      const radius = Math.min(width, height) * lerp(0.05, 0.12, gatherGlow) * pulse;
+      const glow = ctx.createRadialGradient(width * 0.5, height * 0.44, 2, width * 0.5, height * 0.44, radius * 2.1);
+      const strength = Math.max(gatherGlow, reducedMotion ? 1 : 0) * (0.045 + ember * 0.02);
+      glow.addColorStop(0, `rgba(255, 228, 176, ${0.22 * strength})`);
+      glow.addColorStop(0.4, `rgba(255, 156, 64, ${0.06 * strength})`);
       glow.addColorStop(1, "rgba(255, 130, 40, 0)");
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, width, height);
@@ -553,7 +525,7 @@ function mountFieldScene(): void {
     const cx = width * 0.5;
     const cy = height * 0.44;
     const live = reducedMotion ? 0 : time;
-    const follow = reducedMotion ? 1 : 0.38;
+    const follow = reducedMotion ? 1 : 0.16;
     const span = Math.min(width, height);
 
     for (let i = 0; i < sparks.length; i += 1) {
@@ -565,7 +537,7 @@ function mountFieldScene(): void {
       const fieldY = spark.homeY * height;
       const windX = reducedMotion ? 0 : Math.sin(live * 0.72 + spark.seed) * 8;
       const windY = reducedMotion ? 0 : Math.cos(live * 0.48 + spark.seed * 1.3) * 4;
-      const fireflyLift = spark.lag > 0.97 ? smoothstep(0.12, 0.32, progress) : 0;
+      const fireflyLift = spark.lag > 0.94 ? smoothstep(0.12, 0.32, progress) : 0;
       const liftX = fieldX + windX + Math.sin(spark.seed + live * 0.6) * 10 * fireflyLift;
       const liftY = fieldY + windY - fireflyLift * (28 + spark.lag * 36);
 
@@ -574,23 +546,28 @@ function mountFieldScene(): void {
       const startR = Math.hypot(dx, dy) || 1;
       const startA = Math.atan2(dy, dx);
       const inward = gather * gather;
-      const spiralR = lerp(startR, 8 + spark.orbit * span * 0.1, inward);
-      const spiralA = startA + gather * (2.4 + spark.lag * 1.8) + live * spark.spin * gather;
-      const tremble = reducedMotion ? 0 : Math.sin(live * 2.1 + spark.seed) * (1.2 + gather * 2.4);
-      const coreX = cx + Math.cos(spiralA) * spiralR * (1.02 + spark.tilt * 0.08) + tremble;
-      const coreY = cy + Math.sin(spiralA) * spiralR * (0.9 + spark.tilt * 0.06) + spark.z * 7;
+      const shell = span * (0.028 + spark.orbit * 0.12);
+      const spiralR = lerp(startR, shell, Math.min(1, inward * 1.15));
+      const spiralA = startA + gather * (3.4 + spark.lag * 2.6) + live * spark.spin * (0.22 + gather * 0.9);
+      const curl = reducedMotion
+        ? 0
+        : Math.sin(live * 0.9 + spark.seed * 1.7) * (2 + gather * 7) +
+          Math.cos(live * 0.37 + spark.tilt * 4) * gather * 4;
+      const tremble = reducedMotion ? 0 : Math.sin(live * 1.7 + spark.seed) * (0.6 + gather * 1.8);
+      const coreX = cx + Math.cos(spiralA) * spiralR * (1.04 + spark.tilt * 0.1) + curl + tremble;
+      const coreY = cy + Math.sin(spiralA) * spiralR * (0.86 + spark.tilt * 0.08) + spark.z * span * 0.018;
 
       const wave = split * (1 - ember);
-      const waveR = spiralR + wave * (36 + spark.orbit * span * 0.22);
-      const waveA = spiralA + wave * 0.35;
-      const splitX = cx + Math.cos(waveA) * waveR;
-      const splitY = cy + Math.sin(waveA) * waveR * 0.92;
+      const waveR = spiralR + wave * span * (0.11 + spark.orbit * 0.2);
+      const waveA = spiralA + wave * 0.55;
+      const splitX = cx + Math.cos(waveA) * waveR + curl * 0.4;
+      const splitY = cy + Math.sin(waveA) * waveR * 0.9;
 
-      const breath = reducedMotion ? 1 : 1 + Math.sin(live * 0.62) * 0.05;
-      const emberR = (6 + spark.orbit * span * 0.055) * breath;
-      const emberA = spark.seed + live * spark.spin * 0.42;
-      const emberX = cx + Math.cos(emberA) * emberR * (1.04 + spark.tilt * 0.05);
-      const emberY = cy + Math.sin(emberA) * emberR * 0.94;
+      const breath = reducedMotion ? 1 : 1 + Math.sin(live * 0.48) * 0.06;
+      const emberR = span * (0.022 + spark.orbit * 0.062) * breath;
+      const emberA = spark.seed + live * spark.spin * 0.55;
+      const emberX = cx + Math.cos(emberA) * emberR * (1.05 + spark.tilt * 0.06) + curl * 0.35;
+      const emberY = cy + Math.sin(emberA) * emberR * 0.9;
 
       let tx = lerp(liftX, coreX, gather);
       let ty = lerp(liftY, coreY, gather);
@@ -607,15 +584,15 @@ function mountFieldScene(): void {
 
   const sparkAlpha = (spark: Spark, progress: number): number => {
     const gather = smoothstep(0.42, 0.64, progress);
-    const firefly = spark.lag > 0.972 ? 1 : 0;
-    const appearField = firefly * smoothstep(0.1, 0.2, progress) * (1 - gather * 0.35);
-    const appearCore = smoothstep(0.4 + spark.lag * 0.1, 0.58, progress);
+    const firefly = spark.lag > 0.94 ? 1 : 0;
+    const appearField = firefly * smoothstep(0.1, 0.22, progress) * (1 - gather * 0.2);
+    const appearCore = smoothstep(0.38 + spark.lag * 0.12, 0.6, progress);
     const appear = Math.max(appearField, appearCore);
-    const depth = clamp(1 - Math.abs(spark.z) * 0.32, 0.32, 1);
+    const depth = clamp(1 - Math.abs(spark.z) * 0.38, 0.28, 1);
     const blink =
-      firefly && gather < 0.25 ? 0.5 + 0.5 * Math.sin(spark.seed * 3 + performance.now() * 0.0035) : 1;
-    const coreDim = 1 - gather * 0.46;
-    return appear * depth * (0.13 + spark.heat * 0.34) * blink * coreDim;
+      firefly && gather < 0.25 ? 0.55 + 0.45 * Math.sin(spark.seed * 3 + performance.now() * 0.0024) : 1;
+    const lift = (0.1 + spark.heat * 0.24) * (1 - gather * 0.22);
+    return appear * depth * lift * blink;
   };
 
   const compositeSparks = (progress: number, time: number): void => {
@@ -632,8 +609,8 @@ function mountFieldScene(): void {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const gathered = smoothstep(0.46, 0.68, progress);
-    const trail = reducedMotion ? 1 : lerp(0.48, 0.28, gathered);
-    if (reducedMotion || progress < 0.02) ctx.clearRect(0, 0, width, height);
+    const trail = reducedMotion ? 1 : lerp(0.42, 0.16, gathered);
+    if (reducedMotion || progress < 0.045) ctx.clearRect(0, 0, width, height);
     else {
       ctx.globalCompositeOperation = "destination-out";
       ctx.fillStyle = `rgba(0, 0, 0, ${trail})`;
@@ -646,33 +623,36 @@ function mountFieldScene(): void {
     for (let i = 0; i < sparks.length; i += 1) {
       const spark = sparks[i];
       const alpha = sparkAlpha(spark, progress);
-      if (alpha < 0.02) continue;
-      const depthSoft = 1 + Math.abs(spark.z) * 1.8;
-      const size = (0.45 + spark.size * 0.62) * depthSoft * (spark.lag > 0.985 ? 1.45 : 1);
+      if (alpha < 0.015) continue;
+      const depthSoft = 1 + Math.abs(spark.z) * 2.1;
+      const size = (0.24 + spark.size * 0.32) * depthSoft * (spark.lag > 0.985 ? 1.25 : 1) * (1 - gathered * 0.18);
       const dx = spark.x - spark.px;
       const dy = spark.y - spark.py;
-      if (!reducedMotion && dx * dx + dy * dy > 0.4) {
-        ctx.globalAlpha = Math.min(0.32, alpha * 0.45);
-        ctx.strokeStyle = "rgba(255, 186, 104, 0.85)";
-        ctx.lineWidth = Math.max(0.45, size * 0.4);
+      const travel = dx * dx + dy * dy;
+      if (!reducedMotion && gathered > 0.2 && travel > 0.12) {
+        const streak = Math.min(22, Math.sqrt(travel) * 2.1);
+        ctx.globalAlpha = Math.min(0.28, alpha * 0.55);
+        ctx.strokeStyle = spark.heat > 0.72 ? "rgba(255, 236, 196, 0.9)" : "rgba(255, 168, 78, 0.8)";
+        ctx.lineWidth = Math.max(0.35, size * 0.32);
         ctx.beginPath();
-        ctx.moveTo(spark.px, spark.py);
+        ctx.moveTo(spark.x - dx * (streak / Math.max(Math.sqrt(travel), 0.001)), spark.y - dy * (streak / Math.max(Math.sqrt(travel), 0.001)));
         ctx.lineTo(spark.x, spark.y);
         ctx.stroke();
       }
-      ctx.globalAlpha = Math.min(1, alpha);
-      if (Math.abs(spark.z) > 0.58) {
-        ctx.drawImage(softSprite, spark.x - size * 1.7, spark.y - size * 1.7, size * 3.4, size * 3.4);
+      ctx.globalAlpha = Math.min(0.85, alpha);
+      if (Math.abs(spark.z) > 0.5) {
+        ctx.drawImage(softSprite, spark.x - size * 2.1, spark.y - size * 2.1, size * 4.2, size * 4.2);
+      } else {
+        ctx.drawImage(sprite, spark.x - size, spark.y - size, size * 2, size * 2);
       }
-      ctx.drawImage(sprite, spark.x - size, spark.y - size, size * 2, size * 2);
     }
 
     const split = smoothstep(0.74, 0.88, progress) * (1 - smoothstep(0.93, 1, progress));
     if (split > 0.02) {
-      const radius = Math.min(width, height) * lerp(0.06, 0.34, smoothstep(0.74, 0.96, progress));
-      const ring = ctx.createRadialGradient(width * 0.5, height * 0.44, radius * 0.72, width * 0.5, height * 0.44, radius * 1.12);
+      const radius = Math.min(width, height) * lerp(0.08, 0.3, smoothstep(0.74, 0.96, progress));
+      const ring = ctx.createRadialGradient(width * 0.5, height * 0.44, radius * 0.78, width * 0.5, height * 0.44, radius * 1.08);
       ring.addColorStop(0, "rgba(255, 214, 150, 0)");
-      ring.addColorStop(0.55, `rgba(255, 206, 140, ${0.12 * split})`);
+      ring.addColorStop(0.55, `rgba(255, 206, 140, ${0.08 * split})`);
       ring.addColorStop(1, "rgba(255, 214, 150, 0)");
       ctx.fillStyle = ring;
       ctx.fillRect(0, 0, width, height);
@@ -719,13 +699,14 @@ function mountFieldScene(): void {
     frame = 0;
     if (!running) return;
     render(now);
+    visible = onScreen();
     if (!reducedMotion && visible && !document.hidden) frame = requestAnimationFrame(tick);
+    else running = false;
   };
 
   const start = (): void => {
-    if (running) return;
+    if (!running) lastTime = performance.now();
     running = true;
-    lastTime = performance.now();
     if (!frame) frame = requestAnimationFrame(tick);
   };
 
@@ -740,22 +721,23 @@ function mountFieldScene(): void {
     if (reducedMotion) render(performance.now());
     else {
       render(performance.now());
+      visible = onScreen();
       if (visible) start();
     }
   };
 
   const onVisibility = (): void => {
     if (document.hidden) stop();
-    else if (visible) start();
+    else if (onScreen()) start();
   };
 
   const observer = new IntersectionObserver(
     (entries) => {
-      visible = entries.some((entry) => entry.isIntersecting);
+      visible = entries.some((entry) => entry.isIntersecting) || onScreen();
       if (visible && !document.hidden) start();
       else stop();
     },
-    { threshold: 0.01 },
+    { threshold: 0 },
   );
 
   resize();

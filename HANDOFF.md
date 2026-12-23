@@ -74,15 +74,15 @@ The opening `<main class="home-stage">` is sticky, so the next scene can rise ov
 
 ### Homepage scene below the video
 
-This pass answers two owner notes: the old wireframe sphere did not feel magical, and scrolling out of the barley felt like a different site.
+This pass answers two owner notes: the old wireframe sphere did not feel magical, and scrolling out of the barley felt like a different site. The reference for the core was the practical spark, long-exposure trail, and quiet light-wave feeling of the quantum shots in Oppenheimer. No film footage, stills, or music is used.
 
 The wireframe sphere and constellation lines are gone. The journey is one continuous scroll:
 
-1. The first frame after the video is the held end frame, `/videos/wind-barley-end.webp`, with the same cover crop and scrims. The centre of that join matched the end frame to within a few pixel values in a desktop check.
-2. The same barley picture stays underneath as dusk falls. Wind sway, slow camera drift, grain, and the dusk grade continue from that frame. A speck of light lifts off a stalk, becomes the first firefly, then a star.
+1. The opening still plays the barley video and fades to the held end frame, `/videos/wind-barley-end.webp`. The first frame after that hold is the same picture, with the same cover crop and scrims. A desktop check after the video finished showed that held frame and the first scrolled frame as the same soft barley field.
+2. The same barley picture stays underneath as dusk falls. Wind sway, slow camera drift, grain, and the dusk grade continue from that frame. A speck of light lifts off a stalk, becomes the first firefly, then a star, then the spark that the later core gathers around.
 3. A real night-sky photograph and a real moon photograph fade in over the same field. The field stays visible, darkened, rather than cutting to a new landscape.
-4. Sparks from the field spiral inward and form a restless glowing core of fine particles with motion trails, additive glow, varied size, and soft depth. The core keeps moving if scrolling stops.
-5. The core opens into a slow wave of light and settles into a quieter living ember. The KIIT sentence fades in only then.
+4. Sparks from the field spiral inward and form a restless glowing core of fine particles with motion trails, additive glow, varied size, and soft depth. There are no mesh lines. The core keeps moving if scrolling stops. The animation loop now stays running while the scene is on screen, including after a jump scroll.
+5. The core opens into a slow wave of light and settles into a quieter living ember. The KIIT sentence fades in only then. The release is a widening glow, not a full-screen flash.
 6. Latest posts follow.
 
 `#field-scene` is `640vh` so the changes overlap instead of cutting. Scroll progress is eased toward the scroll position, and the canvas keeps animating while the section is on screen.
@@ -133,10 +133,12 @@ The barley join, the particle core, and the real sky and moon are on the branch.
 - Watch a slow scroll on a phone-sized screen. The barley should stay the same picture until night, and the core should stay alive when scrolling stops.
 - Confirm reduced motion shows a still ember and the KIIT line.
 - Confirm light mode and dark mode both keep the line readable.
-- The night sky photograph can still show a soft horizontal change where it meets the field. Soften that further if it reads as a cut.
-- The resting ember should stay a round, quiet glow. A desktop check after the latest tightening showed a compact core at gather, a brighter split, and a smaller ember with the KIIT line. If it blows out to a white bar, lower particle alpha before adding more particles.
+- The night sky photograph can still show a soft horizontal change where it meets the field. Soften that further if it reads as a cut. Some stars in the NASA plate are slightly elongated; if they read as rain, crop or replace that plate with another public-domain night sky of point stars.
+- The resting ember should stay a round, quiet glow. If the centre blows out to white, lower particle alpha before adding more particles.
+- Scrolling back to the join should clear leftover spark trails, so the barley hold stays clean.
 - Do not bring back constellation lines or the wireframe sphere.
 - Do not replace the barley end frame with a sharper, unrelated field photograph. That is what made the scroll feel like a different site.
+- Do not use, trace, or embed Oppenheimer footage, stills, or music.
 
 ### 2. Obsidian-style blog graph
 
@@ -192,6 +194,7 @@ Still to finish:
 ## Known problems and half-finished work
 
 - The homepage now continues from the barley end frame into dusk, a photographic night sky and moon, a spiralling particle core, a slow light wave, and a resting ember. Constellation lines and the wireframe sphere are gone.
+- The particle loop had been stopping after the first frames, so the core never gathered and froze when scrolling stopped. The loop now keeps running while the scene is on screen.
 - The sharp foreground grass photograph is no longer laid over the barley, because it made the scroll feel like a different place. Softer field photographs remain only as a faint extra layer.
 - A slow phone pass, a reduced-motion pass, and a light-mode pass still need a live check after this scene change.
 - The blog graph is in place on `/blog` and at the end of each post. On touch, the first tap shows the card below the graph, and a tap on the card opens the post.
