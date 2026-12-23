@@ -9,6 +9,7 @@ import ArticlesNavigator from "@/components/ArticlesNavigator.astro";
 import ArticleTile from "@/components/ArticleTile.astro";
 import ExpressiveItalic from "@/components/expressive/ExpressiveItalic.astro";
 import ExpressiveBadge from "@/components/expressive/ExpressiveBadge.astro";
+import SpinMark from "@/components/SpinMark.astro";
 
 interface Props {
   page: Page<CollectionEntry<"blog">>;
@@ -56,6 +57,7 @@ const { page } = Astro.props;
     <header class="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
       <div>
         <h1 class="page-title flex items-center gap-3">
+          <SpinMark />
           <ExpressiveItalic>Blog</ExpressiveItalic>
           <ExpressiveBadge class="text-sm tabular-nums">{page.total}</ExpressiveBadge>
         </h1>

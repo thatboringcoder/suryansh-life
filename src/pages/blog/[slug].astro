@@ -10,6 +10,7 @@ import { clip_markdown } from "@/utils/clip";
 import { estimateReadingMinutes } from "@/utils/readingTime";
 import { withBase } from "@/utils/url";
 import { siteConfig } from "@/site.config";
+import SpinMark from "@/components/SpinMark.astro";
 
 export async function getStaticPaths() {
   const posts = await getCollection("blog");
@@ -86,6 +87,9 @@ const giscusConfigJson: string | null = siteConfig.comments
         </a>
       </div>
 
+      <div class="mb-3 flex justify-center">
+        <SpinMark />
+      </div>
       <h1
         transition:name={`post-title-${post.id}`}
         class="font-expressive-serif text-3xl leading-tight font-semibold tracking-tight text-foreground lg:text-4xl"

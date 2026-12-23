@@ -12,11 +12,26 @@ function getTopButton(): HTMLElement | null {
   return document.getElementById("site-nav-top");
 }
 
+function homeNavSurface(): "video" | "page" {
+  const notes = document.getElementById("latest-notes");
+  if (notes instanceof HTMLElement) {
+    return notes.getBoundingClientRect().top < window.innerHeight * 0.72
+      ? "page"
+      : "video";
+  }
+  const stage = document.querySelector(".home-stage");
+  if (!(stage instanceof HTMLElement)) return "video";
+  return stage.getBoundingClientRect().bottom > 96 ? "video" : "page";
+}
+
 function syncNavState(): void {
   const path: string = stripBase(window.location.pathname);
   const root = getNavRoot();
   if (root) {
-    root.setAttribute("data-surface", path === "/" ? "video" : "page");
+    root.setAttribute(
+      "data-surface",
+      path === "/" ? homeNavSurface() : "page",
+    );
   }
 
   document.querySelectorAll<HTMLElement>("[data-nav-item]").forEach((el) => {
@@ -61,9 +76,14 @@ export function initSiteNav(): void {
     initialized = true;
 
     document.addEventListener("click", handleNavClick);
-    window.addEventListener("scroll", updateScrollTopVisibility, {
-      passive: true,
-    });
+    window.addEventListener(
+      "scroll",
+      () => {
+        updateScrollTopVisibility();
+        syncNavState();
+      },
+      { passive: true },
+    );
     window.addEventListener("resize", updateScrollTopVisibility, {
       passive: true,
     });

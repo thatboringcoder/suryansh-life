@@ -5,9 +5,10 @@ export const siteConfig: SiteConfig = defineSiteConfig({
   site: {
     title: "Suryansh",
     description:
-      "A minimal Astro blog theme with Material 3 Expressive motion and OKLCH theming.",
+      "Suryansh — student at KIIT University, Bhubaneswar. Notes on learning, machine learning, competitive programming, and a Kaggle quantum AI competition.",
     lang: "en",
     dateLocale: "en-US",
+    ogImage: "/og.png",
   },
 
   author: {
