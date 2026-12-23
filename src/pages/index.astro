@@ -18,6 +18,7 @@ const posts = (await getCollection("blog", ({ data }) => !data.project))
 ---
 
 <BaseLayout dontIncludeFABPadding>
+  <div class="home-journey">
   <main
     class="home-stage relative h-dvh w-full overflow-hidden"
     style={`--home-poster: url("${posterUrl}");`}
@@ -76,16 +77,18 @@ const posts = (await getCollection("blog", ({ data }) => !data.project))
         style={`--field-end: url("${withBase("/videos/wind-barley-end.webp")}");`}
         aria-hidden="true"
       >
+        <div class="field-sky-photo"></div>
       </div>
       <canvas id="field-canvas" class="absolute inset-0 h-full w-full" aria-hidden="true"
       ></canvas>
       <div id="field-fallback" class="field-fallback" hidden aria-hidden="true"></div>
       <p id="field-line" class="field-line">
         Student at KIIT University, Bhubaneswar. Learning machine learning and
-        competitive programming, and writing short notes along the way.
+        competitive programming.
       </p>
     </div>
   </section>
+  </div>
 
   <section
     id="latest-notes"
@@ -113,7 +116,14 @@ const posts = (await getCollection("blog", ({ data }) => !data.project))
   </section>
 
   <style>
+    .home-journey {
+      position: relative;
+    }
+
     .home-stage {
+      position: sticky;
+      top: 0;
+      z-index: 0;
       background-color: oklch(0.32 0.016 var(--hue-sky));
       background-image: var(--home-poster);
       background-position: center;
@@ -192,6 +202,7 @@ const posts = (await getCollection("blog", ({ data }) => !data.project))
 
     .field-scene {
       position: relative;
+      z-index: 1;
       height: 340vh;
     }
 
@@ -203,39 +214,62 @@ const posts = (await getCollection("blog", ({ data }) => !data.project))
     }
 
     .field-sky {
-      background-color: oklch(0.34 0.02 var(--hue-sky));
+      overflow: hidden;
+      background-color: oklch(0.42 0.02 var(--hue-sky));
       background-image:
         radial-gradient(
-          circle at 50% 44%,
-          oklch(0.78 0.05 var(--hue-primary) / calc(var(--sphere-glow, 0) * 0.28)),
-          transparent 46%
-        ),
-        linear-gradient(
-          to bottom,
-          oklch(0.28 0.02 var(--hue-sky) / 0.16),
-          oklch(0.24 0.02 var(--hue-sky) / 0.08) 42%,
-          oklch(0.18 0.02 var(--hue-sky) / 0.28)
-        ),
-        var(--field-end);
-      background-position: center;
-      background-size: cover;
-    }
-
-    :global(.dark) .field-sky {
-      background-color: oklch(0.16 0.018 var(--hue-sky));
-      background-image:
-        radial-gradient(
-          circle at 50% 44%,
-          oklch(0.82 0.06 var(--hue-primary) / calc(var(--sphere-glow, 0) * 0.34)),
+          circle at 50% 42%,
+          oklch(0.86 0.07 var(--hue-primary) / calc(var(--sphere-glow, 0) * 0.34)),
           transparent 48%
         ),
         linear-gradient(
           to bottom,
-          oklch(0.16 0.02 var(--hue-sky) / 0.22),
-          oklch(0.14 0.018 var(--hue-sky) / 0.1) 48%,
-          oklch(0.1 0.016 var(--hue-sky) / 0.28)
+          oklch(0.46 0.02 var(--hue-sky) / 0.08),
+          transparent 38%,
+          oklch(0.28 0.03 70 / 0.18) 78%,
+          oklch(0.22 0.03 70 / 0.34)
+        );
+    }
+
+    .field-sky-photo {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: var(--field-end);
+      background-position: center;
+      background-size: cover;
+      will-change: transform;
+    }
+
+    .field-sky::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        oklch(0.15 0.016 var(--hue-sky) / 0.42) 0%,
+        oklch(0.15 0.016 var(--hue-sky) / 0.14) 16%,
+        transparent 32%
+      );
+    }
+
+    :global(.dark) .field-sky {
+      filter: brightness(0.86) contrast(1.04) saturate(0.96);
+      background-color: oklch(0.18 0.018 var(--hue-sky));
+      background-image:
+        radial-gradient(
+          circle at 50% 42%,
+          oklch(0.84 0.08 var(--hue-primary) / calc(var(--sphere-glow, 0) * 0.38)),
+          transparent 50%
         ),
-        var(--field-end);
+        linear-gradient(
+          to bottom,
+          oklch(0.12 0.02 var(--hue-sky) / 0.28),
+          oklch(0.14 0.018 var(--hue-sky) / 0.08) 46%,
+          oklch(0.1 0.02 70 / 0.36)
+        );
     }
 
     .field-line {

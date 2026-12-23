@@ -43,9 +43,9 @@ function easeInOut(t: number): number {
 function particleCount(): number {
   const mobile = window.matchMedia("(max-width: 720px), (pointer: coarse)").matches;
   const cores = navigator.hardwareConcurrency || 4;
-  if (mobile || cores <= 4) return 340;
-  if (cores <= 8) return 520;
-  return 640;
+  if (mobile || cores <= 4) return 380;
+  if (cores <= 8) return 620;
+  return 760;
 }
 
 function fibonacciSphere(count: number): Array<[number, number, number]> {
@@ -136,7 +136,7 @@ void main() {
   vec4 clip = uMVP * vec4(aPos, 1.0);
   gl_Position = clip;
   float depth = max(clip.w, 0.35);
-  gl_PointSize = aSize * uDpr * (58.0 / depth);
+  gl_PointSize = min(aSize * uDpr * (68.0 / depth), 46.0 * uDpr);
   vAlpha = aAlpha;
   vGlow = clamp(1.25 - depth * 0.16, 0.28, 1.0);
 }
@@ -151,10 +151,11 @@ varying float vGlow;
 void main() {
   vec2 c = gl_PointCoord - vec2(0.5);
   float d = length(c);
-  float core = smoothstep(0.14, 0.0, d);
-  float halo = smoothstep(0.5, 0.04, d);
+  float core = smoothstep(0.16, 0.0, d);
+  float halo = smoothstep(0.5, 0.02, d);
+  float bloom = smoothstep(0.5, 0.18, d);
   vec3 color = mix(uGlow, uCore, core);
-  float alpha = vAlpha * (halo * 0.72 + core) * vGlow;
+  float alpha = vAlpha * (halo * 0.55 + bloom * 0.35 + core) * vGlow;
   if (alpha < 0.012) discard;
   gl_FragColor = vec4(color, alpha);
 }
@@ -247,41 +248,43 @@ function mountFieldScene(): void {
     cleanupFieldScene();
     return;
   }
+  const skyPhoto = root.querySelector(".field-sky-photo") as HTMLElement | null;
 
   cleanupFieldScene();
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const count = particleCount();
   const aspect0 = window.innerWidth / Math.max(window.innerHeight, 1);
-  const spanX = aspect0 < 0.85 ? 1.35 : 2.35;
+  const spanX = aspect0 < 0.85 ? 1.62 : 3.05;
   const targets = fibonacciSphere(count);
   const neighborCount = window.matchMedia("(max-width: 720px)").matches ? 4 : 5;
   const sphereEdges = buildEdges(targets, neighborCount, 0.48);
   const particles: Particle[] = targets.map((target, index) => {
     const seed = Math.random() * TAU;
-    const sx = (Math.random() - 0.5) * spanX * 2;
-    const sy = -1.78 + Math.random() * 0.7;
-    const sz = (Math.random() - 0.5) * 2.2;
+    const fromSky = Math.random() < 0.34;
+    const sx = (Math.random() - 0.5) * spanX * 2.05;
+    const sy = fromSky ? -0.05 + Math.random() * 1.55 : -1.95 + Math.random() * 0.38;
+    const sz = (Math.random() - 0.5) * 2.8;
     return {
       sx,
       sy,
       sz,
-      cx: sx * 0.78 + (Math.random() - 0.5) * spanX * 0.42,
-      cy: -0.55 + Math.random() * 2.15,
-      cz: sz * 0.8 + (Math.random() - 0.5) * 0.7,
+      cx: sx * 0.92 + (Math.random() - 0.5) * spanX * 0.85,
+      cy: fromSky ? sy * 0.35 + Math.random() * 1.15 : -0.35 + Math.random() * 2.15,
+      cz: sz * 0.9 + (Math.random() - 0.5) * 1.05,
       tx: target[0],
-      ty: target[1] + 0.28,
+      ty: target[1] + 0.22,
       tz: target[2],
       seed,
-      size: 1.15 + Math.random() * 1.2,
-      delay: Math.random() * 0.05,
+      size: 1.38 + Math.random() * 1.42,
+      delay: Math.random() * 0.1,
     };
   });
 
   const cloudPoints = particles.map(
     (particle) => [particle.cx, particle.cy, particle.cz] as [number, number, number],
   );
-  const cloudEdges = buildEdges(cloudPoints, neighborCount, 0.62);
+  const cloudEdges = buildEdges(cloudPoints, neighborCount + 1, 0.74);
 
   const positions = new Float32Array(count * 3);
   const sizes = new Float32Array(count);
@@ -296,10 +299,11 @@ function mountFieldScene(): void {
   let pointerActive = false;
   let frame = 0;
   let running = false;
-  let visible = true;
+  let visible = false;
   let startTime = performance.now();
   let autoProgress = reducedMotion ? 1 : 0;
   let scrollProgress = 0;
+  let lastTick = performance.now();
 
   const isDark = (): boolean => document.documentElement.classList.contains("dark");
 
@@ -307,6 +311,16 @@ function mountFieldScene(): void {
     const rect = root.getBoundingClientRect();
     const span = Math.max(root.offsetHeight - window.innerHeight, 1);
     scrollProgress = clamp(-rect.top / span, 0, 1);
+  };
+
+  const syncSky = (progress: number): void => {
+    if (!skyPhoto) return;
+    const sticky = root.querySelector(".field-sticky");
+    const rect = (sticky ?? root).getBoundingClientRect();
+    const view = Math.max(rect.height, 1);
+    // Keep the end frame locked to the pinned video so the rising scene covers it without a seam.
+    skyPhoto.style.height = `${view}px`;
+    skyPhoto.style.transform = `translate3d(0, ${(-Math.max(rect.top, 0)).toFixed(1)}px, 0)`;
   };
 
   const setLineOpacity = (progress: number): void => {
@@ -361,8 +375,8 @@ function mountFieldScene(): void {
 
     for (let i = 0; i < particles.length; i += 1) {
       const p = particles[i];
-      const rise = easeInOut(smoothstep(p.delay, p.delay + 0.2, progress));
-      const gather = easeInOut(smoothstep(0.42 + p.delay * 0.4, 0.82, progress));
+      const rise = easeInOut(smoothstep(p.delay, p.delay + 0.22, progress));
+      const gather = easeInOut(smoothstep(0.36 + p.delay * 0.28, 0.74, progress));
       const drift = reducedMotion ? 0 : Math.sin(time * 0.62 + p.seed) * 0.05 * (1 - gather);
       const bob = reducedMotion ? 0 : Math.cos(time * 0.48 + p.seed) * 0.035 * (1 - gather);
 
@@ -389,14 +403,14 @@ function mountFieldScene(): void {
       positions[i * 3 + 2] = z;
       const depth = clamp((z + 1.8) / 3.4, 0, 1);
       const appear = smoothstep(0, 0.06, progress + 0.02);
-      sizes[i] = p.size * (1.7 + rise * 0.25 + gather * 0.15);
-      alphas[i] = appear * (0.55 + depth * 0.45);
+      sizes[i] = p.size * (1.7 + rise * 0.18 - gather * 0.28);
+      const themeScale = isDark() ? 1 : 0.92;
+      alphas[i] = appear * (0.62 + depth * 0.38) * themeScale * (1 - gather * 0.08);
     }
 
-    const link = smoothstep(0.14, 0.34, progress);
-    const gather = smoothstep(0.42, 0.8, progress);
-    fillEdges(cloudEdges, cloudLinePos, cloudLineAlpha, time, link * (1 - smoothstep(0.58, 0.8, progress)) * 0.95, 0.95);
-    fillEdges(sphereEdges, sphereLinePos, sphereLineAlpha, time, smoothstep(0.64, 0.86, progress) * 0.98, 0.62);
+    const link = smoothstep(0.16, 0.36, progress);
+    fillEdges(cloudEdges, cloudLinePos, cloudLineAlpha, time, link * (1 - smoothstep(0.5, 0.72, progress)) * 1.12, 1.15);
+    fillEdges(sphereEdges, sphereLinePos, sphereLineAlpha, time, smoothstep(0.5, 0.76, progress) * (isDark() ? 1 : 0.9), 0.62);
   };
 
   const drawFallback = (progress: number): void => {
@@ -418,7 +432,7 @@ function mountFieldScene(): void {
       cy - y * scale * (1.05 - z * 0.08),
     ];
 
-    ctx.globalCompositeOperation = dark ? "lighter" : "source-over";
+    ctx.globalCompositeOperation = "lighter";
     const drawSet = (edges: Edge[], alphas: Float32Array): void => {
       ctx.lineWidth = 1;
       for (let i = 0; i < edges.length; i += 1) {
@@ -428,8 +442,8 @@ function mountFieldScene(): void {
         const alpha = alphas[i * 2];
         if (alpha < 0.02) continue;
         ctx.strokeStyle = dark
-          ? `rgba(232, 206, 150, ${alpha})`
-          : `rgba(122, 92, 58, ${alpha})`;
+          ? `rgba(242, 214, 150, ${alpha})`
+          : `rgba(196, 142, 64, ${alpha})`;
         ctx.beginPath();
         ctx.moveTo(a[0], a[1]);
         ctx.lineTo(b[0], b[1]);
@@ -444,7 +458,7 @@ function mountFieldScene(): void {
       const alpha = alphas[i];
       ctx.fillStyle = dark
         ? `rgba(255, 236, 186, ${alpha})`
-        : `rgba(168, 124, 64, ${alpha})`;
+        : `rgba(255, 214, 140, ${alpha})`;
       ctx.beginPath();
       ctx.arc(px, py, 1.8 + sizes[i], 0, TAU);
       ctx.fill();
@@ -483,6 +497,7 @@ function mountFieldScene(): void {
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     if (useGL && gl) gl.viewport(0, 0, canvas.width, canvas.height);
+    syncSky(currentProgress());
   };
 
   const drawLines = (
@@ -513,25 +528,24 @@ function mountFieldScene(): void {
     const height = canvas.clientHeight;
     const aspect = width / Math.max(height, 1);
     const time = (performance.now() - startTime) / 1000;
-    const yaw = reducedMotion ? 0.55 : time * 0.11 + progress * 0.7;
+    const yaw = reducedMotion ? 0.55 : time * 0.11 + smoothstep(0.45, 1, progress) * 0.7;
     const pitch = 0.22 + Math.sin(time * 0.16) * (reducedMotion ? 0 : 0.045);
-    const near = aspect < 0.85 ? 4.7 : 3.28;
-    const far = aspect < 0.85 ? 5.7 : 4.7;
+    const near = aspect < 0.85 ? 5.45 : 3.38;
+    const far = aspect < 0.85 ? 6.05 : 4.25;
     const dist = lerp(far, near, smoothstep(0.18, 0.9, progress));
     const mvp = multiply(perspective(Math.PI / 3.15, aspect, 0.1, 24), viewMatrix(yaw, pitch, dist));
 
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.BLEND);
-    if (dark) gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-    else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
     gl.disable(gl.DEPTH_TEST);
 
     gl.useProgram(lineProgram);
     if (dark) {
-      gl.uniform3f(gl.getUniformLocation(lineProgram, "uColor"), 0.9, 0.78, 0.52);
+      gl.uniform3f(gl.getUniformLocation(lineProgram, "uColor"), 0.95, 0.82, 0.55);
     } else {
-      gl.uniform3f(gl.getUniformLocation(lineProgram, "uColor"), 0.28, 0.2, 0.12);
+      gl.uniform3f(gl.getUniformLocation(lineProgram, "uColor"), 0.72, 0.52, 0.24);
     }
     drawLines(cloudLinePos, cloudLineAlpha, cloudEdges.length, mvp);
     drawLines(sphereLinePos, sphereLineAlpha, sphereEdges.length, mvp);
@@ -540,11 +554,11 @@ function mountFieldScene(): void {
     gl.uniformMatrix4fv(gl.getUniformLocation(pointProgram, "uMVP"), false, mvp);
     gl.uniform1f(gl.getUniformLocation(pointProgram, "uDpr"), Math.min(window.devicePixelRatio || 1, 1.5));
     if (dark) {
-      gl.uniform3f(gl.getUniformLocation(pointProgram, "uCore"), 1, 0.95, 0.78);
-      gl.uniform3f(gl.getUniformLocation(pointProgram, "uGlow"), 0.86, 0.64, 0.38);
+      gl.uniform3f(gl.getUniformLocation(pointProgram, "uCore"), 1, 0.96, 0.82);
+      gl.uniform3f(gl.getUniformLocation(pointProgram, "uGlow"), 0.92, 0.68, 0.36);
     } else {
-      gl.uniform3f(gl.getUniformLocation(pointProgram, "uCore"), 0.32, 0.22, 0.1);
-      gl.uniform3f(gl.getUniformLocation(pointProgram, "uGlow"), 0.55, 0.38, 0.16);
+      gl.uniform3f(gl.getUniformLocation(pointProgram, "uCore"), 1, 0.9, 0.62);
+      gl.uniform3f(gl.getUniformLocation(pointProgram, "uGlow"), 0.86, 0.58, 0.22);
     }
     gl.bindBuffer(gl.ARRAY_BUFFER, buffers.pointPos);
     gl.bufferData(gl.ARRAY_BUFFER, positions, gl.DYNAMIC_DRAW);
@@ -568,13 +582,16 @@ function mountFieldScene(): void {
 
   const currentProgress = (): number => {
     if (reducedMotion) return 1;
-    return Math.max(scrollProgress, autoProgress * 0.94);
+    const rect = root.getBoundingClientRect();
+    const reveal = clamp((window.innerHeight - rect.top) / Math.max(window.innerHeight, 1), 0, 1);
+    return Math.max(scrollProgress, autoProgress * 0.94, reveal * 0.1);
   };
 
   const render = (now: number): void => {
     const time = (now - startTime) / 1000;
     readProgress();
     const progress = currentProgress();
+    syncSky(progress);
     updateParticles(time, progress);
     if (useGL) drawGL(progress);
     else drawFallback(progress);
@@ -583,8 +600,12 @@ function mountFieldScene(): void {
   const tick = (now: number): void => {
     frame = 0;
     if (!running) return;
-    if (!reducedMotion && visible) {
-      autoProgress = Math.min(1, autoProgress + 0.00155);
+    const dt = Math.min(0.05, Math.max(0, (now - lastTick) / 1000));
+    lastTick = now;
+    readProgress();
+    // Advance only after the scene has pinned, so the video opening can finish first.
+    if (!reducedMotion && visible && scrollProgress > 0.01) {
+      autoProgress = Math.min(1, autoProgress + dt * 0.085);
     }
     render(now);
     if (!reducedMotion && visible && !document.hidden) {
@@ -607,7 +628,10 @@ function mountFieldScene(): void {
   const onScroll = (): void => {
     readProgress();
     if (reducedMotion) render(performance.now());
-    else if (visible) start();
+    else {
+      syncSky(currentProgress());
+      if (visible) start();
+    }
   };
 
   const onPointer = (event: PointerEvent): void => {
@@ -632,7 +656,7 @@ function mountFieldScene(): void {
       if (visible && !document.hidden) start();
       else stop();
     },
-    { threshold: 0.02 },
+    { threshold: 0.08 },
   );
 
   resize();
@@ -649,7 +673,7 @@ function mountFieldScene(): void {
   window.addEventListener("theme-change", onTheme);
 
   if (reducedMotion) render(performance.now());
-  else start();
+  else if (root.getBoundingClientRect().top < window.innerHeight * 0.92) start();
 
   activeCleanup = () => {
     stop();
