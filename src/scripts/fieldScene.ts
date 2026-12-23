@@ -345,6 +345,16 @@ function mountFieldScene(): void {
   const stalks = makeStalks();
   const stars = makeStars(window.matchMedia("(max-width: 720px)").matches ? 70 : 120);
   const fieldLayer = document.createElement("canvas");
+  const fieldPhoto = new Image();
+  fieldPhoto.decoding = "async";
+  const endStyle = skyPhoto
+    ? getComputedStyle(skyPhoto.parentElement ?? skyPhoto).getPropertyValue("--field-end")
+    : "";
+  const endUrl = endStyle
+    .trim()
+    .replace(/^url\(\s*['"]?/, "")
+    .replace(/['"]?\s*\)$/, "");
+  if (endUrl) fieldPhoto.src = endUrl;
 
   const particles: Particle[] = targets.map((target, index) => {
     const seed = Math.random() * TAU;
@@ -410,7 +420,7 @@ function mountFieldScene(): void {
     const view = Math.max(rect.height, 1);
     skyPhoto.style.height = `${view}px`;
     skyPhoto.style.transform = `translate3d(0, ${(-Math.max(rect.top, 0)).toFixed(1)}px, 0)`;
-    const fade = reducedMotion ? 1 : smoothstep(0.015, 0.12, scrollProgress);
+    const fade = reducedMotion ? 1 : smoothstep(0.01, 0.08, scrollProgress);
     skyPhoto.style.opacity = String(1 - fade);
   };
 
@@ -522,12 +532,15 @@ function mountFieldScene(): void {
       land.height = Math.round(height * dpr);
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, width, height);
 
     const dark = isDark();
     const dusk = smoothstep(0.12, 0.38, progress);
     const night = smoothstep(0.34, 0.62, progress);
     const sphere = smoothstep(0.62, 0.88, progress);
     const fieldFade = 1 - smoothstep(0.58, 0.86, progress);
+    const photoReady = fieldPhoto.complete && fieldPhoto.naturalWidth > 0;
+    const photoAlpha = photoReady ? 1 - smoothstep(0.5, 0.72, progress) : 0;
 
     const dayTop: [number, number, number] = dark ? [78, 76, 92] : [138, 132, 148];
     const dayBot: [number, number, number] = dark ? [92, 78, 86] : [168, 150, 148];
@@ -544,6 +557,57 @@ function mountFieldScene(): void {
     sky.addColorStop(1, rgb(bot));
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, width, height);
+
+    if (photoReady && photoAlpha > 0.01) {
+      const imgW = fieldPhoto.naturalWidth;
+      const imgH = fieldPhoto.naturalHeight;
+      const imageRatio = imgW / imgH;
+      const canvasRatio = width / Math.max(height, 1);
+      let dw = width;
+      let dh = height;
+      let dx = 0;
+      let dy = 0;
+      if (imageRatio > canvasRatio) {
+        dw = height * imageRatio;
+        dx = (width - dw) / 2;
+      } else {
+        dh = width / imageRatio;
+        dy = (height - dh) / 2;
+      }
+      const slices = width < 720 ? 28 : 42;
+      ctx.save();
+      ctx.globalAlpha = photoAlpha;
+      if (dark) ctx.filter = "brightness(0.86) contrast(1.04) saturate(0.96)";
+      for (let i = 0; i < slices; i += 1) {
+        const v = i / slices;
+        const sy = v * imgH;
+        const sh = imgH / slices + 1.2;
+        const inField = smoothstep(0.52, 0.9, v);
+        const sway = reducedMotion
+          ? 0
+          : Math.sin(time * 0.85 + v * 5.4) * (1.2 + inField * 8) +
+            Math.sin(time * 0.31 + v * 2.1) * inField * 3;
+        ctx.drawImage(
+          fieldPhoto,
+          0,
+          sy,
+          imgW,
+          sh,
+          dx + sway,
+          dy + v * dh,
+          dw,
+          dh / slices + 1.2,
+        );
+      }
+      ctx.restore();
+
+      const duskWash = ctx.createLinearGradient(0, 0, 0, height);
+      duskWash.addColorStop(0, `rgba(48, 32, 72, ${0.08 + dusk * 0.42})`);
+      duskWash.addColorStop(0.55, `rgba(120, 58, 48, ${dusk * 0.28})`);
+      duskWash.addColorStop(1, `rgba(28, 18, 24, ${dusk * 0.46})`);
+      ctx.fillStyle = duskWash;
+      ctx.fillRect(0, 0, width, height);
+    }
 
     const horizon = ctx.createLinearGradient(0, height * 0.48, 0, height * 0.82);
     const haze: [number, number, number] = mixRgb([196, 140, 96], [70, 48, 78], night);
@@ -562,6 +626,22 @@ function mountFieldScene(): void {
         ctx.arc(star.x * width, star.y * height, star.r, 0, TAU);
         ctx.fill();
       }
+    }
+
+    const shoot = smoothstep(0.46, 0.5, progress) * (1 - smoothstep(0.54, 0.58, progress));
+    if (shoot > 0.02 && !reducedMotion) {
+      const t = clamp((progress - 0.46) / 0.1, 0, 1);
+      const sx = lerp(width * 0.14, width * 0.46, t);
+      const sy = lerp(height * 0.16, height * 0.33, t);
+      const trail = ctx.createLinearGradient(sx - 70, sy - 28, sx, sy);
+      trail.addColorStop(0, "rgba(255, 236, 196, 0)");
+      trail.addColorStop(1, `rgba(255, 244, 220, ${0.85 * shoot})`);
+      ctx.strokeStyle = trail;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(sx - 70, sy - 28);
+      ctx.lineTo(sx, sy);
+      ctx.stroke();
     }
 
     const moonIn = smoothstep(0.28, 0.5, progress) * (1 - sphere * 0.35);
@@ -591,18 +671,20 @@ function mountFieldScene(): void {
 
     const groundTop = height * (0.62 + sphere * 0.16);
     const ground = ctx.createLinearGradient(0, groundTop, 0, height);
+    const groundShow = 1 - photoAlpha * 0.82;
     const soil: [number, number, number] = mixRgb(
       dark ? [42, 40, 36] : [78, 70, 58],
       dark ? [12, 12, 18] : [22, 20, 28],
       night,
     );
     ground.addColorStop(0, rgb(soil, 0));
-    ground.addColorStop(0.35, rgb(soil, 0.55 * fieldFade + 0.2));
-    ground.addColorStop(1, rgb(soil, 0.92));
+    ground.addColorStop(0.35, rgb(soil, (0.55 * fieldFade + 0.2) * groundShow));
+    ground.addColorStop(1, rgb(soil, 0.92 * groundShow));
     ctx.fillStyle = ground;
     ctx.fillRect(0, groundTop - 20, width, height - groundTop + 20);
 
     const wind = reducedMotion ? 0 : 1;
+    const drawnField = photoReady ? 0 : fieldFade;
     const fieldCtx = fieldLayer.getContext("2d");
     if (fieldCtx) {
       if (fieldLayer.width !== land.width || fieldLayer.height !== land.height) {
@@ -614,7 +696,7 @@ function mountFieldScene(): void {
     }
     const paint = fieldCtx ?? ctx;
     for (const stalk of stalks) {
-      const layerFade = stalk.layer === 2 ? fieldFade : fieldFade * (0.75 + night * 0.1);
+      const layerFade = (stalk.layer === 2 ? drawnField : drawnField * (0.75 + night * 0.1));
       if (layerFade < 0.03) continue;
       const sway =
         wind *

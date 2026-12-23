@@ -59,6 +59,8 @@ Restore point before the four-scene homepage work: commit `a5b0c19`.
 
 Latest homepage checkpoint: commit `d1ad6c5`, "Carry the home scene from the barley field into the sphere".
 
+The follow-up field pass keeps `/videos/wind-barley-end.webp` on the land canvas, warps its lower band with the wind, and lays dusk color over that same picture. Drawn barcode stalks stay hidden while the photo is available, and appear only if the photo fails to load. The photo then fades as the night sky and constellations take over.
+
 ### Homepage opening
 
 `src/pages/index.astro` still contains the original full-screen opening from `main`:
@@ -110,7 +112,7 @@ Scroll phases in the checkpoint:
 
 ### What this checkpoint does not yet do well
 
-The four scenes exist in code, but the first scene does not yet look like the video continuing. The drawn barley is a set of thin upright stalks. The end-frame photo fades out early, and the canvas then covers it with that drawn field. Fireflies, the night constellation, and the sphere are further along, but the whole journey still needs the pass described below.
+The field now continues from the video end frame, and dusk fireflies, constellations, and the sphere read as separate scenes. The constellation frame can still look dusky rather than fully night, and the journey has not yet been captured on mobile or in dark mode. The blog graph and the later site-wide passes are still unstarted.
 
 ## What is left, in order
 
@@ -120,7 +122,7 @@ Do the simplest strong version of each item first. If an item will not fit, leav
 
 Keep the video opening untouched. Below it, make one continuous scroll journey with no hard cuts:
 
-1. The barley field continues out of the end of the video. The real end frame, `/videos/wind-barley-end.webp`, is the soft blurred field and sky the video holds on. The scene should begin as that same picture, then come alive: barley swaying in the wind, drawn in the scene itself.
+1. The barley field continues out of the end of the video. The real end frame, `/videos/wind-barley-end.webp`, is the soft blurred field and sky the video holds on. The scene should begin as that same picture, then come alive with the barley moving in the wind. This continuation is now in the working scene; keep it if you change the later scenes.
 2. Dusk falls. Grains or points of light lift off the field like fireflies and blink gently.
 3. The lights rise into a night sky. Nearby points connect into constellations. A moon, stars, and one small surprise such as a shooting star are enough.
 4. The lights gather into the glowing sphere already built. The sphere keeps a slow rotation and breath on its own.
@@ -191,10 +193,9 @@ If a projects page is still missing, add `/projects` and a nav link only from th
 
 ## Known problems and half-finished work
 
-- The committed homepage checkpoint `d1ad6c5` draws a sparse barley field that does not match the video's soft end frame.
-- The end-frame photo fades out early, so the handoff from the video is a change of picture rather than a continuation.
-- The sphere scene and the factual line are in place. The field, dusk, and constellation scenes still need the continuation pass above.
-- A local experiment that warps the end-frame image is not part of this handoff commit. Treat the branch contents, not an uncommitted experiment, as the source of truth.
+- The homepage field now continues from the video end frame, with wind motion on that picture. Drawn stalks remain only as a fallback if the photo fails to load.
+- At the constellation scroll point the sky can still read as late dusk. Night deepens as the sphere forms.
+- Mobile, dark-mode, reduced-motion, and full-scroll captures are still outstanding.
 - The blog graph is not started.
 - Other-page scenes, the extra page-transition treatment, and the projects page are not started.
 - Final desktop and mobile captures, the full scroll recording, and the diff review against `origin/main` still need to be done after the remaining work.
