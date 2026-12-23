@@ -1,44 +1,27 @@
 const TAU = Math.PI * 2;
 
-interface Particle {
-  sx: number;
-  sy: number;
-  sz: number;
-  fx: number;
-  fy: number;
-  fz: number;
-  cx: number;
-  cy: number;
-  cz: number;
-  tx: number;
-  ty: number;
-  tz: number;
-  seed: number;
-  size: number;
-  delay: number;
-}
-
-interface Edge {
-  a: number;
-  b: number;
-}
-
-interface Stalk {
-  x: number;
-  base: number;
-  height: number;
-  lean: number;
-  phase: number;
-  width: number;
-  layer: number;
-  head: number;
-}
-
-interface Star {
+interface Spark {
   x: number;
   y: number;
-  r: number;
-  phase: number;
+  px: number;
+  py: number;
+  z: number;
+  seed: number;
+  size: number;
+  heat: number;
+  homeX: number;
+  homeY: number;
+  lag: number;
+  orbit: number;
+  tilt: number;
+  spin: number;
+}
+
+interface Cover {
+  dx: number;
+  dy: number;
+  dw: number;
+  dh: number;
 }
 
 let listenersBound = false;
@@ -57,261 +40,47 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
   return t * t * (3 - 2 * t);
 }
 
-function easeInOut(t: number): number {
-  return t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
-}
-
-function mixRgb(
-  a: [number, number, number],
-  b: [number, number, number],
-  t: number,
-): [number, number, number] {
-  return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
-}
-
-function rgb(color: [number, number, number], alpha = 1): string {
-  return `rgba(${Math.round(color[0])}, ${Math.round(color[1])}, ${Math.round(color[2])}, ${alpha})`;
-}
-
-function particleCount(): number {
+function sparkCount(): number {
   const mobile = window.matchMedia("(max-width: 720px), (pointer: coarse)").matches;
   const cores = navigator.hardwareConcurrency || 4;
-  if (mobile) return 340;
-  if (cores <= 4) return 460;
-  if (cores <= 8) return 560;
-  return 680;
+  if (mobile) return 1600;
+  if (cores <= 4) return 2400;
+  return 3600;
 }
 
-function stalkBudget(): { far: number; mid: number; near: number } {
-  const mobile = window.matchMedia("(max-width: 720px), (pointer: coarse)").matches;
-  if (mobile) return { far: 240, mid: 110, near: 16 };
-  return { far: 460, mid: 190, near: 26 };
+function loadImage(url: string): HTMLImageElement {
+  const image = new Image();
+  image.decoding = "async";
+  image.src = url;
+  return image;
 }
 
-function fibonacciSphere(count: number): Array<[number, number, number]> {
-  const points: Array<[number, number, number]> = [];
-  const golden = Math.PI * (3 - Math.sqrt(5));
-  for (let i = 0; i < count; i += 1) {
-    const y = 1 - (i / Math.max(count - 1, 1)) * 2;
-    const radius = Math.sqrt(Math.max(0, 1 - y * y));
-    const theta = golden * i;
-    const shell = 1.16;
-    points.push([
-      Math.cos(theta) * radius * shell,
-      y * shell,
-      Math.sin(theta) * radius * shell,
-    ]);
-  }
-  return points;
+function ready(image: HTMLImageElement | null): image is HTMLImageElement {
+  return Boolean(image && image.complete && image.naturalWidth > 0);
 }
 
-function buildEdges(
-  points: Array<[number, number, number]>,
-  neighbors: number,
-  maxDist: number,
-): Edge[] {
-  const edges: Edge[] = [];
-  const seen = new Set<string>();
-  const maxSq = maxDist * maxDist;
-  for (let i = 0; i < points.length; i += 1) {
-    const dists: Array<{ j: number; d: number }> = [];
-    for (let j = 0; j < points.length; j += 1) {
-      if (i === j) continue;
-      const dx = points[i][0] - points[j][0];
-      const dy = points[i][1] - points[j][1];
-      const dz = points[i][2] - points[j][2];
-      dists.push({ j, d: dx * dx + dy * dy + dz * dz });
-    }
-    dists.sort((a, b) => a.d - b.d);
-    for (let k = 0; k < neighbors; k += 1) {
-      if (dists[k].d > maxSq) continue;
-      const j = dists[k].j;
-      const key = i < j ? `${i}:${j}` : `${j}:${i}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      edges.push({ a: i, b: j });
-    }
-  }
-  return edges;
-}
-
-function compile(gl: WebGLRenderingContext, type: number, source: string): WebGLShader | null {
-  const shader = gl.createShader(type);
-  if (!shader) return null;
-  gl.shaderSource(shader, source);
-  gl.compileShader(shader);
-  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-    gl.deleteShader(shader);
-    return null;
-  }
-  return shader;
-}
-
-function createProgram(
-  gl: WebGLRenderingContext,
-  vert: string,
-  frag: string,
-): WebGLProgram | null {
-  const vs = compile(gl, gl.VERTEX_SHADER, vert);
-  const fs = compile(gl, gl.FRAGMENT_SHADER, frag);
-  if (!vs || !fs) return null;
-  const program = gl.createProgram();
-  if (!program) return null;
-  gl.attachShader(program, vs);
-  gl.attachShader(program, fs);
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
-  return program;
-}
-
-const POINT_VERT = `
-attribute vec3 aPos;
-attribute float aSize;
-attribute float aAlpha;
-uniform mat4 uMVP;
-uniform float uDpr;
-varying float vAlpha;
-varying float vGlow;
-void main() {
-  vec4 clip = uMVP * vec4(aPos, 1.0);
-  gl_Position = clip;
-  float depth = max(clip.w, 0.35);
-  gl_PointSize = min(aSize * uDpr * (68.0 / depth), 46.0 * uDpr);
-  vAlpha = aAlpha;
-  vGlow = clamp(1.25 - depth * 0.16, 0.28, 1.0);
-}
-`;
-
-const POINT_FRAG = `
-precision mediump float;
-uniform vec3 uCore;
-uniform vec3 uGlow;
-varying float vAlpha;
-varying float vGlow;
-void main() {
-  vec2 c = gl_PointCoord - vec2(0.5);
-  float d = length(c);
-  float core = smoothstep(0.16, 0.0, d);
-  float halo = smoothstep(0.5, 0.02, d);
-  float bloom = smoothstep(0.5, 0.18, d);
-  vec3 color = mix(uGlow, uCore, core);
-  float alpha = vAlpha * (halo * 0.55 + bloom * 0.35 + core) * vGlow;
-  if (alpha < 0.012) discard;
-  gl_FragColor = vec4(color, alpha);
-}
-`;
-
-const LINE_VERT = `
-attribute vec3 aPos;
-attribute float aAlpha;
-uniform mat4 uMVP;
-varying float vAlpha;
-void main() {
-  gl_Position = uMVP * vec4(aPos, 1.0);
-  vAlpha = aAlpha;
-}
-`;
-
-const LINE_FRAG = `
-precision mediump float;
-uniform vec3 uColor;
-varying float vAlpha;
-void main() {
-  gl_FragColor = vec4(uColor, vAlpha);
-}
-`;
-
-function perspective(fov: number, aspect: number, near: number, far: number): Float32Array {
-  const f = 1 / Math.tan(fov / 2);
-  const nf = 1 / (near - far);
-  return new Float32Array([
-    f / aspect, 0, 0, 0,
-    0, f, 0, 0,
-    0, 0, (far + near) * nf, -1,
-    0, 0, 2 * far * near * nf, 0,
-  ]);
-}
-
-function multiply(a: Float32Array, b: Float32Array): Float32Array {
-  const out = new Float32Array(16);
-  for (let i = 0; i < 4; i += 1) {
-    for (let j = 0; j < 4; j += 1) {
-      out[i * 4 + j] =
-        a[j] * b[i * 4] +
-        a[4 + j] * b[i * 4 + 1] +
-        a[8 + j] * b[i * 4 + 2] +
-        a[12 + j] * b[i * 4 + 3];
-    }
-  }
-  return out;
-}
-
-function viewMatrix(yaw: number, pitch: number, dist: number): Float32Array {
-  const cy = Math.cos(yaw);
-  const sy = Math.sin(yaw);
-  const cp = Math.cos(pitch);
-  const sp = Math.sin(pitch);
-  const rotY = new Float32Array([
-    cy, 0, sy, 0,
-    0, 1, 0, 0,
-    -sy, 0, cy, 0,
-    0, 0, 0, 1,
-  ]);
-  const rotX = new Float32Array([
-    1, 0, 0, 0,
-    0, cp, -sp, 0,
-    0, sp, cp, 0,
-    0, 0, 0, 1,
-  ]);
-  const trans = new Float32Array([
-    1, 0, 0, 0,
-    0, 1, 0, 0,
-    0, 0, 1, 0,
-    0, 0, -dist, 1,
-  ]);
-  return multiply(trans, multiply(rotX, rotY));
-}
-
-function makeStalks(): Stalk[] {
-  const budget = stalkBudget();
-  const stalks: Stalk[] = [];
-  const pushLayer = (count: number, layer: number): void => {
-    for (let i = 0; i < count; i += 1) {
-      const spread = layer === 2 ? 1.12 : 1.04;
-      stalks.push({
-        x: Math.random() * spread - (spread - 1) * 0.5,
-        base: layer === 0 ? 0.7 + Math.random() * 0.08 : layer === 1 ? 0.8 + Math.random() * 0.1 : 0.98 + Math.random() * 0.08,
-        height:
-          layer === 0
-            ? 0.12 + Math.random() * 0.16
-            : layer === 1
-              ? 0.24 + Math.random() * 0.22
-              : 0.38 + Math.random() * 0.34,
-        lean: (Math.random() - 0.28) * (layer === 2 ? 0.55 : 0.32),
-        phase: Math.random() * TAU,
-        width: layer === 0 ? 0.55 + Math.random() * 0.4 : layer === 1 ? 0.9 + Math.random() * 0.7 : 1.8 + Math.random() * 1.8,
-        layer,
-        head: 0.7 + Math.random() * 0.6,
-      });
-    }
+function coverRect(
+  image: HTMLImageElement,
+  width: number,
+  height: number,
+  zoom = 1,
+  panX = 0,
+  panY = 0,
+): Cover {
+  const imageRatio = image.naturalWidth / image.naturalHeight;
+  const canvasRatio = width / Math.max(height, 1);
+  let dw = width;
+  let dh = height;
+  if (imageRatio > canvasRatio) dw = height * imageRatio;
+  else dh = width / imageRatio;
+  dw *= zoom;
+  dh *= zoom;
+  return {
+    dx: (width - dw) / 2 + panX,
+    dy: (height - dh) / 2 + panY,
+    dw,
+    dh,
   };
-  pushLayer(budget.far, 0);
-  pushLayer(budget.mid, 1);
-  pushLayer(budget.near, 2);
-  return stalks;
-}
-
-function makeStars(count: number): Star[] {
-  const stars: Star[] = [];
-  for (let i = 0; i < count; i += 1) {
-    stars.push({
-      x: Math.random(),
-      y: Math.random() * 0.72,
-      r: 0.4 + Math.random() * 1.3,
-      phase: Math.random() * TAU,
-    });
-  }
-  return stars;
 }
 
 export function cleanupFieldScene(): void {
@@ -331,77 +100,86 @@ function mountFieldScene(): void {
     cleanupFieldScene();
     return;
   }
-  const skyPhoto = root.querySelector(".field-sky-photo") as HTMLElement | null;
 
   cleanupFieldScene();
 
+  const skyPhoto = root.querySelector(".field-sky-photo") as HTMLElement | null;
+  const mist = root.querySelector(".field-mist") as HTMLElement | null;
+  const grain = root.querySelector(".field-grain") as HTMLElement | null;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const count = particleCount();
-  const aspect0 = window.innerWidth / Math.max(window.innerHeight, 1);
-  const spanX = aspect0 < 0.85 ? 1.7 : 3.15;
-  const targets = fibonacciSphere(count);
-  const neighborCount = window.matchMedia("(max-width: 720px)").matches ? 3 : 4;
-  const sphereEdges = buildEdges(targets, neighborCount, 0.48);
-  const stalks = makeStalks();
-  const stars = makeStars(window.matchMedia("(max-width: 720px)").matches ? 70 : 120);
-  const fieldLayer = document.createElement("canvas");
-  const fieldPhoto = new Image();
-  fieldPhoto.decoding = "async";
-  const endStyle = skyPhoto
-    ? getComputedStyle(skyPhoto.parentElement ?? skyPhoto).getPropertyValue("--field-end")
-    : "";
-  const endUrl = endStyle
-    .trim()
-    .replace(/^url\(\s*['"]?/, "")
-    .replace(/['"]?\s*\)$/, "");
-  if (endUrl) fieldPhoto.src = endUrl;
+  const mobile = window.matchMedia("(max-width: 720px), (pointer: coarse)").matches;
+  const count = sparkCount();
+  const wide = window.innerWidth > 800;
 
-  const particles: Particle[] = targets.map((target, index) => {
+  const endPhoto = loadImage(root.dataset.end || "");
+  const skyImage = loadImage((wide ? root.dataset.sky : root.dataset.skySmall) || "");
+  const moonImage = loadImage(root.dataset.moon || "");
+  const fieldImage = loadImage((wide ? root.dataset.field : root.dataset.fieldSmall) || "");
+  const farImage = loadImage((wide ? root.dataset.far : root.dataset.farSmall) || "");
+  const grassImage = loadImage((wide ? root.dataset.grass : root.dataset.grassSmall) || "");
+  if (grain && root.dataset.grain) {
+    grain.style.backgroundImage = `url("${root.dataset.grain}")`;
+  }
+
+  const sparks: Spark[] = [];
+  for (let i = 0; i < count; i += 1) {
     const seed = Math.random() * TAU;
-    const sx = (Math.random() - 0.5) * spanX * 1.9;
-    const sy = -1.85 + Math.random() * 0.42;
-    const sz = (Math.random() - 0.5) * 2.4;
-    return {
-      sx,
-      sy,
-      sz,
-      fx: sx * 0.7 + (Math.random() - 0.5) * spanX * 0.7,
-      fy: -0.85 + Math.random() * 1.15,
-      fz: sz * 0.8 + (Math.random() - 0.5) * 0.8,
-      cx: (Math.random() - 0.5) * spanX * 1.85,
-      cy: -0.15 + Math.random() * 1.7,
-      cz: (Math.random() - 0.5) * 2.6,
-      tx: target[0],
-      ty: target[1] + 0.18,
-      tz: target[2],
+    const homeX = Math.random();
+    const homeY = 0.62 + Math.random() * 0.34;
+    sparks.push({
+      x: 0,
+      y: 0,
+      px: 0,
+      py: 0,
+      z: Math.random() * 2 - 1,
       seed,
-      size: 1.2 + Math.random() * 1.35,
-      delay: (index % 17) * 0.006,
-    };
-  });
+      size: 0.45 + Math.random() * Math.random() * 2.8,
+      heat: Math.random(),
+      homeX,
+      homeY,
+      lag: Math.random(),
+      orbit: Math.pow(Math.random(), 0.62),
+      tilt: (Math.random() - 0.5) * 1.4,
+      spin: 0.35 + Math.random() * 0.9,
+    });
+  }
 
-  const cloudPoints = particles.map(
-    (particle) => [particle.cx, particle.cy, particle.cz] as [number, number, number],
-  );
-  const cloudEdges = buildEdges(cloudPoints, neighborCount + 1, 0.78);
+  const sprite = document.createElement("canvas");
+  sprite.width = 64;
+  sprite.height = 64;
+  const spriteCtx = sprite.getContext("2d");
+  if (spriteCtx) {
+    const glow = spriteCtx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    glow.addColorStop(0, "rgba(255, 250, 236, 1)");
+    glow.addColorStop(0.16, "rgba(255, 206, 128, 0.9)");
+    glow.addColorStop(0.42, "rgba(255, 132, 48, 0.28)");
+    glow.addColorStop(1, "rgba(255, 90, 24, 0)");
+    spriteCtx.fillStyle = glow;
+    spriteCtx.fillRect(0, 0, 64, 64);
+  }
 
-  const positions = new Float32Array(count * 3);
-  const sizes = new Float32Array(count);
-  const alphas = new Float32Array(count);
-  const cloudLinePos = new Float32Array(cloudEdges.length * 6);
-  const cloudLineAlpha = new Float32Array(cloudEdges.length * 2);
-  const sphereLinePos = new Float32Array(sphereEdges.length * 6);
-  const sphereLineAlpha = new Float32Array(sphereEdges.length * 2);
+  const softSprite = document.createElement("canvas");
+  softSprite.width = 96;
+  softSprite.height = 96;
+  const softCtx = softSprite.getContext("2d");
+  if (softCtx) {
+    const glow = softCtx.createRadialGradient(48, 48, 0, 48, 48, 48);
+    glow.addColorStop(0, "rgba(255, 236, 196, 0.55)");
+    glow.addColorStop(0.4, "rgba(255, 150, 64, 0.16)");
+    glow.addColorStop(1, "rgba(255, 110, 40, 0)");
+    softCtx.fillStyle = glow;
+    softCtx.fillRect(0, 0, 96, 96);
+  }
 
-  let pointerX = 0;
-  let pointerY = 0;
-  let pointerActive = false;
   let frame = 0;
   let running = false;
   let visible = false;
   let startTime = performance.now();
+  let lastTime = startTime;
   let scrollProgress = 0;
-  let lastTick = performance.now();
+  let shownProgress = 0;
+  let painted = false;
+  let sparksReady = false;
 
   const isDark = (): boolean => document.documentElement.classList.contains("dark");
 
@@ -411,120 +189,197 @@ function mountFieldScene(): void {
     scrollProgress = clamp(-rect.top / span, 0, 1);
   };
 
-  const currentProgress = (): number => (reducedMotion ? 1 : scrollProgress);
-
-  const syncSky = (): void => {
+  const syncSky = (progress: number): void => {
     if (!skyPhoto) return;
     const sticky = root.querySelector(".field-sticky");
     const rect = (sticky ?? root).getBoundingClientRect();
     const view = Math.max(rect.height, 1);
     skyPhoto.style.height = `${view}px`;
     skyPhoto.style.transform = `translate3d(0, ${(-Math.max(rect.top, 0)).toFixed(1)}px, 0)`;
-    const fade = reducedMotion ? 1 : smoothstep(0.01, 0.08, scrollProgress);
-    skyPhoto.style.opacity = String(1 - fade);
+    const hide = painted && progress > 0.02 ? smoothstep(0.02, 0.06, progress) : 0;
+    skyPhoto.style.opacity = String(1 - hide);
+    if (mist) {
+      const mistShow = reducedMotion
+        ? 0.16
+        : smoothstep(0.14, 0.36, progress) * 0.42 * (1 - smoothstep(0.82, 0.98, progress) * 0.35);
+      mist.style.opacity = String(mistShow);
+    }
+    if (grain) {
+      const grainShow = reducedMotion ? 0.05 : lerp(0.012, 0.055, smoothstep(0.04, 0.28, progress));
+      grain.style.opacity = String(grainShow);
+    }
   };
 
   const setLineOpacity = (progress: number): void => {
-    const glow = smoothstep(0.72, 0.94, progress);
-    root.style.setProperty("--sphere-glow", glow.toFixed(3));
     if (!line) return;
-    const show = reducedMotion ? 1 : smoothstep(0.84, 0.96, progress);
+    const show = reducedMotion ? 1 : smoothstep(0.9, 0.98, progress);
     line.style.opacity = String(show);
     line.style.transform = `translateY(${(1 - show) * 12}px)`;
   };
 
-  const fillEdges = (
-    edges: Edge[],
-    linePos: Float32Array,
-    lineAlpha: Float32Array,
-    time: number,
-    strength: number,
-    maxLen: number,
+  const drawCover = (
+    ctx: CanvasRenderingContext2D,
+    image: HTMLImageElement,
+    width: number,
+    height: number,
+    alpha: number,
+    zoom: number,
+    panX: number,
+    panY: number,
+    filter: string,
   ): void => {
-    const maxSq = maxLen * maxLen;
-    for (let i = 0; i < edges.length; i += 1) {
-      const edge = edges[i];
-      const ax = positions[edge.a * 3];
-      const ay = positions[edge.a * 3 + 1];
-      const az = positions[edge.a * 3 + 2];
-      const bx = positions[edge.b * 3];
-      const by = positions[edge.b * 3 + 1];
-      const bz = positions[edge.b * 3 + 2];
-      linePos[i * 6] = ax;
-      linePos[i * 6 + 1] = ay;
-      linePos[i * 6 + 2] = az;
-      linePos[i * 6 + 3] = bx;
-      linePos[i * 6 + 4] = by;
-      linePos[i * 6 + 5] = bz;
-      const dx = ax - bx;
-      const dy = ay - by;
-      const dz = az - bz;
-      const distSq = dx * dx + dy * dy + dz * dz;
-      const near = distSq > maxSq ? 0 : 1 - distSq / maxSq;
-      const pulse = reducedMotion
-        ? 0.7
-        : 0.28 + 0.72 * (0.5 + 0.5 * Math.sin(time * 2.1 - i * 0.13));
-      const alpha = strength * pulse * near;
-      lineAlpha[i * 2] = alpha;
-      lineAlpha[i * 2 + 1] = alpha * 0.82;
-    }
+    const box = coverRect(image, width, height, zoom, panX, panY);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    if (filter) ctx.filter = filter;
+    ctx.drawImage(image, box.dx, box.dy, box.dw, box.dh);
+    ctx.restore();
   };
 
-  const updateParticles = (time: number, progress: number): void => {
-    const rise = easeInOut(smoothstep(0.16, 0.4, progress));
-    const spread = easeInOut(smoothstep(0.36, 0.58, progress));
-    const gather = easeInOut(smoothstep(0.6, 0.86, progress));
-    const alive = smoothstep(0.84, 1, progress);
-    const breath = reducedMotion ? 1 : 1 + Math.sin(time * 0.7) * 0.038 * alive;
-
-    for (let i = 0; i < particles.length; i += 1) {
-      const p = particles[i];
-      const localRise = easeInOut(smoothstep(0.16 + p.delay, 0.4 + p.delay, progress));
-      const drift = reducedMotion ? 0 : Math.sin(time * 0.7 + p.seed) * 0.045 * (1 - gather);
-      const bob = reducedMotion ? 0 : Math.cos(time * 0.55 + p.seed) * 0.03 * (1 - gather);
-      const blink = reducedMotion ? 1 : 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(time * 2.4 + p.seed * 3));
-
-      let x = lerp(p.sx, p.fx + drift, localRise);
-      let y = lerp(p.sy, p.fy + bob, localRise);
-      let z = lerp(p.sz, p.fz, localRise);
-      x = lerp(x, p.cx + drift * 0.35, spread);
-      y = lerp(y, p.cy + bob * 0.4, spread);
-      z = lerp(z, p.cz, spread);
-      x = lerp(x, p.tx * breath, gather);
-      y = lerp(y, p.ty * breath, gather);
-      z = lerp(z, p.tz * breath, gather);
-
-      if (!reducedMotion && pointerActive) {
-        const dx = x - pointerX;
-        const dy = y - pointerY;
-        const dist = Math.hypot(dx, dy) + 0.0001;
-        if (dist < 0.62) {
-          const force = (1 - dist / 0.62) * 0.2;
-          x += (dx / dist) * force;
-          y += (dy / dist) * force;
-        }
-      }
-
-      positions[i * 3] = x;
-      positions[i * 3 + 1] = y;
-      positions[i * 3 + 2] = z;
-      const depth = clamp((z + 1.8) / 3.4, 0, 1);
-      const appear = reducedMotion ? 1 : smoothstep(0.14, 0.24, progress);
-      const firefly = 1 - spread * 0.15;
-      sizes[i] = p.size * (1.15 + localRise * 0.55 - gather * 0.2);
-      alphas[i] = appear * (0.55 + depth * 0.4) * (spread < 0.85 ? blink * firefly + (1 - firefly) : 1);
+  const drawWindPhoto = (
+    ctx: CanvasRenderingContext2D,
+    image: HTMLImageElement,
+    width: number,
+    height: number,
+    alpha: number,
+    time: number,
+    wind: number,
+    filter: string,
+    panX: number,
+    panY: number,
+    zoom = 1.02,
+  ): void => {
+    if (alpha < 0.01) return;
+    const box = coverRect(image, width, height, zoom, panX, panY);
+    if (reducedMotion || wind < 0.02) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      if (filter) ctx.filter = filter;
+      ctx.drawImage(image, box.dx, box.dy, box.dw, box.dh);
+      ctx.restore();
+      return;
     }
+    const slices = mobile ? 28 : 48;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    if (filter) ctx.filter = filter;
+    for (let i = 0; i < slices; i += 1) {
+      const v = i / slices;
+      const sy = v * image.naturalHeight;
+      const sh = image.naturalHeight / slices + 2.4;
+      const inField = smoothstep(0.5, 0.94, v);
+      const sway =
+        reducedMotion || wind < 0.01
+          ? 0
+          : Math.sin(time * 0.72 + v * 4.6) * wind * (0.55 + inField * 7.2) +
+            Math.sin(time * 0.27 + v * 1.8) * wind * inField * 2.2;
+      ctx.drawImage(
+        image,
+        0,
+        sy,
+        image.naturalWidth,
+        sh,
+        box.dx + sway,
+        box.dy + v * box.dh,
+        box.dw,
+        box.dh / slices + 2.4,
+      );
+    }
+    ctx.restore();
+  };
 
-    const link = smoothstep(0.42, 0.58, progress) * (1 - smoothstep(0.66, 0.82, progress));
-    fillEdges(cloudEdges, cloudLinePos, cloudLineAlpha, time, link * 1.05, 1.2);
-    fillEdges(sphereEdges, sphereLinePos, sphereLineAlpha, time, smoothstep(0.68, 0.88, progress), 0.62);
-    void rise;
+  const bandCanvas = document.createElement("canvas");
+
+  const drawMaskedBand = (
+    ctx: CanvasRenderingContext2D,
+    image: HTMLImageElement,
+    width: number,
+    height: number,
+    alpha: number,
+    top: number,
+    time: number,
+    wind: number,
+    filter: string,
+    panX: number,
+  ): void => {
+    if (alpha < 0.01) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.5);
+    const pixelW = Math.max(1, Math.round(width * dpr));
+    const pixelH = Math.max(1, Math.round(height * dpr));
+    if (bandCanvas.width !== pixelW || bandCanvas.height !== pixelH) {
+      bandCanvas.width = pixelW;
+      bandCanvas.height = pixelH;
+    }
+    const band = bandCanvas.getContext("2d");
+    if (!band) return;
+    band.setTransform(dpr, 0, 0, dpr, 0, 0);
+    band.clearRect(0, 0, width, height);
+    drawWindPhoto(band, image, width, height, 1, time, wind, filter, panX, height * 0.04, 1.04);
+    const fade = band.createLinearGradient(0, height * top, 0, height * Math.min(1, top + 0.28));
+    fade.addColorStop(0, "rgba(0,0,0,0)");
+    fade.addColorStop(1, "rgba(0,0,0,1)");
+    band.globalCompositeOperation = "destination-in";
+    band.fillStyle = fade;
+    band.fillRect(0, 0, width, height);
+    band.globalCompositeOperation = "source-over";
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(bandCanvas, 0, 0, width, height);
+    ctx.restore();
+  };
+
+  const heroPath = (
+    progress: number,
+    time: number,
+    width: number,
+    height: number,
+  ): [number, number, number] => {
+    const lift = smoothstep(0.05, 0.18, progress);
+    const wander = smoothstep(0.16, 0.36, progress);
+    const star = smoothstep(0.34, 0.52, progress);
+    const dive = smoothstep(0.5, 0.66, progress);
+    const sway = reducedMotion ? 0 : Math.sin(time * 0.7) * 7;
+    let x = width * 0.47 + sway * (1 - dive);
+    let y = height * 0.8;
+    y = lerp(y, height * 0.64, lift);
+    x = lerp(x, width * 0.57 + Math.sin(time * 0.85) * (reducedMotion ? 0 : 14), wander);
+    y = lerp(y, height * 0.38 + Math.cos(time * 0.55) * (reducedMotion ? 0 : 9), wander);
+    x = lerp(x, width * 0.5, star);
+    y = lerp(y, height * 0.2, star);
+    x = lerp(x, width * 0.5, dive);
+    y = lerp(y, height * 0.44, dive);
+    const glow = smoothstep(0.045, 0.09, progress) * (1 - smoothstep(0.64, 0.7, progress));
+    return [x, y, glow];
+  };
+
+  const drawScrims = (
+    ctx: CanvasRenderingContext2D,
+    width: number,
+    height: number,
+    fade: number,
+    dark: boolean,
+  ): void => {
+    if (fade < 0.01) return;
+    const top = ctx.createRadialGradient(0, 0, 0, 0, 0, Math.max(width, height) * 0.72);
+    const topA = (dark ? 0.28 : 0.4) * fade;
+    top.addColorStop(0, `rgba(28, 26, 34, ${topA})`);
+    top.addColorStop(0.52, `rgba(28, 26, 34, ${topA * 0.4})`);
+    top.addColorStop(1, "rgba(28, 26, 34, 0)");
+    ctx.fillStyle = top;
+    ctx.fillRect(0, 0, width, height);
+    const bottom = ctx.createLinearGradient(0, height, 0, height * 0.68);
+    const botA = 0.42 * fade;
+    bottom.addColorStop(0, `rgba(22, 20, 28, ${botA})`);
+    bottom.addColorStop(0.5, `rgba(22, 20, 28, ${botA * 0.33})`);
+    bottom.addColorStop(1, "rgba(22, 20, 28, 0)");
+    ctx.fillStyle = bottom;
+    ctx.fillRect(0, 0, width, height);
   };
 
   const drawLand = (time: number, progress: number): void => {
     const ctx = land.getContext("2d");
     if (!ctx) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.5);
     const width = land.clientWidth;
     const height = land.clientHeight;
     if (land.width !== Math.round(width * dpr) || land.height !== Math.round(height * dpr)) {
@@ -534,395 +389,343 @@ function mountFieldScene(): void {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
 
+    if (progress < 0.02 && !reducedMotion) {
+      painted = false;
+      ctx.clearRect(0, 0, width, height);
+      return;
+    }
+
     const dark = isDark();
-    const dusk = smoothstep(0.12, 0.38, progress);
-    const night = smoothstep(0.34, 0.62, progress);
-    const sphere = smoothstep(0.62, 0.88, progress);
-    const fieldFade = 1 - smoothstep(0.58, 0.86, progress);
-    const photoReady = fieldPhoto.complete && fieldPhoto.naturalWidth > 0;
-    const photoAlpha = photoReady ? 1 - smoothstep(0.5, 0.72, progress) : 0;
+    const darkFilter = dark ? "brightness(0.86) contrast(1.04) saturate(0.96)" : "";
+    const wind = reducedMotion ? 0 : smoothstep(0.015, 0.12, progress);
+    const drift = reducedMotion ? 0 : progress * 16 + Math.sin(time * 0.11) * 3.5 * Math.max(wind, 0.2);
+    const dusk = smoothstep(0.12, 0.34, progress);
+    const night = smoothstep(0.3, 0.52, progress);
+    const fieldIn = smoothstep(0.22, 0.46, progress);
+    const photoFilter =
+      `${darkFilter} brightness(${lerp(1, 0.78, dusk) * lerp(1, 0.58, night)}) saturate(${lerp(1, 0.7, night)}) contrast(1.03)`.trim();
+    const endFilter =
+      progress < 0.04
+        ? darkFilter
+        : `${darkFilter} brightness(${lerp(1, 0.92, dusk) * lerp(1, 0.7, night)}) saturate(${lerp(1, 0.84, night)})`.trim();
 
-    const dayTop: [number, number, number] = dark ? [78, 76, 92] : [138, 132, 148];
-    const dayBot: [number, number, number] = dark ? [92, 78, 86] : [168, 150, 148];
-    const duskTop: [number, number, number] = dark ? [28, 24, 48] : [62, 52, 86];
-    const duskBot: [number, number, number] = dark ? [92, 48, 42] : [168, 96, 72];
-    const nightTop: [number, number, number] = dark ? [8, 10, 24] : [16, 20, 42];
-    const nightBot: [number, number, number] = dark ? [18, 16, 32] : [28, 26, 48];
-
-    const top = mixRgb(mixRgb(dayTop, duskTop, dusk), nightTop, night);
-    const bot = mixRgb(mixRgb(dayBot, duskBot, dusk), nightBot, night);
-    const sky = ctx.createLinearGradient(0, 0, 0, height);
-    sky.addColorStop(0, rgb(top));
-    sky.addColorStop(0.62, rgb(mixRgb(top, bot, 0.45)));
-    sky.addColorStop(1, rgb(bot));
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, width, height);
-
-    if (photoReady && photoAlpha > 0.01) {
-      const imgW = fieldPhoto.naturalWidth;
-      const imgH = fieldPhoto.naturalHeight;
-      const imageRatio = imgW / imgH;
-      const canvasRatio = width / Math.max(height, 1);
-      let dw = width;
-      let dh = height;
-      let dx = 0;
-      let dy = 0;
-      if (imageRatio > canvasRatio) {
-        dw = height * imageRatio;
-        dx = (width - dw) / 2;
-      } else {
-        dh = width / imageRatio;
-        dy = (height - dh) / 2;
-      }
-      const slices = width < 720 ? 28 : 42;
-      ctx.save();
-      ctx.globalAlpha = photoAlpha;
-      if (dark) ctx.filter = "brightness(0.86) contrast(1.04) saturate(0.96)";
-      for (let i = 0; i < slices; i += 1) {
-        const v = i / slices;
-        const sy = v * imgH;
-        const sh = imgH / slices + 1.2;
-        const inField = smoothstep(0.52, 0.9, v);
-        const sway = reducedMotion
-          ? 0
-          : Math.sin(time * 0.85 + v * 5.4) * (1.2 + inField * 8) +
-            Math.sin(time * 0.31 + v * 2.1) * inField * 3;
-        ctx.drawImage(
-          fieldPhoto,
-          0,
-          sy,
-          imgW,
-          sh,
-          dx + sway,
-          dy + v * dh,
-          dw,
-          dh / slices + 1.2,
-        );
-      }
-      ctx.restore();
-
-      const duskWash = ctx.createLinearGradient(0, 0, 0, height);
-      duskWash.addColorStop(0, `rgba(48, 32, 72, ${0.08 + dusk * 0.42})`);
-      duskWash.addColorStop(0.55, `rgba(120, 58, 48, ${dusk * 0.28})`);
-      duskWash.addColorStop(1, `rgba(28, 18, 24, ${dusk * 0.46})`);
-      ctx.fillStyle = duskWash;
-      ctx.fillRect(0, 0, width, height);
+    if (ready(endPhoto)) {
+      const endAlpha = 1 - smoothstep(0.58, 0.84, progress) * 0.38;
+      drawWindPhoto(ctx, endPhoto, width, height, endAlpha, time, wind, endFilter, drift * 0.12, 0, 1);
     }
 
-    const horizon = ctx.createLinearGradient(0, height * 0.48, 0, height * 0.82);
-    const haze: [number, number, number] = mixRgb([196, 140, 96], [70, 48, 78], night);
-    horizon.addColorStop(0, rgb(haze, 0));
-    horizon.addColorStop(0.55, rgb(haze, 0.18 + dusk * 0.16));
-    horizon.addColorStop(1, rgb(haze, 0));
-    ctx.fillStyle = horizon;
-    ctx.fillRect(0, height * 0.42, width, height * 0.46);
-
-    const starAlpha = night * (1 - sphere * 0.25);
-    if (starAlpha > 0.02) {
-      for (const star of stars) {
-        const twinkle = reducedMotion ? 0.8 : 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(time * 1.6 + star.phase));
-        ctx.fillStyle = `rgba(255, 244, 220, ${starAlpha * twinkle})`;
-        ctx.beginPath();
-        ctx.arc(star.x * width, star.y * height, star.r, 0, TAU);
-        ctx.fill();
-      }
-    }
-
-    const shoot = smoothstep(0.46, 0.5, progress) * (1 - smoothstep(0.54, 0.58, progress));
-    if (shoot > 0.02 && !reducedMotion) {
-      const t = clamp((progress - 0.46) / 0.1, 0, 1);
-      const sx = lerp(width * 0.14, width * 0.46, t);
-      const sy = lerp(height * 0.16, height * 0.33, t);
-      const trail = ctx.createLinearGradient(sx - 70, sy - 28, sx, sy);
-      trail.addColorStop(0, "rgba(255, 236, 196, 0)");
-      trail.addColorStop(1, `rgba(255, 244, 220, ${0.85 * shoot})`);
-      ctx.strokeStyle = trail;
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(sx - 70, sy - 28);
-      ctx.lineTo(sx, sy);
-      ctx.stroke();
-    }
-
-    const moonIn = smoothstep(0.28, 0.5, progress) * (1 - sphere * 0.35);
-    if (moonIn > 0.02) {
-      const mx = width * 0.78;
-      const my = height * (0.28 - night * 0.06);
-      const glow = ctx.createRadialGradient(mx, my, 4, mx, my, 54);
-      glow.addColorStop(0, `rgba(255, 236, 196, ${0.55 * moonIn})`);
-      glow.addColorStop(1, "rgba(255, 236, 196, 0)");
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(mx, my, 54, 0, TAU);
-      ctx.fill();
-      ctx.fillStyle = `rgba(255, 244, 220, ${0.92 * moonIn})`;
-      ctx.beginPath();
-      ctx.arc(mx, my, 13, 0, TAU);
-      ctx.fill();
-    }
-
-    if (sphere > 0.02) {
-      const glow = ctx.createRadialGradient(width * 0.5, height * 0.44, 10, width * 0.5, height * 0.44, Math.min(width, height) * 0.42);
-      glow.addColorStop(0, `rgba(255, 214, 140, ${0.22 * sphere})`);
-      glow.addColorStop(1, "rgba(255, 214, 140, 0)");
-      ctx.fillStyle = glow;
-      ctx.fillRect(0, 0, width, height);
-    }
-
-    const groundTop = height * (0.62 + sphere * 0.16);
-    const ground = ctx.createLinearGradient(0, groundTop, 0, height);
-    const groundShow = 1 - photoAlpha * 0.82;
-    const soil: [number, number, number] = mixRgb(
-      dark ? [42, 40, 36] : [78, 70, 58],
-      dark ? [12, 12, 18] : [22, 20, 28],
-      night,
-    );
-    ground.addColorStop(0, rgb(soil, 0));
-    ground.addColorStop(0.35, rgb(soil, (0.55 * fieldFade + 0.2) * groundShow));
-    ground.addColorStop(1, rgb(soil, 0.92 * groundShow));
-    ctx.fillStyle = ground;
-    ctx.fillRect(0, groundTop - 20, width, height - groundTop + 20);
-
-    const wind = reducedMotion ? 0 : 1;
-    const drawnField = photoReady ? 0 : fieldFade;
-    const fieldCtx = fieldLayer.getContext("2d");
-    if (fieldCtx) {
-      if (fieldLayer.width !== land.width || fieldLayer.height !== land.height) {
-        fieldLayer.width = land.width;
-        fieldLayer.height = land.height;
-      }
-      fieldCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      fieldCtx.clearRect(0, 0, width, height);
-    }
-    const paint = fieldCtx ?? ctx;
-    for (const stalk of stalks) {
-      const layerFade = (stalk.layer === 2 ? drawnField : drawnField * (0.75 + night * 0.1));
-      if (layerFade < 0.03) continue;
-      const sway =
-        wind *
-        Math.sin(time * (0.7 + stalk.layer * 0.15) + stalk.phase) *
-        (6 + stalk.layer * 7) *
-        (1 + Math.sin(time * 0.23) * 0.25);
-      const x0 = stalk.x * width;
-      const y0 = Math.min(height + 8, stalk.base * height + sphere * height * 0.08);
-      const x1 = x0 + stalk.lean * width * 0.08 + sway;
-      const y1 = y0 - stalk.height * height;
-      const stalkColor = mixRgb(
-        stalk.layer === 2 ? [92, 84, 62] : [120, 112, 88],
-        stalk.layer === 2 ? [28, 26, 30] : [48, 46, 52],
-        Math.max(dusk * 0.55, night),
+    if (ready(farImage) && fieldIn > 0.01) {
+      drawMaskedBand(
+        ctx,
+        farImage,
+        width,
+        height,
+        fieldIn * 0.16,
+        0.58,
+        time,
+        wind * 0.7,
+        `${photoFilter} blur(2.4px)`,
+        drift * 0.3,
       );
-      paint.strokeStyle = rgb(stalkColor, (stalk.layer === 0 ? 0.42 : stalk.layer === 1 ? 0.62 : 0.84) * layerFade);
-      paint.lineWidth = stalk.width;
-      paint.lineCap = "round";
-      paint.beginPath();
-      paint.moveTo(x0, y0);
-      paint.quadraticCurveTo(x0 + stalk.lean * width * 0.04 + sway * 0.4, (y0 + y1) * 0.52, x1, y1);
-      paint.stroke();
+    }
+    if (ready(fieldImage) && fieldIn > 0.01) {
+      drawMaskedBand(
+        ctx,
+        fieldImage,
+        width,
+        height,
+        fieldIn * 0.12,
+        0.64,
+        time,
+        wind,
+        `${photoFilter} blur(3px)`,
+        drift * 0.48,
+      );
+    }
 
-      if (stalk.layer > 0) {
-        const headColor = mixRgb([176, 156, 98], [92, 78, 64], night);
-        paint.fillStyle = rgb(headColor, (stalk.layer === 2 ? 0.72 : 0.4) * layerFade);
-        paint.beginPath();
-        paint.ellipse(x1 + stalk.lean * 10, y1 + 3, stalk.layer === 2 ? 3.4 : 1.7, stalk.layer === 2 ? 9 : 5.5, stalk.lean * 1.4, 0, TAU);
-        paint.fill();
+    if (dusk > 0.01) {
+      const wash = ctx.createLinearGradient(0, 0, 0, height);
+      wash.addColorStop(0, `rgba(48, 40, 72, ${dusk * 0.14})`);
+      wash.addColorStop(0.5, `rgba(78, 46, 42, ${dusk * 0.08})`);
+      wash.addColorStop(1, `rgba(16, 12, 16, ${dusk * 0.16})`);
+      ctx.fillStyle = wash;
+      ctx.fillRect(0, 0, width, height);
+    }
+
+    if (ready(skyImage) && night > 0.01) {
+      const pixelW = Math.max(1, Math.round(width * dpr));
+      const pixelH = Math.max(1, Math.round(height * dpr));
+      if (bandCanvas.width !== pixelW || bandCanvas.height !== pixelH) {
+        bandCanvas.width = pixelW;
+        bandCanvas.height = pixelH;
+      }
+      const skyCtx = bandCanvas.getContext("2d");
+      if (skyCtx) {
+        skyCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        skyCtx.clearRect(0, 0, width, height);
+        const skyFilter = dark
+          ? "brightness(0.78) contrast(1.04) saturate(0.72)"
+          : "brightness(0.84) saturate(0.7) contrast(1.02)";
+        drawCover(skyCtx, skyImage, width, height, 1, 1.08, -drift * 0.22, -night * 10, skyFilter);
+        const skyFade = skyCtx.createLinearGradient(0, height * 0.18, 0, height * 0.86);
+        skyFade.addColorStop(0, "rgba(0,0,0,1)");
+        skyFade.addColorStop(0.42, "rgba(0,0,0,0.82)");
+        skyFade.addColorStop(0.72, "rgba(0,0,0,0.28)");
+        skyFade.addColorStop(1, "rgba(0,0,0,0)");
+        skyCtx.globalCompositeOperation = "destination-in";
+        skyCtx.fillStyle = skyFade;
+        skyCtx.fillRect(0, 0, width, height);
+        skyCtx.globalCompositeOperation = "source-over";
+        ctx.save();
+        ctx.globalAlpha = night * 0.92;
+        ctx.drawImage(bandCanvas, 0, 0, width, height);
+        ctx.restore();
       }
     }
-    if (fieldCtx) {
+
+    const moonIn = smoothstep(0.38, 0.56, progress) * (1 - smoothstep(0.9, 1, progress) * 0.18);
+    if (ready(moonImage) && moonIn > 0.02) {
+      const radius = Math.min(width, height) * (mobile ? 0.068 : 0.052);
+      const mx = width * 0.78 - drift * 0.18;
+      const my = height * (0.18 - night * 0.015);
+      const glow = ctx.createRadialGradient(mx, my, radius * 0.3, mx, my, radius * 2.8);
+      glow.addColorStop(0, `rgba(255, 236, 206, ${0.2 * moonIn})`);
+      glow.addColorStop(1, "rgba(255, 236, 206, 0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(mx, my, radius * 2.8, 0, TAU);
+      ctx.fill();
       ctx.save();
-      ctx.filter = window.matchMedia("(max-width: 720px)").matches ? "blur(0.6px)" : "blur(1.15px)";
-      ctx.drawImage(fieldLayer, 0, 0, width, height);
+      ctx.globalAlpha = moonIn * (dark ? 0.9 : 0.94);
+      ctx.drawImage(moonImage, mx - radius, my - radius, radius * 2, radius * 2);
       ctx.restore();
     }
 
-    const veil = ctx.createLinearGradient(0, height * 0.55, 0, height);
-    veil.addColorStop(0, rgb(mixRgb([150, 132, 120], [24, 20, 36], night), 0));
-    veil.addColorStop(0.45, rgb(mixRgb([120, 104, 92], [18, 16, 28], night), 0.16 * fieldFade));
-    veil.addColorStop(1, rgb(mixRgb([70, 62, 54], [10, 10, 16], night), 0.28 * fieldFade));
-    ctx.fillStyle = veil;
-    ctx.fillRect(0, height * 0.55, width, height * 0.45);
+    drawScrims(ctx, width, height, 1 - night * 0.85, dark);
+
+    const gatherGlow = smoothstep(0.54, 0.74, progress);
+    const ember = smoothstep(0.88, 0.98, progress);
+    if (gatherGlow > 0.02 || reducedMotion) {
+      const pulse = reducedMotion ? 1 : 0.92 + Math.sin(time * 0.65) * 0.07 + Math.sin(time * 1.45) * 0.025;
+      const radius = Math.min(width, height) * lerp(0.07, 0.18, gatherGlow) * pulse;
+      const glow = ctx.createRadialGradient(width * 0.5, height * 0.44, 2, width * 0.5, height * 0.44, radius * 2.4);
+      const strength = Math.max(gatherGlow, reducedMotion ? 1 : 0) * (0.12 + ember * 0.06);
+      glow.addColorStop(0, `rgba(255, 228, 176, ${0.28 * strength})`);
+      glow.addColorStop(0.32, `rgba(255, 156, 64, ${0.1 * strength})`);
+      glow.addColorStop(1, "rgba(255, 130, 40, 0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, width, height);
+    }
+
+    const [hx, hy, hGlow] = heroPath(progress, time, width, height);
+    if (hGlow > 0.02) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const halo = ctx.createRadialGradient(hx, hy, 0, hx, hy, 18);
+      halo.addColorStop(0, `rgba(255, 246, 220, ${0.95 * hGlow})`);
+      halo.addColorStop(0.28, `rgba(255, 196, 110, ${0.38 * hGlow})`);
+      halo.addColorStop(1, "rgba(255, 170, 70, 0)");
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(hx, hy, 18, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    painted = true;
   };
 
-  const drawFallback = (progress: number): void => {
+  const placeSparks = (width: number, height: number): void => {
+    for (const spark of sparks) {
+      spark.x = spark.homeX * width;
+      spark.y = spark.homeY * height;
+      spark.px = spark.x;
+      spark.py = spark.y;
+    }
+    sparksReady = true;
+  };
+
+  const stepSparks = (time: number, progress: number, width: number, height: number): void => {
+    if (!sparksReady) placeSparks(width, height);
+    const gather = smoothstep(0.42, 0.64, progress);
+    const split = smoothstep(0.72, 0.86, progress);
+    const ember = smoothstep(0.86, 0.97, progress);
+    const cx = width * 0.5;
+    const cy = height * 0.44;
+    const live = reducedMotion ? 0 : time;
+    const follow = reducedMotion ? 1 : 0.28;
+    const span = Math.min(width, height);
+
+    for (let i = 0; i < sparks.length; i += 1) {
+      const spark = sparks[i];
+      spark.px = spark.x;
+      spark.py = spark.y;
+
+      const fieldX = spark.homeX * width;
+      const fieldY = spark.homeY * height;
+      const windX = reducedMotion ? 0 : Math.sin(live * 0.72 + spark.seed) * 8;
+      const windY = reducedMotion ? 0 : Math.cos(live * 0.48 + spark.seed * 1.3) * 4;
+      const fireflyLift = spark.lag > 0.97 ? smoothstep(0.12, 0.32, progress) : 0;
+      const liftX = fieldX + windX + Math.sin(spark.seed + live * 0.6) * 10 * fireflyLift;
+      const liftY = fieldY + windY - fireflyLift * (28 + spark.lag * 36);
+
+      const dx = liftX - cx;
+      const dy = liftY - cy;
+      const startR = Math.hypot(dx, dy) || 1;
+      const startA = Math.atan2(dy, dx);
+      const inward = gather * gather;
+      const spiralR = lerp(startR, 10 + spark.orbit * span * 0.13, inward);
+      const spiralA = startA + gather * (2.4 + spark.lag * 1.8) + live * spark.spin * gather;
+      const tremble = reducedMotion ? 0 : Math.sin(live * 2.1 + spark.seed) * (1.2 + gather * 2.4);
+      const coreX = cx + Math.cos(spiralA) * spiralR * (1.02 + spark.tilt * 0.08) + tremble;
+      const coreY = cy + Math.sin(spiralA) * spiralR * (0.9 + spark.tilt * 0.06) + spark.z * 7;
+
+      const wave = split * (1 - ember);
+      const waveR = spiralR + wave * (36 + spark.orbit * span * 0.22);
+      const waveA = spiralA + wave * 0.35;
+      const splitX = cx + Math.cos(waveA) * waveR;
+      const splitY = cy + Math.sin(waveA) * waveR * 0.92;
+
+      const breath = reducedMotion ? 1 : 1 + Math.sin(live * 0.62) * 0.05;
+      const emberR = (7 + spark.orbit * span * 0.075) * breath;
+      const emberA = spark.seed + live * spark.spin * 0.42;
+      const emberX = cx + Math.cos(emberA) * emberR * (1.04 + spark.tilt * 0.05);
+      const emberY = cy + Math.sin(emberA) * emberR * 0.94;
+
+      let tx = lerp(liftX, coreX, gather);
+      let ty = lerp(liftY, coreY, gather);
+      tx = lerp(tx, splitX, wave);
+      ty = lerp(ty, splitY, wave);
+      tx = lerp(tx, emberX, ember);
+      ty = lerp(ty, emberY, ember);
+
+      spark.x = lerp(spark.x, tx, follow);
+      spark.y = lerp(spark.y, ty, follow);
+      spark.z = Math.sin(spark.seed + live * 0.28) * 0.85;
+    }
+  };
+
+  const sparkAlpha = (spark: Spark, progress: number): number => {
+    const gather = smoothstep(0.42, 0.64, progress);
+    const firefly = spark.lag > 0.972 ? 1 : 0;
+    const appearField = firefly * smoothstep(0.1, 0.2, progress) * (1 - gather * 0.35);
+    const appearCore = smoothstep(0.4 + spark.lag * 0.1, 0.58, progress);
+    const appear = Math.max(appearField, appearCore);
+    const depth = clamp(1 - Math.abs(spark.z) * 0.32, 0.32, 1);
+    const blink =
+      firefly && gather < 0.25 ? 0.5 + 0.5 * Math.sin(spark.seed * 3 + performance.now() * 0.0035) : 1;
+    const coreDim = 1 - gather * 0.46;
+    return appear * depth * (0.13 + spark.heat * 0.34) * blink * coreDim;
+  };
+
+  const compositeSparks = (progress: number, time: number): void => {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.5);
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
+    if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      sparksReady = false;
+    }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, width, height);
-    const cx = width / 2;
-    const cy = height * 0.46;
-    const scale = Math.min(width, height) * 0.28;
-    const project = (x: number, y: number, z: number): [number, number] => [
-      cx + x * scale * (1.05 - z * 0.08),
-      cy - y * scale * (1.05 - z * 0.08),
-    ];
+
+    const gathered = smoothstep(0.46, 0.68, progress);
+    const trail = reducedMotion ? 1 : lerp(0.48, 0.28, gathered);
+    if (reducedMotion || progress < 0.02) ctx.clearRect(0, 0, width, height);
+    else {
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.fillStyle = `rgba(0, 0, 0, ${trail})`;
+      ctx.fillRect(0, 0, width, height);
+      ctx.globalCompositeOperation = "source-over";
+    }
 
     ctx.globalCompositeOperation = "lighter";
-    const drawSet = (edges: Edge[], edgeAlphas: Float32Array): void => {
-      ctx.lineWidth = 1;
-      for (let i = 0; i < edges.length; i += 1) {
-        const edge = edges[i];
-        const a = project(positions[edge.a * 3], positions[edge.a * 3 + 1], positions[edge.a * 3 + 2]);
-        const b = project(positions[edge.b * 3], positions[edge.b * 3 + 1], positions[edge.b * 3 + 2]);
-        const alpha = edgeAlphas[i * 2];
-        if (alpha < 0.02) continue;
-        ctx.strokeStyle = `rgba(242, 214, 150, ${alpha})`;
+    ctx.lineCap = "round";
+    for (let i = 0; i < sparks.length; i += 1) {
+      const spark = sparks[i];
+      const alpha = sparkAlpha(spark, progress);
+      if (alpha < 0.02) continue;
+      const depthSoft = 1 + Math.abs(spark.z) * 1.8;
+      const size = (0.45 + spark.size * 0.62) * depthSoft * (spark.lag > 0.985 ? 1.45 : 1);
+      const dx = spark.x - spark.px;
+      const dy = spark.y - spark.py;
+      if (!reducedMotion && dx * dx + dy * dy > 0.4) {
+        ctx.globalAlpha = Math.min(0.32, alpha * 0.45);
+        ctx.strokeStyle = "rgba(255, 186, 104, 0.85)";
+        ctx.lineWidth = Math.max(0.45, size * 0.4);
         ctx.beginPath();
-        ctx.moveTo(a[0], a[1]);
-        ctx.lineTo(b[0], b[1]);
+        ctx.moveTo(spark.px, spark.py);
+        ctx.lineTo(spark.x, spark.y);
         ctx.stroke();
       }
-    };
-    drawSet(cloudEdges, cloudLineAlpha);
-    drawSet(sphereEdges, sphereLineAlpha);
-
-    for (let i = 0; i < particles.length; i += 1) {
-      const [px, py] = project(positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2]);
-      const alpha = alphas[i];
-      if (alpha < 0.02) continue;
-      ctx.fillStyle = `rgba(255, 236, 186, ${alpha})`;
-      ctx.beginPath();
-      ctx.arc(px, py, 1.6 + sizes[i], 0, TAU);
-      ctx.fill();
-    }
-    ctx.globalCompositeOperation = "source-over";
-    setLineOpacity(progress);
-  };
-
-  const gl = canvas.getContext("webgl", {
-    alpha: true,
-    antialias: false,
-    premultipliedAlpha: false,
-    powerPreference: "low-power",
-  });
-
-  const pointProgram = gl ? createProgram(gl, POINT_VERT, POINT_FRAG) : null;
-  const lineProgram = gl ? createProgram(gl, LINE_VERT, LINE_FRAG) : null;
-  const useGL = Boolean(gl && pointProgram && lineProgram);
-
-  if (!useGL && fallback) fallback.hidden = false;
-
-  const buffers = useGL && gl
-    ? {
-        pointPos: gl.createBuffer(),
-        pointSize: gl.createBuffer(),
-        pointAlpha: gl.createBuffer(),
-        linePos: gl.createBuffer(),
-        lineAlpha: gl.createBuffer(),
+      ctx.globalAlpha = Math.min(1, alpha);
+      if (Math.abs(spark.z) > 0.58) {
+        ctx.drawImage(softSprite, spark.x - size * 1.7, spark.y - size * 1.7, size * 3.4, size * 3.4);
       }
-    : null;
+      ctx.drawImage(sprite, spark.x - size, spark.y - size, size * 2, size * 2);
+    }
+
+    const split = smoothstep(0.74, 0.88, progress) * (1 - smoothstep(0.93, 1, progress));
+    if (split > 0.02) {
+      const radius = Math.min(width, height) * lerp(0.06, 0.34, smoothstep(0.74, 0.96, progress));
+      const ring = ctx.createRadialGradient(width * 0.5, height * 0.44, radius * 0.72, width * 0.5, height * 0.44, radius * 1.12);
+      ring.addColorStop(0, "rgba(255, 214, 150, 0)");
+      ring.addColorStop(0.55, `rgba(255, 206, 140, ${0.12 * split})`);
+      ring.addColorStop(1, "rgba(255, 214, 150, 0)");
+      ctx.fillStyle = ring;
+      ctx.fillRect(0, 0, width, height);
+    }
+
+    const [hx, hy, hGlow] = heroPath(progress, time, width, height);
+    if (hGlow > 0.02) {
+      ctx.globalAlpha = hGlow;
+      ctx.drawImage(sprite, hx - 7, hy - 7, 14, 14);
+    }
+
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-over";
+  };
 
   const resize = (): void => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    const width = Math.max(1, canvas.clientWidth);
-    const height = Math.max(1, canvas.clientHeight);
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
+    const dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.5);
+    canvas.width = Math.round(Math.max(1, canvas.clientWidth) * dpr);
+    canvas.height = Math.round(Math.max(1, canvas.clientHeight) * dpr);
     land.width = Math.round(Math.max(1, land.clientWidth) * dpr);
     land.height = Math.round(Math.max(1, land.clientHeight) * dpr);
-    if (useGL && gl) gl.viewport(0, 0, canvas.width, canvas.height);
-    syncSky();
-  };
-
-  const drawLines = (
-    linePos: Float32Array,
-    lineAlpha: Float32Array,
-    edgeCount: number,
-    mvp: Float32Array,
-  ): void => {
-    if (!gl || !lineProgram || !buffers) return;
-    gl.uniformMatrix4fv(gl.getUniformLocation(lineProgram, "uMVP"), false, mvp);
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffers.linePos);
-    gl.bufferData(gl.ARRAY_BUFFER, linePos, gl.DYNAMIC_DRAW);
-    const linePosLoc = gl.getAttribLocation(lineProgram, "aPos");
-    gl.enableVertexAttribArray(linePosLoc);
-    gl.vertexAttribPointer(linePosLoc, 3, gl.FLOAT, false, 0, 0);
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffers.lineAlpha);
-    gl.bufferData(gl.ARRAY_BUFFER, lineAlpha, gl.DYNAMIC_DRAW);
-    const lineAlphaLoc = gl.getAttribLocation(lineProgram, "aAlpha");
-    gl.enableVertexAttribArray(lineAlphaLoc);
-    gl.vertexAttribPointer(lineAlphaLoc, 1, gl.FLOAT, false, 0, 0);
-    gl.drawArrays(gl.LINES, 0, edgeCount * 2);
-  };
-
-  const drawGL = (progress: number): void => {
-    if (!gl || !pointProgram || !lineProgram || !buffers) return;
-    const width = canvas.clientWidth;
-    const height = canvas.clientHeight;
-    const aspect = width / Math.max(height, 1);
-    const time = (performance.now() - startTime) / 1000;
-    const formed = smoothstep(0.62, 1, progress);
-    const yaw = reducedMotion ? 0.55 : time * 0.11 * formed + formed * 0.55;
-    const pitch = 0.18 + Math.sin(time * 0.16) * (reducedMotion ? 0 : 0.04 * formed);
-    const near = aspect < 0.85 ? 5.45 : 3.38;
-    const far = aspect < 0.85 ? 6.2 : 4.4;
-    const dist = lerp(far, near, formed);
-    const mvp = multiply(perspective(Math.PI / 3.15, aspect, 0.1, 24), viewMatrix(yaw, pitch, dist));
-
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-    gl.disable(gl.DEPTH_TEST);
-
-    gl.useProgram(lineProgram);
-    gl.uniform3f(gl.getUniformLocation(lineProgram, "uColor"), 0.95, 0.82, 0.55);
-    drawLines(cloudLinePos, cloudLineAlpha, cloudEdges.length, mvp);
-    drawLines(sphereLinePos, sphereLineAlpha, sphereEdges.length, mvp);
-
-    gl.useProgram(pointProgram);
-    gl.uniformMatrix4fv(gl.getUniformLocation(pointProgram, "uMVP"), false, mvp);
-    gl.uniform1f(gl.getUniformLocation(pointProgram, "uDpr"), Math.min(window.devicePixelRatio || 1, 1.5));
-    gl.uniform3f(gl.getUniformLocation(pointProgram, "uCore"), 1, 0.96, 0.82);
-    gl.uniform3f(gl.getUniformLocation(pointProgram, "uGlow"), 0.94, 0.7, 0.34);
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffers.pointPos);
-    gl.bufferData(gl.ARRAY_BUFFER, positions, gl.DYNAMIC_DRAW);
-    const posLoc = gl.getAttribLocation(pointProgram, "aPos");
-    gl.enableVertexAttribArray(posLoc);
-    gl.vertexAttribPointer(posLoc, 3, gl.FLOAT, false, 0, 0);
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffers.pointSize);
-    gl.bufferData(gl.ARRAY_BUFFER, sizes, gl.DYNAMIC_DRAW);
-    const sizeLoc = gl.getAttribLocation(pointProgram, "aSize");
-    gl.enableVertexAttribArray(sizeLoc);
-    gl.vertexAttribPointer(sizeLoc, 1, gl.FLOAT, false, 0, 0);
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffers.pointAlpha);
-    gl.bufferData(gl.ARRAY_BUFFER, alphas, gl.DYNAMIC_DRAW);
-    const alphaLoc = gl.getAttribLocation(pointProgram, "aAlpha");
-    gl.enableVertexAttribArray(alphaLoc);
-    gl.vertexAttribPointer(alphaLoc, 1, gl.FLOAT, false, 0, 0);
-    gl.drawArrays(gl.POINTS, 0, count);
-
-    setLineOpacity(progress);
+    sparksReady = false;
+    syncSky(shownProgress);
   };
 
   const render = (now: number): void => {
+    const dt = Math.min(0.12, Math.max(0.001, (now - lastTime) / 1000));
+    lastTime = now;
     const time = (now - startTime) / 1000;
     readProgress();
-    const progress = currentProgress();
-    syncSky();
+    const target = reducedMotion ? 1 : scrollProgress;
+    const ease = 1 - Math.exp(-dt * 7.4);
+    shownProgress = reducedMotion ? 1 : lerp(shownProgress, target, ease);
+    if (Math.abs(target - shownProgress) < 0.0004) shownProgress = target;
+    const progress = shownProgress;
     drawLand(time, progress);
-    updateParticles(time, progress);
-    if (useGL) drawGL(progress);
-    else drawFallback(progress);
+    syncSky(progress);
+    stepSparks(time, progress, canvas.clientWidth, canvas.clientHeight);
+    compositeSparks(progress, time);
+    setLineOpacity(progress);
   };
 
   const tick = (now: number): void => {
     frame = 0;
     if (!running) return;
-    lastTick = now;
     render(now);
-    if (!reducedMotion && visible && !document.hidden) {
-      frame = requestAnimationFrame(tick);
-    }
+    if (!reducedMotion && visible && !document.hidden) frame = requestAnimationFrame(tick);
   };
 
   const start = (): void => {
     if (running) return;
     running = true;
+    lastTime = performance.now();
     if (!frame) frame = requestAnimationFrame(tick);
   };
 
@@ -936,20 +739,9 @@ function mountFieldScene(): void {
     readProgress();
     if (reducedMotion) render(performance.now());
     else {
-      syncSky();
+      render(performance.now());
       if (visible) start();
     }
-  };
-
-  const onPointer = (event: PointerEvent): void => {
-    const rect = canvas.getBoundingClientRect();
-    pointerX = ((event.clientX - rect.left) / rect.width) * 2.6 - 1.3;
-    pointerY = -(((event.clientY - rect.top) / rect.height) * 2.6 - 1.3);
-    pointerActive = true;
-  };
-
-  const onPointerLeave = (): void => {
-    pointerActive = false;
   };
 
   const onVisibility = (): void => {
@@ -963,21 +755,28 @@ function mountFieldScene(): void {
       if (visible && !document.hidden) start();
       else stop();
     },
-    { threshold: 0.02 },
+    { threshold: 0.01 },
   );
 
   resize();
   readProgress();
+  shownProgress = reducedMotion ? 1 : scrollProgress;
   observer.observe(root);
   window.addEventListener("resize", resize);
   window.addEventListener("scroll", onScroll, { passive: true });
-  canvas.addEventListener("pointermove", onPointer);
-  canvas.addEventListener("pointerleave", onPointerLeave);
   document.addEventListener("visibilitychange", onVisibility);
   const onTheme = (): void => {
     render(performance.now());
   };
   window.addEventListener("theme-change", onTheme);
+  const onPhoto = (): void => {
+    if (visible || reducedMotion) render(performance.now());
+  };
+  for (const image of [endPhoto, skyImage, moonImage, fieldImage, farImage, grassImage]) {
+    image.addEventListener("load", onPhoto);
+  }
+
+  if (fallback) fallback.hidden = true;
 
   if (reducedMotion) render(performance.now());
   else if (root.getBoundingClientRect().top < window.innerHeight * 0.98) start();
@@ -987,13 +786,9 @@ function mountFieldScene(): void {
     observer.disconnect();
     window.removeEventListener("resize", resize);
     window.removeEventListener("scroll", onScroll);
-    canvas.removeEventListener("pointermove", onPointer);
-    canvas.removeEventListener("pointerleave", onPointerLeave);
     document.removeEventListener("visibilitychange", onVisibility);
     window.removeEventListener("theme-change", onTheme);
   };
-
-  void lastTick;
 }
 
 export function initFieldScene(): void {

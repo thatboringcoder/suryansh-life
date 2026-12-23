@@ -29,6 +29,7 @@ The owner reviews the work on this branch and pull request before anything is me
 - Existing URLs, RSS, search, comments setting, dark mode, and view transitions must keep working.
 - Update this file in every later commit.
 - On a narrow phone the bottom navigation stays on one row so it does not cover the page.
+- Do not use, trace, or embed footage, stills, or music from Oppenheimer or any other film.
 
 ## Local commands
 
@@ -44,9 +45,9 @@ pnpm preview
 Verified results:
 
 - `pnpm install` completed with the lockfile already up to date.
-- `pnpm dev` starts the Astro dev server. Astro allows only one dev server. In this workspace it was already running at `http://127.0.0.1:4322/` because port 4321 was taken, and `/` returned 200. A second `pnpm dev` exits and prints the running URL. Check with `pnpm exec astro dev status`. Stop it with `pnpm exec astro dev stop`.
+- `pnpm dev` starts the Astro dev server. Astro allows only one dev server. In this workspace it was already running at `http://127.0.0.1:4322/`. A second `pnpm dev` exits and prints the running URL. Check with `pnpm exec astro dev status`. Stop it with `pnpm exec astro dev stop`.
 - `pnpm build` wrote the static site to `dist/` in about 2 seconds. It prints a warning that `src/icons` is missing. The build still completes. Icons used by the site come from the Iconify set already configured in `astro.config.mjs`.
-- `pnpm preview` serves that build. Astro allows only one preview server. After the latest build, preview was restarted at `http://127.0.0.1:4321/`, and `/blog/` returned 200. Check with `pnpm exec astro preview status`. Stop it with `pnpm exec astro preview stop` before starting another. `pnpm preview --ignore-lock` can start a second preview if needed.
+- `pnpm preview` serves that build. Check with `pnpm exec astro preview status`. Stop it with `pnpm exec astro preview stop` before starting another.
 
 Optional local overrides already supported by `astro.config.mjs`:
 
@@ -56,7 +57,7 @@ SITE_URL=https://suryansh.life BASE_PATH=/ pnpm build
 
 ## What is done
 
-The branch already contains a first version of the homepage journey, the blog graph, a quiet veil on the other pages, and a projects page. Those first versions are not the finished design. Use the sections below to see how the current code works, then finish the remaining gaps in "What is left".
+The branch contains the homepage journey, the blog graph, a quiet veil on the other pages, and a projects page.
 
 ### Homepage opening
 
@@ -73,37 +74,22 @@ The opening `<main class="home-stage">` is sticky, so the next scene can rise ov
 
 ### Homepage scene below the video
 
-Added only below the opening:
+This pass answers two owner notes: the old wireframe sphere did not feel magical, and scrolling out of the barley felt like a different site.
 
-- `#field-scene`, a tall scroll section (`520vh`)
-- `.field-sticky`, a pinned full-screen stage
-- `.field-sky-photo`, the same end-frame image, used as the first continuation of the video
-- `#field-land`, a 2D canvas for the photo warp, sky, dusk, night, moon, stars, shooting star, and fallback barley
-- `#field-canvas`, a WebGL canvas for lights, constellation lines, and the sphere
-- `#field-fallback`, shown only if WebGL cannot start
-- `#field-line`, the factual KIIT sentence, faded in as the sphere forms
-- `#latest-notes`, the three latest non-project posts, then the rest of the original page flow
+The wireframe sphere and constellation lines are gone. The journey is one continuous scroll:
 
-`src/scripts/fieldScene.ts` is loaded after the opening, either when `#field-scene` nears the viewport or after a short delay. It:
+1. The first frame after the video is the held end frame, `/videos/wind-barley-end.webp`, with the same cover crop and scrims. The centre of that join matched the end frame to within a few pixel values in a desktop check.
+2. The same barley picture stays underneath as dusk falls. Wind sway, slow camera drift, grain, and the dusk grade continue from that frame. A speck of light lifts off a stalk, becomes the first firefly, then a star.
+3. A real night-sky photograph and a real moon photograph fade in over the same field. The field stays visible, darkened, rather than cutting to a new landscape.
+4. Sparks from the field spiral inward and form a restless glowing core of fine particles with motion trails, additive glow, varied size, and soft depth. The core keeps moving if scrolling stops.
+5. The core opens into a slow wave of light and settles into a quieter living ember. The KIIT sentence fades in only then.
+6. Latest posts follow.
 
-- maps scroll through the tall section to a progress value from 0 to 1
-- keeps `/videos/wind-barley-end.webp` on the land canvas and warps the lower band with the wind
-- lays dusk color over that same picture, then fades the photo as night takes over
-- draws stars, a moon, and one shooting star on the 2D canvas
-- lifts glowing points, links nearby points into constellation lines, then gathers them into a slowly rotating Fibonacci sphere
-- pauses when the section is off screen or the tab is hidden
-- caps pixel ratio and lowers counts on small or coarse-pointer screens
-- jumps to the finished sphere when reduced motion is requested
-- cleans up on Astro page swaps
+`#field-scene` is `640vh` so the changes overlap instead of cutting. Scroll progress is eased toward the scroll position, and the canvas keeps animating while the section is on screen.
 
-Scroll phases in the current code:
+`src/scripts/fieldScene.ts` draws the land on `#field-land` and the sparks on `#field-canvas`. Particle counts are about 1600 on a coarse or narrow screen, 2400 on a low-core machine, and 3600 otherwise. Pixel ratio is capped. Reduced motion draws a still ember and shows the KIIT line. The scene lazy-loads after the opening.
 
-- about `0.00` to `0.14`: field, still mostly the video end frame
-- about `0.14` to `0.38`: dusk
-- about `0.38` to `0.62`: night sky and constellation lines
-- about `0.62` to `1.00`: lights gather into the sphere
-
-Drawn barcode stalks stay hidden while the photo is available, and appear only if the photo fails to load.
+Photograph sources and licences are in `CREDITS.md`. Files live in `public/photos/`. The grain tile is generated noise, not a photograph. No film frames are used.
 
 `src/scripts/siteNav.ts` treats the homepage nav as a video surface until `#latest-notes` comes into view.
 
@@ -140,33 +126,17 @@ Explore, About, Friends, Blog, tags, RSS, search, and view transitions are still
 
 Do the simplest strong version of each item first. If an item will not fit, leave it out cleanly and say so here. Do not leave a half-built page on the branch.
 
-A first version of items 1, 2, 3, 4, and 5 is already on the branch. Finish the gaps.
+### 1. Homepage journey polish
 
-### 1. Scroll-changing homepage scenes
+The barley join, the particle core, and the real sky and moon are on the branch. Check these if you continue:
 
-Keep the video opening untouched. Below it, make one continuous scroll journey with no hard cuts:
-
-1. The barley field continues out of the end of the video. The real end frame, `/videos/wind-barley-end.webp`, is the soft blurred field and sky the video holds on. The scene should begin as that same picture, then come alive with the barley moving in the wind.
-2. Dusk falls. Grains or points of light lift off the field like fireflies and blink gently.
-3. The lights rise into a night sky. Nearby points connect into constellations. A moon, stars, and one small surprise such as a shooting star are enough.
-4. The lights gather into the glowing sphere. The sphere keeps a slow rotation and breath on its own.
-
-Each scene should look clearly different from the last. Atmosphere, depth, and light matter more than extra text. The KIIT sentence may appear only as the sphere forms. After the sphere, the latest posts stay.
-
-Still to finish on the current scene:
-
-- The field already continues from the end frame. Keep that handoff if you change later scenes.
-- Fireflies should read as lights lifting off the field, not only as a later particle cloud.
-- The constellation frame can still look like late dusk. Night should be clearly night before the sphere forms.
-- Check the journey on a phone-sized screen, in light and dark mode, and with reduced motion.
-
-Implementation notes:
-
-- `#field-scene` scroll progress already drives the journey. Keep scrolling free.
-- Prefer the real end-frame image for the handoff, with a wind warp or equivalent motion, rather than replacing it immediately with sparse drawn stalks.
-- Drawn stalks can return later as dusk silhouettes if they help, but they should not be the first thing the visitor sees after the video.
-- Keep the lazy load, phone budgets, reduced-motion still of the finished sphere, light and dark palettes, and WebGL fallback.
-- Do not add homepage controls, captions, or invented biography.
+- Watch a slow scroll on a phone-sized screen. The barley should stay the same picture until night, and the core should stay alive when scrolling stops.
+- Confirm reduced motion shows a still ember and the KIIT line.
+- Confirm light mode and dark mode both keep the line readable.
+- The night sky photograph can still show a soft horizontal change where it meets the field. Soften that further if it reads as a cut.
+- The resting ember should stay a round, quiet glow. If it blows out to a white bar, lower particle alpha before adding more particles.
+- Do not bring back constellation lines or the wireframe sphere.
+- Do not replace the barley end frame with a sharper, unrelated field photograph. That is what made the scroll feel like a different site.
 
 ### 2. Obsidian-style blog graph
 
@@ -189,7 +159,7 @@ Graph rules:
 - The graph should look good with only a few posts and still work with many.
 - Interaction is wanted on the blog. The homepage rule of nothing to click does not apply here.
 
-The current graph covers hover preview, keyboard focus preview, tap preview, drag, phone scrolling, the dive into a post, reduced-motion skip, and the neighbour graph at the end of a post. Those were checked on a desktop viewport and a phone viewport after the latest graph change. Recheck them if you change the graph again.
+The current graph covers hover preview, keyboard focus preview, tap preview, drag, phone scrolling, the dive into a post, reduced-motion skip, and the neighbour graph at the end of a post. Recheck them if you change the graph again.
 
 ### 3. Scenes for the other pages
 
@@ -221,9 +191,9 @@ Still to finish:
 
 ## Known problems and half-finished work
 
-- The homepage field continues from the video end frame, with wind motion on that picture. Drawn stalks remain only as a fallback if the photo fails to load.
-- At the constellation scroll point the sky can still read as late dusk. Night deepens as the sphere forms.
-- Fireflies, constellations, and the sphere are present, but the four scenes still need a careful phone and dark-mode pass.
+- The homepage now continues from the barley end frame into dusk, a photographic night sky and moon, a spiralling particle core, a slow light wave, and a resting ember. Constellation lines and the wireframe sphere are gone.
+- The sharp foreground grass photograph is no longer laid over the barley, because it made the scroll feel like a different place. Softer field photographs remain only as a faint extra layer.
+- A slow phone pass, a reduced-motion pass, and a light-mode pass still need a live check after this scene change.
 - The blog graph is in place on `/blog` and at the end of each post. On touch, the first tap shows the card below the graph, and a tap on the card opens the post.
 - Other pages now have their own quiet scenes. They still need a live check for contrast, phone smoothness, and reduced motion. The veil is hidden on the homepage.
 - `/projects` uses a static list of public non-fork repositories. Recheck that list against GitHub if you change the page.
@@ -235,7 +205,7 @@ Still to finish:
 
 1. Run `pnpm dev` and open `/`.
 2. Confirm the barley video plays, then holds its end frame.
-3. Scroll down. The page should move through field, dusk lights, constellations, and the sphere, then show the latest posts. Scrolling should never stick.
+3. Scroll down slowly. The first picture after the video should be that same end frame. Then the field should stay, dusk should fall, one light should lift, night and the moon should arrive, sparks should spiral into a core, the core should release a slow wave, and a quiet ember should remain with the KIIT sentence. Scrolling should never stick. If you stop scrolling, the core or ember should keep moving.
 4. Turn on reduced motion and confirm the homepage shows a still scene.
 5. Check light mode and dark mode.
 6. Open `/blog`, a post, `/about`, `/explore`, `/friends`, `/projects`, `/tag`, and `/rss.xml`.
@@ -243,3 +213,4 @@ Still to finish:
 8. Confirm search with the command palette, and confirm a route change still uses the existing view transition.
 9. Run `pnpm build`.
 10. Compare the branch with `origin/main` and confirm no original page, post, or video file was removed.
+11. Read `CREDITS.md` and confirm every photograph still has a source and licence.
