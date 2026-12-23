@@ -8,10 +8,11 @@ interface Props {
 }
 
 const { graph, focusId, compact = false } = Astro.props;
-const payload = JSON.stringify({ ...graph, focusId: focusId ?? null, compact });
+const payload = JSON.stringify({ ...graph, focusId: focusId ?? null, compact }).replace(/</g, "\\u003c");
 ---
 
 <section
+  hidden
   class:list={["blog-graph", compact && "blog-graph-compact"]}
   data-blog-graph
   aria-label={compact ? "Nearby posts" : "Post graph"}

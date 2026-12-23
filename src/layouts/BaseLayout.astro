@@ -146,13 +146,44 @@ const themeStyle: string = themeStyleParts.join("; ");
       aria-hidden="true"
     >
     </div>
-    <canvas
-      id="world-veil"
-      class="pointer-events-none fixed inset-0 -z-10 h-full w-full"
-      aria-hidden="true"></canvas>
+    <div id="world-veil" class="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true"></div>
     <style>
-      body:has(#home-barley-video) #world-veil {
-        display: none;
+      body:has(:global([data-world="blog"])) #world-veil { --photo: url("/photos/world/night-sky.webp"); }
+      body:has(:global([data-world="projects"])) #world-veil { --photo: url("/photos/world/sunflower.webp"); }
+      body:has(:global([data-world="about"])) #world-veil { --photo: url("/photos/world/startrails.webp"); }
+      body:has(:global([data-world="friends"])) #world-veil { --photo: url("/photos/world/jupiter.webp"); }
+      body:has(:global([data-world="explore"]), :global([data-world="tags"])) #world-veil { --photo: url("/photos/world/frost.webp"); }
+      body:not(:has(:global([data-world]))) #world-veil { display: none; }
+
+      #world-veil {
+        opacity: 0.09;
+        mask-image: linear-gradient(black, #0007);
+      }
+      :global(.dark) #world-veil { opacity: 0.2; }
+      :global(.dark) body:has(:global([data-world="blog"])) #world-veil { opacity: 0.31; }
+      #world-veil::before {
+        content: "";
+        position: absolute;
+        inset: -3%;
+        background: var(--photo) center / cover;
+      }
+
+      /* Anchor the ripples to the header so they leave with it on scroll. */
+      body:has(:global([data-world="post"])) #world-veil {
+        --photo: url("/photos/world/ripples.webp");
+        position: absolute;
+        bottom: auto;
+        height: min(32vh, 13rem);
+        mask-image: linear-gradient(black 25%, transparent);
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        body:has(:global([data-world]:not([data-world="about"]))) #world-veil::before {
+          animation: photo-drift 26s ease-in-out infinite alternate;
+        }
+      }
+      @keyframes photo-drift {
+        from { transform: translate(-0.8%, 0.3%); }
+        to { transform: translate(0.8%, -0.3%); }
       }
     </style>
     <PageLoader />
@@ -162,10 +193,6 @@ const themeStyle: string = themeStyleParts.join("; ");
     <slot />
     {siteConfig.commandPalette.enabled && <CommandPalette />}
     <SiteNav />
-    <script>
-      import { initWorldVeil } from "@/scripts/worldVeil";
-      initWorldVeil();
-    </script>
     <!-- Bottom clearance for fixed site navigation bar -->
     {!dontIncludeFABPadding && <div class="h-24" />}
   </body>

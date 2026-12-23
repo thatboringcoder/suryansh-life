@@ -13,7 +13,6 @@ let initialized = false;
 let active = false;
 let runToken = 0;
 let pendingViewTransition: ViewTransition | null = null;
-let coverDone: Promise<void> = Promise.resolve();
 
 function reducedMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -152,12 +151,26 @@ export function initRouteDissolve(): void {
     nextOverlay.querySelectorAll<HTMLImageElement>("img").forEach((image) => {
       image.classList.toggle("is-ready", image.complete && image.naturalWidth > 0);
     });
-    coverDone = animateCover(nextOverlay);
+    const coverDone = animateCover(nextOverlay);
+
+    // Canceled loads may never dispatch astro:page-load. Release the scroll
+    // lock without disturbing a newer navigation that owns the overlay.
+    const cancel = () => {
+      if (token !== runToken || !active) return;
+      runToken++;
+      resetIdle(nextOverlay);
+    };
+    event.signal.addEventListener("abort", cancel, { once: true });
 
     const originalLoader = event.loader;
     event.loader = async () => {
-      await Promise.all([originalLoader(), coverDone]);
-      if (token !== runToken) return;
+      try {
+        await Promise.all([originalLoader(), coverDone]);
+        if (event.defaultPrevented) cancel();
+      } catch (error) {
+        cancel();
+        throw error;
+      }
     };
   });
 

@@ -51,6 +51,7 @@ function mountGraph(root: HTMLElement): void {
     return;
   }
 
+  root.hidden = false;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const coarse = window.matchMedia("(pointer: coarse)").matches;
   const nodes: LiveNode[] = payload.nodes.map((node) => ({
@@ -84,7 +85,8 @@ function mountGraph(root: HTMLElement): void {
   let frame = 0;
   let running = false;
   let diving = false;
-  let ignoreCardClick = false;
+  let inView = false;
+  let leaveTimer = 0;
   let shownCardId: string | null = null;
 
   const layout = (): void => {
@@ -97,7 +99,7 @@ function mountGraph(root: HTMLElement): void {
       const angle = -Math.PI / 2 + (index / Math.max(count, 1)) * Math.PI * 2;
       node.hx = cx + Math.cos(angle) * radius * (count === 1 ? 0 : 1);
       node.hy = cy + Math.sin(angle) * radius * (count === 1 ? 0 : 0.72);
-      if (node.x === 0 && node.y === 0) {
+      if (reduced || (node.x === 0 && node.y === 0)) {
         node.x = node.hx;
         node.y = node.hy;
       }
@@ -113,6 +115,8 @@ function mountGraph(root: HTMLElement): void {
     const ctx = canvas.getContext("2d");
     ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
     layout();
+    draw();
+    if (shownCardId) showCard(byId.get(shownCardId) ?? null);
   };
 
   const hit = (x: number, y: number): LiveNode | null => {
@@ -138,40 +142,44 @@ function mountGraph(root: HTMLElement): void {
   };
 
   const showCard = (node: LiveNode | null): void => {
+    clearTimeout(leaveTimer);
+    leaveTimer = 0;
     if (!node) {
       card.hidden = true;
       shownCardId = null;
       return;
     }
-    card.hidden = false;
-    cardLink.href = node.href;
-    cardDate.textContent = node.date;
-    cardTitle.textContent = node.title;
-    cardExcerpt.textContent = node.excerpt;
-    if (node.image) {
-      cardImage.hidden = false;
-      cardImage.src = node.image;
-    } else {
-      cardImage.hidden = true;
-      cardImage.removeAttribute("src");
+    const changed = node.id !== shownCardId;
+    if (changed) {
+      shownCardId = node.id;
+      card.hidden = false;
+      cardLink.href = node.href;
+      cardDate.textContent = node.date;
+      cardTitle.textContent = node.title;
+      cardExcerpt.textContent = node.excerpt;
+      if (node.image) {
+        cardImage.hidden = false;
+        cardImage.src = node.image;
+      } else {
+        cardImage.hidden = true;
+        cardImage.removeAttribute("src");
+      }
     }
     if (getComputedStyle(card).position !== "absolute") {
       card.style.left = "";
       card.style.top = "";
-      if (shownCardId !== node.id) {
-        shownCardId = node.id;
+      if (changed) {
         card.scrollIntoView({ block: "nearest", inline: "nearest" });
       }
       return;
     }
-    shownCardId = node.id;
     const cardW = card.offsetWidth;
     const cardH = card.offsetHeight;
     const clamp = (value: number, min: number, max: number): number => Math.min(max, Math.max(min, value));
     const candidates = [
-      { left: node.x + 28, top: node.y - 24 },
-      { left: node.x - cardW - 28, top: node.y - 24 },
-      { left: node.x - cardW / 2, top: node.y + 28 },
+      { left: node.x + 46, top: node.y - 24 },
+      { left: node.x - cardW - 46, top: node.y - 24 },
+      { left: node.x - cardW / 2, top: node.y + 34 },
       { left: node.x - cardW / 2, top: node.y - cardH - 28 },
       { left: 12, top: 12 },
       { left: width - cardW - 12, top: 12 },
@@ -187,11 +195,11 @@ function mountGraph(root: HTMLElement): void {
       let score = 0;
       for (const other of nodes) {
         const covered =
-          other.x >= left - 14 &&
-          other.x <= left + cardW + 14 &&
-          other.y >= top - 14 &&
+          other.x >= left - 44 &&
+          other.x <= left + cardW + 44 &&
+          other.y >= top - 30 &&
           other.y <= top + cardH + 18;
-        if (covered) score += other.id === node.id ? 30 : 100;
+        if (covered) score += other.id === node.id ? 200 : 100;
       }
       if (score < bestScore) {
         bestScore = score;
@@ -243,8 +251,8 @@ function mountGraph(root: HTMLElement): void {
     }
     for (const node of nodes) {
       if (node.id === dragId) {
-        node.x = pointerX;
-        node.y = pointerY;
+        node.x = Math.min(width - 18, Math.max(18, pointerX));
+        node.y = Math.min(height - 28, Math.max(18, pointerY));
         node.vx = 0;
         node.vy = 0;
         continue;
@@ -326,13 +334,12 @@ function mountGraph(root: HTMLElement): void {
     if (!running) return;
     if (!reduced || dragId) step(time);
     draw();
-    const active = nodes.find((node) => node.id === (hoverId ?? selectedId)) ?? null;
-    if (active && !card.hidden) showCard(active);
+    if (shownCardId && !leaveTimer) showCard(byId.get(shownCardId) ?? null);
     if (running && (!reduced || dragId)) frame = requestAnimationFrame(tick);
   };
 
   const start = (): void => {
-    if (running) return;
+    if (!inView || document.hidden) return;
     running = true;
     if (!frame) frame = requestAnimationFrame(tick);
   };
@@ -365,6 +372,7 @@ function mountGraph(root: HTMLElement): void {
       selectedId = null;
       hoverId = payload.focusId;
       showCard(null);
+      draw();
       return;
     }
     dragId = node.id;
@@ -393,9 +401,14 @@ function mountGraph(root: HTMLElement): void {
     }
     if (coarse) return;
     const node = hit(pointerX, pointerY);
+    canvas.style.cursor = node ? "pointer" : "default";
+    if (!node && shownCardId) {
+      // Allow the pointer to cross the gap between a dot and its link.
+      if (!leaveTimer) leaveTimer = window.setTimeout(clearPreview, 280);
+      return;
+    }
     hoverId = node?.id ?? payload.focusId;
     showCard(node);
-    canvas.style.cursor = node ? "pointer" : "default";
     if (reduced) draw();
   };
 
@@ -433,16 +446,17 @@ function mountGraph(root: HTMLElement): void {
       selectedId = node.id;
       hoverId = node.id;
       showCard(node);
-      ignoreCardClick = true;
-      window.setTimeout(() => {
-        ignoreCardClick = false;
-      }, 450);
+      draw();
       return;
     }
     dive(node);
   };
 
   const onKey = (event: KeyboardEvent): void => {
+    if (event.key === "Escape") {
+      clearPreview();
+      return;
+    }
     if (event.key !== "ArrowRight" && event.key !== "ArrowLeft" && event.key !== "Enter") return;
     const index = Math.max(
       0,
@@ -463,20 +477,32 @@ function mountGraph(root: HTMLElement): void {
 
   canvas.tabIndex = 0;
   canvas.removeAttribute("aria-hidden");
+  const syncAnimation = () => {
+    if (inView && !document.hidden) start();
+    else stop();
+  };
+  const observer = new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    syncAnimation();
+  });
   resize();
-  draw();
-  start();
+  observer.observe(canvas);
+  document.addEventListener("visibilitychange", syncAnimation);
 
   const clearPreview = (): void => {
     hoverId = payload.focusId;
     selectedId = payload.focusId;
-    showCard(payload.focusId ? byId.get(payload.focusId) ?? null : null);
+    showCard(null);
     draw();
   };
   const onPointerLeave = (event: PointerEvent): void => {
     if (coarse) return;
     if (event.relatedTarget instanceof Node && card.contains(event.relatedTarget)) return;
     clearPreview();
+  };
+  const onCardEnter = (): void => {
+    clearTimeout(leaveTimer);
+    leaveTimer = 0;
   };
   const onCardLeave = (event: PointerEvent): void => {
     if (coarse) return;
@@ -493,6 +519,7 @@ function mountGraph(root: HTMLElement): void {
     if (!canvas.matches(":hover")) clearPreview();
   };
   const onFocus = (): void => {
+    if (!canvas.matches(":focus-visible")) return;
     const node = byId.get(hoverId ?? selectedId ?? payload.focusId ?? nodes[0].id) ?? nodes[0];
     hoverId = node.id;
     selectedId = node.id;
@@ -505,16 +532,11 @@ function mountGraph(root: HTMLElement): void {
     clearPreview();
   };
   const onTheme = (): void => draw();
-  const onCardClick = (event: MouseEvent): void => {
-    if (ignoreCardClick) {
-      event.preventDefault();
-      ignoreCardClick = false;
-      return;
-    }
-    const node = byId.get(selectedId ?? hoverId ?? "") ?? null;
-    if (!node) return;
-    event.preventDefault();
-    dive(node);
+  const cancelDrag = (): void => {
+    dragId = null;
+    moved = false;
+    scrolling = false;
+    clearPreview();
   };
 
   canvas.addEventListener("pointerdown", onPointerDown);
@@ -522,26 +544,31 @@ function mountGraph(root: HTMLElement): void {
   canvas.addEventListener("pointerup", onPointerUp);
   canvas.addEventListener("lostpointercapture", onLostCapture);
   canvas.addEventListener("pointerleave", onPointerLeave);
+  card.addEventListener("pointerenter", onCardEnter);
   card.addEventListener("pointerleave", onCardLeave);
   canvas.addEventListener("keydown", onKey);
   canvas.addEventListener("focus", onFocus);
   canvas.addEventListener("blur", onBlur);
-  cardLink.addEventListener("click", onCardClick);
+  canvas.addEventListener("pointercancel", cancelDrag);
   window.addEventListener("resize", resize);
   window.addEventListener("theme-change", onTheme);
 
   cleanups.push(() => {
     stop();
+    observer.disconnect();
+    document.removeEventListener("visibilitychange", syncAnimation);
     canvas.removeEventListener("pointerdown", onPointerDown);
     canvas.removeEventListener("pointermove", onPointerMove);
     canvas.removeEventListener("pointerup", onPointerUp);
     canvas.removeEventListener("lostpointercapture", onLostCapture);
     canvas.removeEventListener("pointerleave", onPointerLeave);
+    clearTimeout(leaveTimer);
+    card.removeEventListener("pointerenter", onCardEnter);
     card.removeEventListener("pointerleave", onCardLeave);
     canvas.removeEventListener("keydown", onKey);
     canvas.removeEventListener("focus", onFocus);
     canvas.removeEventListener("blur", onBlur);
-    cardLink.removeEventListener("click", onCardClick);
+    canvas.removeEventListener("pointercancel", cancelDrag);
     window.removeEventListener("resize", resize);
     window.removeEventListener("theme-change", onTheme);
   });

@@ -24,15 +24,16 @@ function homeNavSurface(): "video" | "page" {
   return stage.getBoundingClientRect().bottom > 96 ? "video" : "page";
 }
 
-function syncNavState(): void {
+function syncNavSurface(): void {
   const path: string = stripBase(window.location.pathname);
   const root = getNavRoot();
-  if (root) {
-    root.setAttribute(
-      "data-surface",
-      path === "/" ? homeNavSurface() : "page",
-    );
-  }
+  const surface = path === "/" ? homeNavSurface() : "page";
+  if (root && root.dataset.surface !== surface) root.dataset.surface = surface;
+}
+
+function syncNavState(): void {
+  syncNavSurface();
+  const path = stripBase(window.location.pathname);
 
   document.querySelectorAll<HTMLElement>("[data-nav-item]").forEach((el) => {
     const rawHref: string | null = el.getAttribute("data-nav-href");
@@ -67,7 +68,7 @@ function handleNavClick(event: MouseEvent): void {
   }
 
   if (target.closest("#site-nav-top")) {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   }
 }
 
@@ -80,7 +81,7 @@ export function initSiteNav(): void {
       "scroll",
       () => {
         updateScrollTopVisibility();
-        syncNavState();
+        syncNavSurface();
       },
       { passive: true },
     );
