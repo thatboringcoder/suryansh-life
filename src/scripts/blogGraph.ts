@@ -151,10 +151,42 @@ function mountGraph(root: HTMLElement): void {
       cardImage.hidden = true;
       cardImage.removeAttribute("src");
     }
-    const left = Math.min(width - card.offsetWidth - 12, Math.max(12, node.x + 18));
-    const top = Math.min(height - card.offsetHeight - 12, Math.max(12, node.y - 24));
-    card.style.left = `${left}px`;
-    card.style.top = `${top}px`;
+    const cardW = card.offsetWidth;
+    const cardH = card.offsetHeight;
+    const clamp = (value: number, min: number, max: number): number => Math.min(max, Math.max(min, value));
+    const candidates = [
+      { left: node.x + 18, top: node.y - 24 },
+      { left: node.x - cardW - 18, top: node.y - 24 },
+      { left: node.x - cardW / 2, top: node.y + 28 },
+      { left: node.x - cardW / 2, top: node.y - cardH - 28 },
+      { left: 12, top: 12 },
+      { left: width - cardW - 12, top: 12 },
+      { left: 12, top: height - cardH - 12 },
+      { left: width - cardW - 12, top: height - cardH - 12 },
+    ];
+    let bestLeft = 12;
+    let bestTop = 12;
+    let bestScore = Number.POSITIVE_INFINITY;
+    for (const candidate of candidates) {
+      const left = clamp(candidate.left, 12, Math.max(12, width - cardW - 12));
+      const top = clamp(candidate.top, 12, Math.max(12, height - cardH - 12));
+      let score = 0;
+      for (const other of nodes) {
+        const covered =
+          other.x >= left - 14 &&
+          other.x <= left + cardW + 14 &&
+          other.y >= top - 14 &&
+          other.y <= top + cardH + 18;
+        if (covered) score += other.id === node.id ? 30 : 100;
+      }
+      if (score < bestScore) {
+        bestScore = score;
+        bestLeft = left;
+        bestTop = top;
+      }
+    }
+    card.style.left = `${bestLeft}px`;
+    card.style.top = `${bestTop}px`;
   };
 
   const step = (time: number): void => {
@@ -384,7 +416,28 @@ function mountGraph(root: HTMLElement): void {
       scrolling = false;
       return;
     }
-    if (!node || moved) return;
+    if (moved) {
+      const rect = canvas.getBoundingClientRect();
+      const outside =
+        event.clientX < rect.left ||
+        event.clientX > rect.right ||
+        event.clientY < rect.top ||
+        event.clientY > rect.bottom;
+      const over = outside ? null : hit(pointerX, pointerY);
+      if (coarse) {
+        hoverId = selectedId;
+        showCard(selectedId ? byId.get(selectedId) ?? null : null);
+      } else if (outside || !over) {
+        hoverId = payload.focusId;
+        showCard(payload.focusId ? byId.get(payload.focusId) ?? null : null);
+      } else {
+        hoverId = over.id;
+        showCard(over);
+      }
+      draw();
+      return;
+    }
+    if (!node) return;
     if (coarse) {
       selectedId = node.id;
       hoverId = node.id;
@@ -432,6 +485,10 @@ function mountGraph(root: HTMLElement): void {
   canvas.addEventListener("pointerdown", onPointerDown);
   canvas.addEventListener("pointermove", onPointerMove);
   canvas.addEventListener("pointerup", onPointerUp);
+  canvas.addEventListener("lostpointercapture", () => {
+    if (coarse || dragId) return;
+    if (!canvas.matches(":hover")) clearPreview();
+  });
   const clearPreview = (): void => {
     hoverId = payload.focusId;
     showCard(payload.focusId ? byId.get(payload.focusId) ?? null : null);

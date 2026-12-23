@@ -1,4 +1,5 @@
 import type { CollectionEntry } from "astro:content";
+import { getImage } from "astro:assets";
 import { clip_markdown } from "@/utils/clip";
 import { withBase } from "@/utils/url";
 
@@ -25,9 +26,11 @@ export interface BlogGraphData {
   edges: BlogGraphEdge[];
 }
 
-function imageSrc(image: CollectionEntry<"blog">["data"]["heroImage"]): string | null {
+async function imageSrc(image: CollectionEntry<"blog">["data"]["heroImage"]): Promise<string | null> {
   if (!image) return null;
-  return typeof image === "string" ? image : image.src;
+  if (typeof image === "string") return image;
+  const preview = await getImage({ src: image, width: 480, format: "webp" });
+  return preview.src;
 }
 
 function linkedIds(body: string, ids: Set<string>): string[] {
@@ -41,24 +44,26 @@ function linkedIds(body: string, ids: Set<string>): string[] {
   return [...found];
 }
 
-export function buildBlogGraph(posts: CollectionEntry<"blog">[]): BlogGraphData {
+export async function buildBlogGraph(posts: CollectionEntry<"blog">[]): Promise<BlogGraphData> {
   const visible = posts
     .filter((post) => !post.data.project)
     .sort((a, b) => a.data.pubDate.valueOf() - b.data.pubDate.valueOf() || a.id.localeCompare(b.id));
   const ids = new Set(visible.map((post) => post.id));
-  const nodes: BlogGraphNode[] = visible.map((post) => ({
-    id: post.id,
-    title: post.data.title,
-    href: withBase(`/blog/${post.id}`),
-    date: post.data.pubDate.toISOString().slice(0, 10),
-    excerpt: post.data.description?.trim()
-      ? clip_markdown(post.data.description, 140)
-      : post.body
-        ? clip_markdown(post.body, 140)
-        : post.data.title,
-    image: imageSrc(post.data.heroImage),
-    tags: [...(post.data.tags ?? [])].sort((a, b) => a.localeCompare(b)),
-  }));
+  const nodes: BlogGraphNode[] = await Promise.all(
+    visible.map(async (post) => ({
+      id: post.id,
+      title: post.data.title,
+      href: withBase(`/blog/${post.id}`),
+      date: post.data.pubDate.toISOString().slice(0, 10),
+      excerpt: post.data.description?.trim()
+        ? clip_markdown(post.data.description, 140)
+        : post.body
+          ? clip_markdown(post.body, 140)
+          : post.data.title,
+      image: await imageSrc(post.data.heroImage),
+      tags: [...(post.data.tags ?? [])].sort((a, b) => a.localeCompare(b)),
+    })),
+  );
 
   const edges: BlogGraphEdge[] = [];
   const seen = new Set<string>();

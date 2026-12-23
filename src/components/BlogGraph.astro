@@ -24,7 +24,7 @@ const payload = JSON.stringify({ ...graph, focusId: focusId ?? null, compact });
   ></canvas>
   <div class="blog-graph-card" hidden>
     <a class="blog-graph-card-link" href="/blog">
-      <img class="blog-graph-card-image" alt="" hidden />
+      <img class="blog-graph-card-image" alt="" width="480" height="180" hidden />
       <span class="blog-graph-card-date"></span>
       <strong class="blog-graph-card-title"></strong>
       <span class="blog-graph-card-excerpt"></span>
@@ -75,7 +75,7 @@ const payload = JSON.stringify({ ...graph, focusId: focusId ?? null, compact });
   .blog-graph-card {
     position: absolute;
     z-index: 2;
-    width: min(18rem, calc(100% - 1.5rem));
+    width: min(16.5rem, calc(100% - 1.5rem));
     border: 1px solid var(--border);
     border-radius: 1rem;
     background: color-mix(in oklab, var(--card) 92%, transparent);

@@ -45,7 +45,7 @@ const tocHeadings = headings.filter((h) => h.depth >= 1 && h.depth <= 4);
 const giscusConfigJson: string | null = siteConfig.comments
   ? JSON.stringify(siteConfig.comments)
   : null;
-const fullGraph = buildBlogGraph(await getCollection("blog"));
+const fullGraph = await buildBlogGraph(await getCollection("blog"));
 const neighborIds = new Set<string>([post.id]);
 for (const edge of fullGraph.edges) {
   if (edge.a === post.id) neighborIds.add(edge.b);
