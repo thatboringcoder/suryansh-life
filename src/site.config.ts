@@ -64,7 +64,7 @@ export const siteConfig: SiteConfig = defineSiteConfig({
     explore: [
       {
         title: "Home",
-        description: "Minimal single-screen landing page.",
+        description: "The barley opening and the latest notes.",
         href: "/",
       },
       {
