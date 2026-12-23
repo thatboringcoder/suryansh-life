@@ -4,13 +4,15 @@ import { siteConfig } from "@/site.config";
 import { Image } from "astro:assets";
 import ExpressiveItalic from "@/components/expressive/ExpressiveItalic.astro";
 import ExpressiveBadge from "@/components/expressive/ExpressiveBadge.astro";
+import SpinMark from "@/components/SpinMark.astro";
 
 const friends = siteConfig.navigation.friends;
 ---
 
 <BaseLayout title="Friends" showTitleTemplate>
-  <main class="page">
+  <main class="page" data-world="friends">
     <h1 class="page-title flex items-center gap-3">
+      <SpinMark />
       <ExpressiveItalic>Friends</ExpressiveItalic>
       <ExpressiveBadge class="text-sm tabular-nums">{friends.length}</ExpressiveBadge>
     </h1>

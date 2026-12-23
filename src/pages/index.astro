@@ -1,17 +1,27 @@
 ---
+import { getCollection } from "astro:content";
 import { siteConfig } from "@/site.config";
 import { withBase } from "@/utils/url";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import ExpressiveItalic from "@/components/expressive/ExpressiveItalic.astro";
+import ArticleTile from "@/components/ArticleTile.astro";
 
 const { author } = siteConfig;
 
 const posterUrl = withBase("/videos/wind-barley-poster.webp");
 const webmUrl = withBase("/videos/wind-barley.webm");
 const mp4Url = withBase("/videos/wind-barley.mp4");
+const endUrl = withBase("/videos/wind-barley-end.webp");
+const photo = (name: string) => withBase(`/photos/${name}`);
+const footage = (name: string) => withBase(`/footage/${name}`);
+
+const posts = (await getCollection("blog", ({ data }) => !data.project))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 3);
 ---
 
 <BaseLayout dontIncludeFABPadding>
+  <div class="home-journey">
   <main
     class="home-stage relative h-dvh w-full overflow-hidden"
     style={`--home-poster: url("${posterUrl}");`}
@@ -63,8 +73,106 @@ const mp4Url = withBase("/videos/wind-barley.mp4");
     </header>
   </main>
 
+  <section
+    id="field-scene"
+    class="field-scene"
+    aria-label="The barley field continues into dusk, fireflies, night sky, and a core of real sparks"
+  >
+    <div class="field-sticky" style={`--field-end: url("${endUrl}");`}>
+      <div class="field-sky" aria-hidden="true">
+        <video class="field-clip" data-clip="sky" muted loop playsinline preload="none" tabindex="-1"></video>
+        <img class="field-still" src={footage("sky-poster.webp")} alt="" decoding="async" fetchpriority="low" />
+      </div>
+      <img class="field-moon" src={photo("moon.webp")} alt="" decoding="async" fetchpriority="low" />
+      <img
+        class="field-fireflies"
+        src={footage("firefly-trails.webp")}
+        srcset={`${footage("firefly-trails-800.webp")} 800w, ${footage("firefly-trails.webp")} 1600w`}
+        fetchpriority="low"
+        decoding="async"
+        sizes="100vw"
+        alt=""
+        aria-hidden="true"
+      />
+      <img
+        class="field-sparks"
+        src={footage("sparks.webp")}
+        srcset={`${footage("sparks-800.webp")} 800w, ${footage("sparks.webp")} 1400w`}
+        fetchpriority="low"
+        decoding="async"
+        sizes="100vw"
+        alt=""
+        aria-hidden="true"
+      />
+      <div class="field-core" aria-hidden="true">
+        <video class="field-clip" data-clip="embers" muted loop playsinline preload="none" tabindex="-1"></video>
+        <img class="field-still" src={footage("embers-poster.webp")} alt="" decoding="async" fetchpriority="low" />
+      </div>
+      <div class="field-caption">
+        <p id="field-line" class="field-line">
+          Student at KIIT University, Bhubaneswar. Learning machine learning and
+          competitive programming.
+        </p>
+        <p class="field-credit" hidden>
+          Sky: <a href="https://commons.wikimedia.org/wiki/File:Milky_Way_Night_Sky.webm">Johann Mynhardt</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>.
+          Fireflies: <a href="https://commons.wikimedia.org/wiki/File:Lupines_and_Fireflies_No._4_(14505155544).jpg">Mike Lewinski</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>.
+          Sparks: <a href="https://commons.wikimedia.org/wiki/File:Fire_Sparks.JPG">Rampensau</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+  </div>
+
+  <section
+    id="latest-notes"
+    class="home-after mx-auto max-w-5xl px-4 pt-10 pb-32 md:px-6 md:pt-14 md:pb-16"
+    aria-labelledby="latest-notes-heading"
+  >
+    <div class="mb-5 flex items-end justify-between gap-4">
+      <h2 id="latest-notes-heading" class="page-title text-2xl md:text-3xl">
+        Latest <ExpressiveItalic>notes</ExpressiveItalic>
+      </h2>
+      <a
+        href={withBase("/blog")}
+        class="m3-pill hidden border border-border bg-card/80 px-3.5 py-1.5 font-mono text-xs text-muted-foreground no-underline hover:border-primary/45 hover:bg-primary-container hover:text-on-primary-container sm:inline-flex"
+      >
+        All posts
+      </a>
+    </div>
+    <div class="space-y-4">
+      {
+        posts.map((post, index) => (
+          <ArticleTile post={post} eagerLoading={index < 3} />
+        ))
+      }
+    </div>
+  </section>
+
   <style>
+    .home-journey {
+      position: relative;
+    }
+
+    .home-after {
+      background: linear-gradient(
+        to bottom,
+        oklch(0.22 0.02 260 / 0.18) 0%,
+        transparent 5.5rem
+      );
+    }
+
+    :global(.dark) .home-after {
+      background: linear-gradient(
+        to bottom,
+        oklch(0.16 0.02 260 / 0.45) 0%,
+        transparent 6rem
+      );
+    }
+
     .home-stage {
+      position: sticky;
+      top: 0;
+      z-index: 0;
       background-color: oklch(0.32 0.016 var(--hue-sky));
       background-image: var(--home-poster);
       background-position: center;
@@ -141,16 +249,168 @@ const mp4Url = withBase("/videos/wind-barley.mp4");
       }
     }
 
+    .field-scene {
+      position: relative;
+      z-index: 1;
+      height: 520vh;
+      margin-top: -100dvh;
+    }
+
+    .field-sticky {
+      position: sticky;
+      top: 0;
+      height: 100dvh;
+      overflow: hidden;
+      isolation: isolate;
+      opacity: var(--join, 0);
+      background: var(--field-end) center / cover;
+      pointer-events: none;
+      --center: 44%;
+    }
+
+    .field-sticky::before,
+    .field-sticky::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+
+    .field-sticky::before {
+      background: linear-gradient(#211a3d, #35213b 48%, #1d1215);
+      opacity: calc(0.46 * var(--dusk) + 0.36 * var(--night));
+    }
+
+    .field-sticky::after {
+      background: linear-gradient(transparent, #100d1999 48%, #090710e8);
+      top: auto;
+      height: min(22rem, 75%);
+    }
+
+    .field-sky, .field-fireflies, .field-core, .field-sparks,
+    .field-clip, .field-still, .field-moon {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .field-sky {
+      opacity: var(--night);
+      mask-image: linear-gradient(black 30%, #000b 50%, transparent 82%);
+    }
+
+    .field-clip { visibility: hidden; }
+    .is-live .field-clip.playing { visibility: visible; }
+    .is-live .field-clip.playing + .field-still { visibility: hidden; }
+
+    .field-moon {
+      inset: 16% auto auto 78%;
+      width: clamp(2.75rem, 12vmin, 6.5rem);
+      height: auto;
+      transform: translate(-50%, calc(-20% - 30% * var(--moon)));
+      opacity: var(--moon);
+      filter: sepia(0.22) drop-shadow(0 0 1.2rem #ffdbc95c);
+      mix-blend-mode: screen;
+    }
+
+    .field-fireflies, .field-sparks, .field-core {
+      mix-blend-mode: screen;
+    }
+    .field-fireflies {
+      opacity: var(--flies);
+      mask-image: linear-gradient(transparent 12%, black 48%, black 70%, transparent);
+    }
+    .field-sparks, .field-core {
+      inset: var(--center) auto auto 50%;
+      aspect-ratio: 1;
+      height: auto;
+      translate: -50% -50%;
+    }
+    .field-sparks {
+      width: min(112vmin, 50rem);
+      opacity: var(--sparks);
+      scale: var(--spread);
+      mask-image: radial-gradient(closest-side, black 12%, #000a 48%, transparent);
+    }
+    .field-core {
+      width: min(40vmin, 17rem);
+      scale: var(--ember);
+      opacity: var(--core);
+      mask-image: radial-gradient(closest-side, black 14%, #000b 45%, transparent);
+      background: radial-gradient(closest-side, #ffcd75, #cb5812aa 48%, transparent);
+    }
+    .field-core > * { mix-blend-mode: screen; }
+
+    .is-live .field-fireflies {
+      animation: field-drift 24s ease-in-out infinite alternate;
+    }
+    .is-live .field-sparks {
+      animation: field-rise 18s ease-in-out infinite alternate;
+    }
+    @keyframes field-drift {
+      from { transform: scale(1.04) translate(-1%, 1%); }
+      to { transform: scale(1.08) translate(1%, -1%); }
+    }
+    @keyframes field-rise {
+      from { transform: rotate(-8deg) translateY(3%); }
+      to { transform: rotate(6deg) translateY(-3%); }
+    }
+
+    .field-caption {
+      position: absolute;
+      inset: auto 1rem max(4.8rem, env(safe-area-inset-bottom)) 1rem;
+      z-index: 1;
+      text-align: center;
+      color: #fff8e9;
+      text-shadow: 0 1px 4px #100b15;
+      text-wrap: balance;
+    }
+    .field-line {
+      opacity: var(--bio);
+      max-width: 35rem;
+      margin: 0 auto 1.25rem;
+      font-size: clamp(1rem, 2.2vw, 1.25rem);
+      line-height: 1.5;
+    }
+    .field-credit {
+      margin: 0 auto;
+      max-width: 42rem;
+      font-size: 0.75rem;
+      line-height: 1.45;
+      color: #ded6ce;
+    }
+    .field-credit a {
+      color: inherit;
+      pointer-events: auto;
+      text-underline-offset: 2px;
+    }
+    @media (max-height: 640px) {
+      .field-sticky { --center: 35%; }
+      .field-caption { bottom: 4rem; }
+      .field-line { margin-bottom: 0.65rem; font-size: 0.95rem; }
+      .field-credit { font-size: 0.69rem; }
+    }
+    @media (max-height: 460px) {
+      .field-sticky { --center: 25%; }
+      .field-line { line-height: 1.25; }
+      .field-caption { bottom: 3.6rem; }
+    }
     @media (prefers-reduced-motion: reduce) {
-      .home-reveal {
-        animation: none;
-        opacity: 1;
-      }
+      .home-reveal { animation: none; opacity: 1; }
+      .field-moon { transform: translate(-50%, -50%); }
+      .field-core { scale: 0.75; }
     }
   </style>
 
+  <noscript>
+    <style is:global>
+      #field-scene { display: none; }
+    </style>
+  </noscript>
   <script>
     import { initHomeVideo } from "@/scripts/homeVideo";
+    import "@/scripts/fieldScene";
     initHomeVideo();
   </script>
 </BaseLayout>

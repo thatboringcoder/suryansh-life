@@ -5,9 +5,10 @@ export const siteConfig: SiteConfig = defineSiteConfig({
   site: {
     title: "Suryansh",
     description:
-      "A minimal Astro blog theme with Material 3 Expressive motion and OKLCH theming.",
+      "Suryansh — student at KIIT University, Bhubaneswar. Notes on learning, machine learning, competitive programming, and a Kaggle quantum AI competition.",
     lang: "en",
     dateLocale: "en-US",
+    ogImage: "/og.png",
   },
 
   author: {
@@ -50,6 +51,11 @@ export const siteConfig: SiteConfig = defineSiteConfig({
         icon: "mdi:book-open-page-variant",
       },
       {
+        href: "/projects",
+        label: "Projects",
+        icon: "mdi:folder-outline",
+      },
+      {
         href: "/about",
         label: "About",
         icon: "mdi:account-outline",
@@ -63,13 +69,18 @@ export const siteConfig: SiteConfig = defineSiteConfig({
     explore: [
       {
         title: "Home",
-        description: "Minimal single-screen landing page.",
+        description: "The barley opening and the latest notes.",
         href: "/",
       },
       {
         title: "Blog",
         description: "Browse all articles and essays.",
         href: "/blog",
+      },
+      {
+        title: "Projects",
+        description: "Public repositories.",
+        href: "/projects",
       },
       {
         title: "About Me",
@@ -91,6 +102,7 @@ export const siteConfig: SiteConfig = defineSiteConfig({
     routes: [
       { path: "/", label: "HOME" },
       { path: "/blog", label: "BLOG" },
+      { path: "/projects", label: "PROJECTS" },
       { path: "/explore", label: "EXPLORE" },
       { path: "/friends", label: "FRIENDS" },
       { path: "/about", label: "ABOUT" },

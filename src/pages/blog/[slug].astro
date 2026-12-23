@@ -10,6 +10,10 @@ import { clip_markdown } from "@/utils/clip";
 import { estimateReadingMinutes } from "@/utils/readingTime";
 import { withBase } from "@/utils/url";
 import { siteConfig } from "@/site.config";
+import SpinMark from "@/components/SpinMark.astro";
+import BlogGraph from "@/components/BlogGraph.astro";
+import PhotoCredit from "@/components/PhotoCredit.astro";
+import { buildBlogGraph } from "@/utils/blogGraph";
 
 export async function getStaticPaths() {
   const posts = await getCollection("blog");
@@ -42,6 +46,16 @@ const tocHeadings = headings.filter((h) => h.depth >= 1 && h.depth <= 4);
 const giscusConfigJson: string | null = siteConfig.comments
   ? JSON.stringify(siteConfig.comments)
   : null;
+const fullGraph = await buildBlogGraph(await getCollection("blog"));
+const neighborIds = new Set<string>([post.id]);
+for (const edge of fullGraph.edges) {
+  if (edge.a === post.id) neighborIds.add(edge.b);
+  if (edge.b === post.id) neighborIds.add(edge.a);
+}
+const graph = {
+  nodes: fullGraph.nodes.filter((node) => neighborIds.has(node.id)),
+  edges: fullGraph.edges.filter((edge) => neighborIds.has(edge.a) && neighborIds.has(edge.b)),
+};
 ---
 
 <BaseLayout
@@ -50,7 +64,7 @@ const giscusConfigJson: string | null = siteConfig.comments
   description={post.body ? clip_markdown(post.body, 100) : post.data.title}
   showTitleTemplate
 >
-  <main class="pb-12">
+  <main class="pb-12" data-world="post">
     <!-- Hero Image -->
     {
       post.data.heroImage && (
@@ -86,6 +100,9 @@ const giscusConfigJson: string | null = siteConfig.comments
         </a>
       </div>
 
+      <div class="mb-3 flex justify-center">
+        <SpinMark />
+      </div>
       <h1
         transition:name={`post-title-${post.id}`}
         class="font-expressive-serif text-3xl leading-tight font-semibold tracking-tight text-foreground lg:text-4xl"
@@ -246,6 +263,9 @@ const giscusConfigJson: string | null = siteConfig.comments
             </div>
           )
         }
+
+        <BlogGraph graph={graph} focusId={post.id} compact />
+        <PhotoCredit kind="night-sky" />
 
         <!-- Giscus Comments -->
         {

@@ -9,13 +9,16 @@ import DecorativeIndex from "@/components/DecorativeIndex.astro";
 import DecorativeTitle from "@/components/DecorativeTitle.astro";
 import ExpressiveItalic from "@/components/expressive/ExpressiveItalic.astro";
 import { Icon } from "astro-icon/components";
+import SpinMark from "@/components/SpinMark.astro";
+import PhotoCredit from "@/components/PhotoCredit.astro";
 
 const { navigation, author } = siteConfig;
 ---
 
 <BaseLayout title="Explore" showTitleTemplate>
-  <main class="page">
-    <h1 class="page-title">
+  <main class="page" data-world="explore">
+    <h1 class="page-title flex items-center gap-3">
+      <SpinMark />
       <ExpressiveItalic>Explore</ExpressiveItalic>
     </h1>
     <p class="page-subtitle mb-8">
@@ -61,5 +64,6 @@ const { navigation, author } = siteConfig;
         </>
       )
     }
+    <PhotoCredit kind="frost" />
   </main>
 </BaseLayout>
