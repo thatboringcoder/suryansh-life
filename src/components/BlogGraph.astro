@@ -16,7 +16,12 @@ const payload = JSON.stringify({ ...graph, focusId: focusId ?? null, compact });
   data-blog-graph
   aria-label={compact ? "Nearby posts" : "Post graph"}
 >
-  <canvas class="blog-graph-canvas" aria-hidden="true"></canvas>
+  <canvas
+    class="blog-graph-canvas"
+    tabindex="0"
+    role="img"
+    aria-label={compact ? "Nearby posts. Use arrow keys to move between posts and Enter to open one." : "Post graph. Use arrow keys to move between posts and Enter to open one."}
+  ></canvas>
   <div class="blog-graph-card" hidden>
     <a class="blog-graph-card-link" href="/blog">
       <img class="blog-graph-card-image" alt="" hidden />
@@ -37,8 +42,8 @@ const payload = JSON.stringify({ ...graph, focusId: focusId ?? null, compact });
     border: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
     border-radius: 1.75rem;
     background:
-      radial-gradient(circle at 50% 42%, oklch(0.86 0.05 var(--hue-primary) / 0.16), transparent 46%),
-      linear-gradient(to bottom, oklch(0.28 0.02 var(--hue-sky) / 0.08), transparent 70%);
+      radial-gradient(circle at 50% 42%, oklch(0.86 0.05 var(--hue-primary) / 0.22), transparent 46%),
+      linear-gradient(to bottom, oklch(0.97 0.012 var(--hue-sky) / 0.94), oklch(0.95 0.014 var(--hue-sky) / 0.9));
     touch-action: pan-y;
   }
 
@@ -47,10 +52,18 @@ const payload = JSON.stringify({ ...graph, focusId: focusId ?? null, compact });
     margin: 2rem 0 0;
   }
 
+  .blog-graph-compact .blog-graph-card {
+    width: min(14.5rem, calc(100% - 1.5rem));
+  }
+
+  .blog-graph-compact .blog-graph-card-image {
+    height: 4.4rem;
+  }
+
   :global(.dark) .blog-graph {
     background:
       radial-gradient(circle at 50% 42%, oklch(0.78 0.06 var(--hue-primary) / 0.18), transparent 48%),
-      linear-gradient(to bottom, oklch(0.16 0.02 var(--hue-sky) / 0.55), oklch(0.12 0.02 var(--hue-sky) / 0.2));
+      linear-gradient(to bottom, oklch(0.16 0.02 var(--hue-sky) / 0.94), oklch(0.13 0.02 var(--hue-sky) / 0.92));
   }
 
   .blog-graph-canvas {
@@ -110,6 +123,10 @@ const payload = JSON.stringify({ ...graph, focusId: focusId ?? null, compact });
 
     .blog-graph-compact {
       height: 14rem;
+    }
+
+    .blog-graph-card-image {
+      height: 5.2rem;
     }
   }
 </style>

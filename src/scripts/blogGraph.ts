@@ -88,7 +88,8 @@ function mountGraph(root: HTMLElement): void {
     const count = nodes.length;
     const cx = width / 2;
     const cy = height / 2;
-    const radius = Math.min(width, height) * (payload.compact ? 0.28 : 0.32);
+    const spread = Math.min(0.42, (payload.compact ? 0.28 : 0.32) + Math.max(0, count - 6) * 0.008);
+    const radius = Math.min(width, height) * spread;
     nodes.forEach((node, index) => {
       const angle = -Math.PI / 2 + (index / Math.max(count, 1)) * Math.PI * 2;
       node.hx = cx + Math.cos(angle) * radius * (count === 1 ? 0 : 1);
@@ -258,10 +259,19 @@ function mountGraph(root: HTMLElement): void {
       ctx.beginPath();
       ctx.arc(node.x, node.y, focus ? 5.5 : 4, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = dark ? "rgba(244, 236, 220, 0.88)" : "rgba(48, 42, 36, 0.82)";
-      ctx.font = "12px ui-sans-serif, system-ui, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(node.title, node.x, node.y + 22);
+      const showLabel = nodes.length <= 8 || focus || (lit?.has(node.id) ?? false);
+      if (showLabel) {
+        ctx.fillStyle = on
+          ? dark
+            ? "rgba(244, 236, 220, 0.88)"
+            : "rgba(48, 42, 36, 0.82)"
+          : dark
+            ? "rgba(244, 236, 220, 0.34)"
+            : "rgba(48, 42, 36, 0.32)";
+        ctx.font = "12px ui-sans-serif, system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(node.title, node.x, node.y + 22);
+      }
     }
   };
 
@@ -347,14 +357,14 @@ function mountGraph(root: HTMLElement): void {
     if (dragId) {
       const dx = pointerX - startX;
       const dy = pointerY - startY;
-      if (coarse && !moved && Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
+      if (coarse && Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
         scrolling = true;
         dragId = null;
         return;
       }
       if (Math.hypot(dx, dy) > 6) {
         moved = true;
-        if (coarse) canvas.setPointerCapture(event.pointerId);
+        if (coarse && Math.abs(dx) >= Math.abs(dy)) canvas.setPointerCapture(event.pointerId);
       }
       return;
     }
@@ -414,8 +424,7 @@ function mountGraph(root: HTMLElement): void {
   });
 
   canvas.tabIndex = 0;
-  canvas.setAttribute("role", "img");
-  canvas.setAttribute("aria-label", "Post graph. Use arrow keys to move between posts and Enter to open one.");
+  canvas.removeAttribute("aria-hidden");
   resize();
   draw();
   start();
@@ -423,12 +432,39 @@ function mountGraph(root: HTMLElement): void {
   canvas.addEventListener("pointerdown", onPointerDown);
   canvas.addEventListener("pointermove", onPointerMove);
   canvas.addEventListener("pointerup", onPointerUp);
-  canvas.addEventListener("pointerleave", () => {
-    if (coarse) return;
+  const clearPreview = (): void => {
     hoverId = payload.focusId;
     showCard(payload.focusId ? byId.get(payload.focusId) ?? null : null);
+    draw();
+  };
+  canvas.addEventListener("pointerleave", (event) => {
+    if (coarse) return;
+    if (event.relatedTarget instanceof Node && card.contains(event.relatedTarget)) return;
+    clearPreview();
+  });
+  card.addEventListener("pointerleave", (event) => {
+    if (coarse) return;
+    if (
+      event.relatedTarget instanceof Node &&
+      (event.relatedTarget === canvas || canvas.contains(event.relatedTarget) || card.contains(event.relatedTarget))
+    ) {
+      return;
+    }
+    clearPreview();
   });
   canvas.addEventListener("keydown", onKey);
+  canvas.addEventListener("focus", () => {
+    const node = byId.get(hoverId ?? selectedId ?? payload.focusId ?? nodes[0].id) ?? nodes[0];
+    hoverId = node.id;
+    selectedId = node.id;
+    showCard(node);
+    draw();
+  });
+  canvas.addEventListener("blur", (event) => {
+    if (coarse) return;
+    if (event.relatedTarget instanceof Node && card.contains(event.relatedTarget)) return;
+    clearPreview();
+  });
   window.addEventListener("resize", resize);
   const onTheme = (): void => draw();
   window.addEventListener("theme-change", onTheme);

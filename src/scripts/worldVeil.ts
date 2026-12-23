@@ -1,7 +1,7 @@
 let listenersBound = false;
 let cleanup: (() => void) | null = null;
 
-type Scene = "constellation" | "post" | "about" | "friends" | "plain";
+type Scene = "constellation" | "blog" | "post" | "about" | "friends" | "plain";
 
 interface Mote {
   x: number;
@@ -21,6 +21,7 @@ function sceneKind(): Scene {
   const marked = document.querySelector("[data-world]")?.getAttribute("data-world");
   if (
     marked === "constellation" ||
+    marked === "blog" ||
     marked === "post" ||
     marked === "about" ||
     marked === "friends"
@@ -31,8 +32,8 @@ function sceneKind(): Scene {
   if (path.endsWith("/about") || path === "/about") return "about";
   if (path.endsWith("/friends") || path === "/friends") return "friends";
   if (/\/blog\/.+/.test(path)) return "post";
+  if (path.endsWith("/blog") || /\/blog\/\d+$/.test(path)) return "blog";
   if (
-    path.endsWith("/blog") ||
     path.includes("/tag") ||
     path.endsWith("/explore") ||
     path.endsWith("/projects")
@@ -112,6 +113,20 @@ function mountWorldVeil(): void {
     }
   };
 
+  const drawWave = (time: number, colors: { line: string }): void => {
+    const waveY = height * 0.78;
+    ctx.beginPath();
+    for (let x = 0; x <= width; x += 8) {
+      const y =
+        waveY +
+        Math.sin(x * 0.012 + (reduced ? 0 : time * 0.0007)) * 10 +
+        Math.sin(x * 0.021 - (reduced ? 0 : time * 0.00045)) * 6;
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  };
+
   const drawConstellation = (time: number, colors: { line: string; node: string }): void => {
     const points = nodes.map((node) => {
       const driftX = reduced ? 0 : Math.sin(time * 0.00035 + node.phase) * 10;
@@ -135,17 +150,7 @@ function mountWorldVeil(): void {
       }
     }
 
-    const waveY = height * 0.78;
-    ctx.beginPath();
-    for (let x = 0; x <= width; x += 8) {
-      const y =
-        waveY +
-        Math.sin(x * 0.012 + (reduced ? 0 : time * 0.0007)) * 10 +
-        Math.sin(x * 0.021 - (reduced ? 0 : time * 0.00045)) * 6;
-      if (x === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
+    drawWave(time, colors);
 
     for (const point of points) {
       const glow = ctx.createRadialGradient(point.x, point.y, 1, point.x, point.y, 16);
@@ -251,6 +256,12 @@ function mountWorldVeil(): void {
     if (scene === "friends") {
       drawFriends(time, colors);
       drawMotes(time, height, colors);
+      return;
+    }
+    if (scene === "blog") {
+      ctx.strokeStyle = colors.line;
+      ctx.lineWidth = 1;
+      drawWave(time, colors);
       return;
     }
     if (scene === "constellation") {

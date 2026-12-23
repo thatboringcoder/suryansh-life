@@ -28,7 +28,7 @@ The owner reviews the work on this branch and pull request before anything is me
 - Light mode and dark mode must both look right, with readable contrast.
 - Existing URLs, RSS, search, comments setting, dark mode, and view transitions must keep working.
 - Update this file in every later commit.
-- On a narrow phone the bottom navigation wraps onto two rows. Page content needs enough space below it so the last lines stay readable.
+- On a narrow phone the bottom navigation stays on one row so it does not cover the page.
 
 ## Local commands
 
@@ -110,9 +110,10 @@ Drawn barcode stalks stay hidden while the photo is available, and appear only i
 ### Blog graph
 
 - `src/utils/blogGraph.ts` builds nodes and edges at build time from the `blog` collection. Project posts are skipped. Edges are date neighbours, shared tags, and `/blog/...` links found in post bodies.
+- Preview text uses an optional frontmatter `description` when one exists. Otherwise it uses the opening words of the post. A post with no hero image shows no image on the card.
 - `src/components/BlogGraph.astro` renders the canvas, preview card, and JSON payload.
-- `src/scripts/blogGraph.ts` runs a small spring layout with gentle drift, drag, hover or tap preview, keyboard arrows and Enter, and a short dive overlay before navigation.
-- `/blog` shows the graph above the existing list and pagination. The list markup is unchanged and still works without JavaScript.
+- `src/scripts/blogGraph.ts` runs a small spring layout with gentle drift, drag, hover or tap preview, keyboard focus, arrows and Enter, and a short dive overlay before navigation.
+- `/blog` shows the graph above the existing list and pagination. The list markup is unchanged and still works without JavaScript. The page veil on `/blog` is only a quiet wave, so the graph dots stay the only post dots.
 - Each post in `src/pages/blog/[slug].astro` ends with a compact graph of that post and its neighbours.
 
 Current public posts in `src/content/blog/`:
@@ -188,11 +189,7 @@ Graph rules:
 - The graph should look good with only a few posts and still work with many.
 - Interaction is wanted on the blog. The homepage rule of nothing to click does not apply here.
 
-Still to finish on the current graph:
-
-- Hover preview, tap preview, drag, and the dive into a post are in place. On touch, the first tap shows the card and a tap on the card opens the post.
-- The dive expands from the chosen dot, then opens the post. A second timeout still navigates if the first one does not.
-- Recheck reduced motion and dark mode if you change the graph again.
+The current graph already covers hover preview, keyboard focus preview, tap preview, drag, phone scrolling, the dive into a post, reduced-motion skip, and the neighbour graph at the end of a post. Recheck those if you change the graph again.
 
 ### 3. Scenes for the other pages
 
@@ -227,7 +224,7 @@ Still to finish:
 - The homepage field continues from the video end frame, with wind motion on that picture. Drawn stalks remain only as a fallback if the photo fails to load.
 - At the constellation scroll point the sky can still read as late dusk. Night deepens as the sphere forms.
 - Fireflies, constellations, and the sphere are present, but the four scenes still need a careful phone and dark-mode pass.
-- The blog graph is in place on `/blog` and at the end of each post. Touch preview needed a guard so the first tap does not also open the card. Recheck reduced motion and dark mode after further graph changes.
+- The blog graph is in place on `/blog` and at the end of each post. On touch, the first tap shows the card and a tap on the card opens the post.
 - Other pages now have their own quiet scenes. They still need a live check for contrast, phone smoothness, and reduced motion. The veil is hidden on the homepage.
 - `/projects` uses a static list of public non-fork repositories. Recheck that list against GitHub if you change the page.
 - A short light-carry transition now runs with page changes. The existing route curtain still covers top-level section changes. Confirm the carry does not block clicks or reduced-motion navigation.

@@ -15,10 +15,10 @@ const pillBase =
   id="site-nav"
   aria-label="Site navigation"
   data-surface={initialSurface}
-  class="site-nav pointer-events-none fixed right-5 bottom-5 left-5 z-50 flex items-end justify-between gap-2 sm:right-8 sm:bottom-6 sm:left-8 md:right-12 md:left-12"
+  class="site-nav pointer-events-none fixed right-3 bottom-4 left-3 z-50 flex items-end justify-between gap-2 sm:right-8 sm:bottom-6 sm:left-8 md:right-12 md:left-12"
   transition:persist="site-nav"
 >
-  <div class="pointer-events-auto flex flex-wrap items-center gap-2">
+  <div class="site-nav-links pointer-events-auto flex flex-nowrap items-center gap-1 sm:gap-2">
     {
       navLinks.map((link) => {
         const href = withBase(link.href);
@@ -35,7 +35,7 @@ const pillBase =
             data-nav-href={href}
             data-active={String(isActive)}
             aria-current={isActive ? "page" : undefined}
-            class={`${pillBase} px-3.5`}
+            class={`${pillBase} px-2 sm:px-3.5`}
           >
             {link.label}
           </a>
@@ -88,6 +88,13 @@ const pillBase =
 </nav>
 
 <style>
+  @media (max-width: 639px) {
+    .site-nav-pill {
+      height: 2rem;
+      font-size: 11px;
+    }
+  }
+
   /* Standard inner pages (light & dark OKLCH tokens) */
   .site-nav[data-surface="page"] .site-nav-pill {
     border: 1px solid color-mix(in oklab, var(--border) 88%, transparent);

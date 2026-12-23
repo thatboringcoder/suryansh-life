@@ -51,7 +51,11 @@ export function buildBlogGraph(posts: CollectionEntry<"blog">[]): BlogGraphData 
     title: post.data.title,
     href: withBase(`/blog/${post.id}`),
     date: post.data.pubDate.toISOString().slice(0, 10),
-    excerpt: post.body ? clip_markdown(post.body, 140) : post.data.title,
+    excerpt: post.data.description?.trim()
+      ? clip_markdown(post.data.description, 140)
+      : post.body
+        ? clip_markdown(post.body, 140)
+        : post.data.title,
     image: imageSrc(post.data.heroImage),
     tags: [...(post.data.tags ?? [])].sort((a, b) => a.localeCompare(b)),
   }));
