@@ -4,6 +4,9 @@ interface Particle {
   sx: number;
   sy: number;
   sz: number;
+  fx: number;
+  fy: number;
+  fz: number;
   cx: number;
   cy: number;
   cz: number;
@@ -18,6 +21,24 @@ interface Particle {
 interface Edge {
   a: number;
   b: number;
+}
+
+interface Stalk {
+  x: number;
+  base: number;
+  height: number;
+  lean: number;
+  phase: number;
+  width: number;
+  layer: number;
+  head: number;
+}
+
+interface Star {
+  x: number;
+  y: number;
+  r: number;
+  phase: number;
 }
 
 let listenersBound = false;
@@ -40,12 +61,31 @@ function easeInOut(t: number): number {
   return t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
 }
 
+function mixRgb(
+  a: [number, number, number],
+  b: [number, number, number],
+  t: number,
+): [number, number, number] {
+  return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+}
+
+function rgb(color: [number, number, number], alpha = 1): string {
+  return `rgba(${Math.round(color[0])}, ${Math.round(color[1])}, ${Math.round(color[2])}, ${alpha})`;
+}
+
 function particleCount(): number {
   const mobile = window.matchMedia("(max-width: 720px), (pointer: coarse)").matches;
   const cores = navigator.hardwareConcurrency || 4;
-  if (mobile || cores <= 4) return 380;
-  if (cores <= 8) return 620;
-  return 760;
+  if (mobile) return 340;
+  if (cores <= 4) return 460;
+  if (cores <= 8) return 560;
+  return 680;
+}
+
+function stalkBudget(): { far: number; mid: number; near: number } {
+  const mobile = window.matchMedia("(max-width: 720px), (pointer: coarse)").matches;
+  if (mobile) return { far: 240, mid: 110, near: 16 };
+  return { far: 460, mid: 190, near: 26 };
 }
 
 function fibonacciSphere(count: number): Array<[number, number, number]> {
@@ -232,6 +272,48 @@ function viewMatrix(yaw: number, pitch: number, dist: number): Float32Array {
   return multiply(trans, multiply(rotX, rotY));
 }
 
+function makeStalks(): Stalk[] {
+  const budget = stalkBudget();
+  const stalks: Stalk[] = [];
+  const pushLayer = (count: number, layer: number): void => {
+    for (let i = 0; i < count; i += 1) {
+      const spread = layer === 2 ? 1.12 : 1.04;
+      stalks.push({
+        x: Math.random() * spread - (spread - 1) * 0.5,
+        base: layer === 0 ? 0.7 + Math.random() * 0.08 : layer === 1 ? 0.8 + Math.random() * 0.1 : 0.98 + Math.random() * 0.08,
+        height:
+          layer === 0
+            ? 0.12 + Math.random() * 0.16
+            : layer === 1
+              ? 0.24 + Math.random() * 0.22
+              : 0.38 + Math.random() * 0.34,
+        lean: (Math.random() - 0.28) * (layer === 2 ? 0.55 : 0.32),
+        phase: Math.random() * TAU,
+        width: layer === 0 ? 0.55 + Math.random() * 0.4 : layer === 1 ? 0.9 + Math.random() * 0.7 : 1.8 + Math.random() * 1.8,
+        layer,
+        head: 0.7 + Math.random() * 0.6,
+      });
+    }
+  };
+  pushLayer(budget.far, 0);
+  pushLayer(budget.mid, 1);
+  pushLayer(budget.near, 2);
+  return stalks;
+}
+
+function makeStars(count: number): Star[] {
+  const stars: Star[] = [];
+  for (let i = 0; i < count; i += 1) {
+    stars.push({
+      x: Math.random(),
+      y: Math.random() * 0.72,
+      r: 0.4 + Math.random() * 1.3,
+      phase: Math.random() * TAU,
+    });
+  }
+  return stars;
+}
+
 export function cleanupFieldScene(): void {
   if (activeCleanup) {
     activeCleanup();
@@ -242,9 +324,10 @@ export function cleanupFieldScene(): void {
 function mountFieldScene(): void {
   const root = document.getElementById("field-scene");
   const canvas = document.getElementById("field-canvas") as HTMLCanvasElement | null;
+  const land = document.getElementById("field-land") as HTMLCanvasElement | null;
   const line = document.getElementById("field-line");
   const fallback = document.getElementById("field-fallback");
-  if (!root || !canvas) {
+  if (!root || !canvas || !land) {
     cleanupFieldScene();
     return;
   }
@@ -255,36 +338,42 @@ function mountFieldScene(): void {
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const count = particleCount();
   const aspect0 = window.innerWidth / Math.max(window.innerHeight, 1);
-  const spanX = aspect0 < 0.85 ? 1.62 : 3.05;
+  const spanX = aspect0 < 0.85 ? 1.7 : 3.15;
   const targets = fibonacciSphere(count);
-  const neighborCount = window.matchMedia("(max-width: 720px)").matches ? 4 : 5;
+  const neighborCount = window.matchMedia("(max-width: 720px)").matches ? 3 : 4;
   const sphereEdges = buildEdges(targets, neighborCount, 0.48);
+  const stalks = makeStalks();
+  const stars = makeStars(window.matchMedia("(max-width: 720px)").matches ? 70 : 120);
+  const fieldLayer = document.createElement("canvas");
+
   const particles: Particle[] = targets.map((target, index) => {
     const seed = Math.random() * TAU;
-    const fromSky = Math.random() < 0.34;
-    const sx = (Math.random() - 0.5) * spanX * 2.05;
-    const sy = fromSky ? -0.05 + Math.random() * 1.55 : -1.95 + Math.random() * 0.38;
-    const sz = (Math.random() - 0.5) * 2.8;
+    const sx = (Math.random() - 0.5) * spanX * 1.9;
+    const sy = -1.85 + Math.random() * 0.42;
+    const sz = (Math.random() - 0.5) * 2.4;
     return {
       sx,
       sy,
       sz,
-      cx: sx * 0.92 + (Math.random() - 0.5) * spanX * 0.85,
-      cy: fromSky ? sy * 0.35 + Math.random() * 1.15 : -0.35 + Math.random() * 2.15,
-      cz: sz * 0.9 + (Math.random() - 0.5) * 1.05,
+      fx: sx * 0.7 + (Math.random() - 0.5) * spanX * 0.7,
+      fy: -0.85 + Math.random() * 1.15,
+      fz: sz * 0.8 + (Math.random() - 0.5) * 0.8,
+      cx: (Math.random() - 0.5) * spanX * 1.85,
+      cy: -0.15 + Math.random() * 1.7,
+      cz: (Math.random() - 0.5) * 2.6,
       tx: target[0],
-      ty: target[1] + 0.22,
+      ty: target[1] + 0.18,
       tz: target[2],
       seed,
-      size: 1.38 + Math.random() * 1.42,
-      delay: Math.random() * 0.1,
+      size: 1.2 + Math.random() * 1.35,
+      delay: (index % 17) * 0.006,
     };
   });
 
   const cloudPoints = particles.map(
     (particle) => [particle.cx, particle.cy, particle.cz] as [number, number, number],
   );
-  const cloudEdges = buildEdges(cloudPoints, neighborCount + 1, 0.74);
+  const cloudEdges = buildEdges(cloudPoints, neighborCount + 1, 0.78);
 
   const positions = new Float32Array(count * 3);
   const sizes = new Float32Array(count);
@@ -301,7 +390,6 @@ function mountFieldScene(): void {
   let running = false;
   let visible = false;
   let startTime = performance.now();
-  let autoProgress = reducedMotion ? 1 : 0;
   let scrollProgress = 0;
   let lastTick = performance.now();
 
@@ -313,21 +401,24 @@ function mountFieldScene(): void {
     scrollProgress = clamp(-rect.top / span, 0, 1);
   };
 
-  const syncSky = (progress: number): void => {
+  const currentProgress = (): number => (reducedMotion ? 1 : scrollProgress);
+
+  const syncSky = (): void => {
     if (!skyPhoto) return;
     const sticky = root.querySelector(".field-sticky");
     const rect = (sticky ?? root).getBoundingClientRect();
     const view = Math.max(rect.height, 1);
-    // Keep the end frame locked to the pinned video so the rising scene covers it without a seam.
     skyPhoto.style.height = `${view}px`;
     skyPhoto.style.transform = `translate3d(0, ${(-Math.max(rect.top, 0)).toFixed(1)}px, 0)`;
+    const fade = reducedMotion ? 1 : smoothstep(0.015, 0.12, scrollProgress);
+    skyPhoto.style.opacity = String(1 - fade);
   };
 
   const setLineOpacity = (progress: number): void => {
-    const glow = smoothstep(0.58, 0.9, progress);
+    const glow = smoothstep(0.72, 0.94, progress);
     root.style.setProperty("--sphere-glow", glow.toFixed(3));
     if (!line) return;
-    const show = smoothstep(0.74, 0.92, progress);
+    const show = reducedMotion ? 1 : smoothstep(0.84, 0.96, progress);
     line.style.opacity = String(show);
     line.style.transform = `translateY(${(1 - show) * 12}px)`;
   };
@@ -363,26 +454,32 @@ function mountFieldScene(): void {
       const pulse = reducedMotion
         ? 0.7
         : 0.28 + 0.72 * (0.5 + 0.5 * Math.sin(time * 2.1 - i * 0.13));
-      const alpha = strength * pulse * near * (isDark() ? 1 : 1.15);
+      const alpha = strength * pulse * near;
       lineAlpha[i * 2] = alpha;
       lineAlpha[i * 2 + 1] = alpha * 0.82;
     }
   };
 
   const updateParticles = (time: number, progress: number): void => {
-    const alive = smoothstep(0.8, 1, progress);
+    const rise = easeInOut(smoothstep(0.16, 0.4, progress));
+    const spread = easeInOut(smoothstep(0.36, 0.58, progress));
+    const gather = easeInOut(smoothstep(0.6, 0.86, progress));
+    const alive = smoothstep(0.84, 1, progress);
     const breath = reducedMotion ? 1 : 1 + Math.sin(time * 0.7) * 0.038 * alive;
 
     for (let i = 0; i < particles.length; i += 1) {
       const p = particles[i];
-      const rise = easeInOut(smoothstep(p.delay, p.delay + 0.22, progress));
-      const gather = easeInOut(smoothstep(0.36 + p.delay * 0.28, 0.74, progress));
-      const drift = reducedMotion ? 0 : Math.sin(time * 0.62 + p.seed) * 0.05 * (1 - gather);
-      const bob = reducedMotion ? 0 : Math.cos(time * 0.48 + p.seed) * 0.035 * (1 - gather);
+      const localRise = easeInOut(smoothstep(0.16 + p.delay, 0.4 + p.delay, progress));
+      const drift = reducedMotion ? 0 : Math.sin(time * 0.7 + p.seed) * 0.045 * (1 - gather);
+      const bob = reducedMotion ? 0 : Math.cos(time * 0.55 + p.seed) * 0.03 * (1 - gather);
+      const blink = reducedMotion ? 1 : 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(time * 2.4 + p.seed * 3));
 
-      let x = lerp(p.sx + drift, p.cx + drift * 0.4, rise);
-      let y = lerp(p.sy, p.cy + bob, rise);
-      let z = lerp(p.sz, p.cz - drift, rise);
+      let x = lerp(p.sx, p.fx + drift, localRise);
+      let y = lerp(p.sy, p.fy + bob, localRise);
+      let z = lerp(p.sz, p.fz, localRise);
+      x = lerp(x, p.cx + drift * 0.35, spread);
+      y = lerp(y, p.cy + bob * 0.4, spread);
+      z = lerp(z, p.cz, spread);
       x = lerp(x, p.tx * breath, gather);
       y = lerp(y, p.ty * breath, gather);
       z = lerp(z, p.tz * breath, gather);
@@ -402,15 +499,166 @@ function mountFieldScene(): void {
       positions[i * 3 + 1] = y;
       positions[i * 3 + 2] = z;
       const depth = clamp((z + 1.8) / 3.4, 0, 1);
-      const appear = smoothstep(0, 0.06, progress + 0.02);
-      sizes[i] = p.size * (1.7 + rise * 0.18 - gather * 0.28);
-      const themeScale = isDark() ? 1 : 0.92;
-      alphas[i] = appear * (0.62 + depth * 0.38) * themeScale * (1 - gather * 0.08);
+      const appear = reducedMotion ? 1 : smoothstep(0.14, 0.24, progress);
+      const firefly = 1 - spread * 0.15;
+      sizes[i] = p.size * (1.15 + localRise * 0.55 - gather * 0.2);
+      alphas[i] = appear * (0.55 + depth * 0.4) * (spread < 0.85 ? blink * firefly + (1 - firefly) : 1);
     }
 
-    const link = smoothstep(0.16, 0.36, progress);
-    fillEdges(cloudEdges, cloudLinePos, cloudLineAlpha, time, link * (1 - smoothstep(0.5, 0.72, progress)) * 1.12, 1.15);
-    fillEdges(sphereEdges, sphereLinePos, sphereLineAlpha, time, smoothstep(0.5, 0.76, progress) * (isDark() ? 1 : 0.9), 0.62);
+    const link = smoothstep(0.42, 0.58, progress) * (1 - smoothstep(0.66, 0.82, progress));
+    fillEdges(cloudEdges, cloudLinePos, cloudLineAlpha, time, link * 1.05, 1.2);
+    fillEdges(sphereEdges, sphereLinePos, sphereLineAlpha, time, smoothstep(0.68, 0.88, progress), 0.62);
+    void rise;
+  };
+
+  const drawLand = (time: number, progress: number): void => {
+    const ctx = land.getContext("2d");
+    if (!ctx) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const width = land.clientWidth;
+    const height = land.clientHeight;
+    if (land.width !== Math.round(width * dpr) || land.height !== Math.round(height * dpr)) {
+      land.width = Math.round(width * dpr);
+      land.height = Math.round(height * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const dark = isDark();
+    const dusk = smoothstep(0.12, 0.38, progress);
+    const night = smoothstep(0.34, 0.62, progress);
+    const sphere = smoothstep(0.62, 0.88, progress);
+    const fieldFade = 1 - smoothstep(0.58, 0.86, progress);
+
+    const dayTop: [number, number, number] = dark ? [78, 76, 92] : [138, 132, 148];
+    const dayBot: [number, number, number] = dark ? [92, 78, 86] : [168, 150, 148];
+    const duskTop: [number, number, number] = dark ? [28, 24, 48] : [62, 52, 86];
+    const duskBot: [number, number, number] = dark ? [92, 48, 42] : [168, 96, 72];
+    const nightTop: [number, number, number] = dark ? [8, 10, 24] : [16, 20, 42];
+    const nightBot: [number, number, number] = dark ? [18, 16, 32] : [28, 26, 48];
+
+    const top = mixRgb(mixRgb(dayTop, duskTop, dusk), nightTop, night);
+    const bot = mixRgb(mixRgb(dayBot, duskBot, dusk), nightBot, night);
+    const sky = ctx.createLinearGradient(0, 0, 0, height);
+    sky.addColorStop(0, rgb(top));
+    sky.addColorStop(0.62, rgb(mixRgb(top, bot, 0.45)));
+    sky.addColorStop(1, rgb(bot));
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, width, height);
+
+    const horizon = ctx.createLinearGradient(0, height * 0.48, 0, height * 0.82);
+    const haze: [number, number, number] = mixRgb([196, 140, 96], [70, 48, 78], night);
+    horizon.addColorStop(0, rgb(haze, 0));
+    horizon.addColorStop(0.55, rgb(haze, 0.18 + dusk * 0.16));
+    horizon.addColorStop(1, rgb(haze, 0));
+    ctx.fillStyle = horizon;
+    ctx.fillRect(0, height * 0.42, width, height * 0.46);
+
+    const starAlpha = night * (1 - sphere * 0.25);
+    if (starAlpha > 0.02) {
+      for (const star of stars) {
+        const twinkle = reducedMotion ? 0.8 : 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(time * 1.6 + star.phase));
+        ctx.fillStyle = `rgba(255, 244, 220, ${starAlpha * twinkle})`;
+        ctx.beginPath();
+        ctx.arc(star.x * width, star.y * height, star.r, 0, TAU);
+        ctx.fill();
+      }
+    }
+
+    const moonIn = smoothstep(0.28, 0.5, progress) * (1 - sphere * 0.35);
+    if (moonIn > 0.02) {
+      const mx = width * 0.78;
+      const my = height * (0.28 - night * 0.06);
+      const glow = ctx.createRadialGradient(mx, my, 4, mx, my, 54);
+      glow.addColorStop(0, `rgba(255, 236, 196, ${0.55 * moonIn})`);
+      glow.addColorStop(1, "rgba(255, 236, 196, 0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(mx, my, 54, 0, TAU);
+      ctx.fill();
+      ctx.fillStyle = `rgba(255, 244, 220, ${0.92 * moonIn})`;
+      ctx.beginPath();
+      ctx.arc(mx, my, 13, 0, TAU);
+      ctx.fill();
+    }
+
+    if (sphere > 0.02) {
+      const glow = ctx.createRadialGradient(width * 0.5, height * 0.44, 10, width * 0.5, height * 0.44, Math.min(width, height) * 0.42);
+      glow.addColorStop(0, `rgba(255, 214, 140, ${0.22 * sphere})`);
+      glow.addColorStop(1, "rgba(255, 214, 140, 0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, width, height);
+    }
+
+    const groundTop = height * (0.62 + sphere * 0.16);
+    const ground = ctx.createLinearGradient(0, groundTop, 0, height);
+    const soil: [number, number, number] = mixRgb(
+      dark ? [42, 40, 36] : [78, 70, 58],
+      dark ? [12, 12, 18] : [22, 20, 28],
+      night,
+    );
+    ground.addColorStop(0, rgb(soil, 0));
+    ground.addColorStop(0.35, rgb(soil, 0.55 * fieldFade + 0.2));
+    ground.addColorStop(1, rgb(soil, 0.92));
+    ctx.fillStyle = ground;
+    ctx.fillRect(0, groundTop - 20, width, height - groundTop + 20);
+
+    const wind = reducedMotion ? 0 : 1;
+    const fieldCtx = fieldLayer.getContext("2d");
+    if (fieldCtx) {
+      if (fieldLayer.width !== land.width || fieldLayer.height !== land.height) {
+        fieldLayer.width = land.width;
+        fieldLayer.height = land.height;
+      }
+      fieldCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      fieldCtx.clearRect(0, 0, width, height);
+    }
+    const paint = fieldCtx ?? ctx;
+    for (const stalk of stalks) {
+      const layerFade = stalk.layer === 2 ? fieldFade : fieldFade * (0.75 + night * 0.1);
+      if (layerFade < 0.03) continue;
+      const sway =
+        wind *
+        Math.sin(time * (0.7 + stalk.layer * 0.15) + stalk.phase) *
+        (6 + stalk.layer * 7) *
+        (1 + Math.sin(time * 0.23) * 0.25);
+      const x0 = stalk.x * width;
+      const y0 = Math.min(height + 8, stalk.base * height + sphere * height * 0.08);
+      const x1 = x0 + stalk.lean * width * 0.08 + sway;
+      const y1 = y0 - stalk.height * height;
+      const stalkColor = mixRgb(
+        stalk.layer === 2 ? [92, 84, 62] : [120, 112, 88],
+        stalk.layer === 2 ? [28, 26, 30] : [48, 46, 52],
+        Math.max(dusk * 0.55, night),
+      );
+      paint.strokeStyle = rgb(stalkColor, (stalk.layer === 0 ? 0.42 : stalk.layer === 1 ? 0.62 : 0.84) * layerFade);
+      paint.lineWidth = stalk.width;
+      paint.lineCap = "round";
+      paint.beginPath();
+      paint.moveTo(x0, y0);
+      paint.quadraticCurveTo(x0 + stalk.lean * width * 0.04 + sway * 0.4, (y0 + y1) * 0.52, x1, y1);
+      paint.stroke();
+
+      if (stalk.layer > 0) {
+        const headColor = mixRgb([176, 156, 98], [92, 78, 64], night);
+        paint.fillStyle = rgb(headColor, (stalk.layer === 2 ? 0.72 : 0.4) * layerFade);
+        paint.beginPath();
+        paint.ellipse(x1 + stalk.lean * 10, y1 + 3, stalk.layer === 2 ? 3.4 : 1.7, stalk.layer === 2 ? 9 : 5.5, stalk.lean * 1.4, 0, TAU);
+        paint.fill();
+      }
+    }
+    if (fieldCtx) {
+      ctx.save();
+      ctx.filter = window.matchMedia("(max-width: 720px)").matches ? "blur(0.6px)" : "blur(1.15px)";
+      ctx.drawImage(fieldLayer, 0, 0, width, height);
+      ctx.restore();
+    }
+
+    const veil = ctx.createLinearGradient(0, height * 0.55, 0, height);
+    veil.addColorStop(0, rgb(mixRgb([150, 132, 120], [24, 20, 36], night), 0));
+    veil.addColorStop(0.45, rgb(mixRgb([120, 104, 92], [18, 16, 28], night), 0.16 * fieldFade));
+    veil.addColorStop(1, rgb(mixRgb([70, 62, 54], [10, 10, 16], night), 0.28 * fieldFade));
+    ctx.fillStyle = veil;
+    ctx.fillRect(0, height * 0.55, width, height * 0.45);
   };
 
   const drawFallback = (progress: number): void => {
@@ -423,7 +671,6 @@ function mountFieldScene(): void {
     canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
-    const dark = isDark();
     const cx = width / 2;
     const cy = height * 0.46;
     const scale = Math.min(width, height) * 0.28;
@@ -433,17 +680,15 @@ function mountFieldScene(): void {
     ];
 
     ctx.globalCompositeOperation = "lighter";
-    const drawSet = (edges: Edge[], alphas: Float32Array): void => {
+    const drawSet = (edges: Edge[], edgeAlphas: Float32Array): void => {
       ctx.lineWidth = 1;
       for (let i = 0; i < edges.length; i += 1) {
         const edge = edges[i];
         const a = project(positions[edge.a * 3], positions[edge.a * 3 + 1], positions[edge.a * 3 + 2]);
         const b = project(positions[edge.b * 3], positions[edge.b * 3 + 1], positions[edge.b * 3 + 2]);
-        const alpha = alphas[i * 2];
+        const alpha = edgeAlphas[i * 2];
         if (alpha < 0.02) continue;
-        ctx.strokeStyle = dark
-          ? `rgba(242, 214, 150, ${alpha})`
-          : `rgba(196, 142, 64, ${alpha})`;
+        ctx.strokeStyle = `rgba(242, 214, 150, ${alpha})`;
         ctx.beginPath();
         ctx.moveTo(a[0], a[1]);
         ctx.lineTo(b[0], b[1]);
@@ -456,11 +701,10 @@ function mountFieldScene(): void {
     for (let i = 0; i < particles.length; i += 1) {
       const [px, py] = project(positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2]);
       const alpha = alphas[i];
-      ctx.fillStyle = dark
-        ? `rgba(255, 236, 186, ${alpha})`
-        : `rgba(255, 214, 140, ${alpha})`;
+      if (alpha < 0.02) continue;
+      ctx.fillStyle = `rgba(255, 236, 186, ${alpha})`;
       ctx.beginPath();
-      ctx.arc(px, py, 1.8 + sizes[i], 0, TAU);
+      ctx.arc(px, py, 1.6 + sizes[i], 0, TAU);
       ctx.fill();
     }
     ctx.globalCompositeOperation = "source-over";
@@ -496,8 +740,10 @@ function mountFieldScene(): void {
     const height = Math.max(1, canvas.clientHeight);
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
+    land.width = Math.round(Math.max(1, land.clientWidth) * dpr);
+    land.height = Math.round(Math.max(1, land.clientHeight) * dpr);
     if (useGL && gl) gl.viewport(0, 0, canvas.width, canvas.height);
-    syncSky(currentProgress());
+    syncSky();
   };
 
   const drawLines = (
@@ -523,16 +769,16 @@ function mountFieldScene(): void {
 
   const drawGL = (progress: number): void => {
     if (!gl || !pointProgram || !lineProgram || !buffers) return;
-    const dark = isDark();
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     const aspect = width / Math.max(height, 1);
     const time = (performance.now() - startTime) / 1000;
-    const yaw = reducedMotion ? 0.55 : time * 0.11 + smoothstep(0.45, 1, progress) * 0.7;
-    const pitch = 0.22 + Math.sin(time * 0.16) * (reducedMotion ? 0 : 0.045);
+    const formed = smoothstep(0.62, 1, progress);
+    const yaw = reducedMotion ? 0.55 : time * 0.11 * formed + formed * 0.55;
+    const pitch = 0.18 + Math.sin(time * 0.16) * (reducedMotion ? 0 : 0.04 * formed);
     const near = aspect < 0.85 ? 5.45 : 3.38;
-    const far = aspect < 0.85 ? 6.05 : 4.25;
-    const dist = lerp(far, near, smoothstep(0.18, 0.9, progress));
+    const far = aspect < 0.85 ? 6.2 : 4.4;
+    const dist = lerp(far, near, formed);
     const mvp = multiply(perspective(Math.PI / 3.15, aspect, 0.1, 24), viewMatrix(yaw, pitch, dist));
 
     gl.clearColor(0, 0, 0, 0);
@@ -542,24 +788,15 @@ function mountFieldScene(): void {
     gl.disable(gl.DEPTH_TEST);
 
     gl.useProgram(lineProgram);
-    if (dark) {
-      gl.uniform3f(gl.getUniformLocation(lineProgram, "uColor"), 0.95, 0.82, 0.55);
-    } else {
-      gl.uniform3f(gl.getUniformLocation(lineProgram, "uColor"), 0.72, 0.52, 0.24);
-    }
+    gl.uniform3f(gl.getUniformLocation(lineProgram, "uColor"), 0.95, 0.82, 0.55);
     drawLines(cloudLinePos, cloudLineAlpha, cloudEdges.length, mvp);
     drawLines(sphereLinePos, sphereLineAlpha, sphereEdges.length, mvp);
 
     gl.useProgram(pointProgram);
     gl.uniformMatrix4fv(gl.getUniformLocation(pointProgram, "uMVP"), false, mvp);
     gl.uniform1f(gl.getUniformLocation(pointProgram, "uDpr"), Math.min(window.devicePixelRatio || 1, 1.5));
-    if (dark) {
-      gl.uniform3f(gl.getUniformLocation(pointProgram, "uCore"), 1, 0.96, 0.82);
-      gl.uniform3f(gl.getUniformLocation(pointProgram, "uGlow"), 0.92, 0.68, 0.36);
-    } else {
-      gl.uniform3f(gl.getUniformLocation(pointProgram, "uCore"), 1, 0.9, 0.62);
-      gl.uniform3f(gl.getUniformLocation(pointProgram, "uGlow"), 0.86, 0.58, 0.22);
-    }
+    gl.uniform3f(gl.getUniformLocation(pointProgram, "uCore"), 1, 0.96, 0.82);
+    gl.uniform3f(gl.getUniformLocation(pointProgram, "uGlow"), 0.94, 0.7, 0.34);
     gl.bindBuffer(gl.ARRAY_BUFFER, buffers.pointPos);
     gl.bufferData(gl.ARRAY_BUFFER, positions, gl.DYNAMIC_DRAW);
     const posLoc = gl.getAttribLocation(pointProgram, "aPos");
@@ -580,18 +817,12 @@ function mountFieldScene(): void {
     setLineOpacity(progress);
   };
 
-  const currentProgress = (): number => {
-    if (reducedMotion) return 1;
-    const rect = root.getBoundingClientRect();
-    const reveal = clamp((window.innerHeight - rect.top) / Math.max(window.innerHeight, 1), 0, 1);
-    return Math.max(scrollProgress, autoProgress * 0.94, reveal * 0.1);
-  };
-
   const render = (now: number): void => {
     const time = (now - startTime) / 1000;
     readProgress();
     const progress = currentProgress();
-    syncSky(progress);
+    syncSky();
+    drawLand(time, progress);
     updateParticles(time, progress);
     if (useGL) drawGL(progress);
     else drawFallback(progress);
@@ -600,13 +831,7 @@ function mountFieldScene(): void {
   const tick = (now: number): void => {
     frame = 0;
     if (!running) return;
-    const dt = Math.min(0.05, Math.max(0, (now - lastTick) / 1000));
     lastTick = now;
-    readProgress();
-    // Advance only after the scene has pinned, so the video opening can finish first.
-    if (!reducedMotion && visible && scrollProgress > 0.01) {
-      autoProgress = Math.min(1, autoProgress + dt * 0.085);
-    }
     render(now);
     if (!reducedMotion && visible && !document.hidden) {
       frame = requestAnimationFrame(tick);
@@ -629,7 +854,7 @@ function mountFieldScene(): void {
     readProgress();
     if (reducedMotion) render(performance.now());
     else {
-      syncSky(currentProgress());
+      syncSky();
       if (visible) start();
     }
   };
@@ -656,7 +881,7 @@ function mountFieldScene(): void {
       if (visible && !document.hidden) start();
       else stop();
     },
-    { threshold: 0.08 },
+    { threshold: 0.02 },
   );
 
   resize();
@@ -673,7 +898,7 @@ function mountFieldScene(): void {
   window.addEventListener("theme-change", onTheme);
 
   if (reducedMotion) render(performance.now());
-  else if (root.getBoundingClientRect().top < window.innerHeight * 0.92) start();
+  else if (root.getBoundingClientRect().top < window.innerHeight * 0.98) start();
 
   activeCleanup = () => {
     stop();
@@ -685,6 +910,8 @@ function mountFieldScene(): void {
     document.removeEventListener("visibilitychange", onVisibility);
     window.removeEventListener("theme-change", onTheme);
   };
+
+  void lastTick;
 }
 
 export function initFieldScene(): void {
