@@ -46,7 +46,7 @@ Verified results:
 - `pnpm install` completed with the lockfile already up to date.
 - `pnpm dev` starts the Astro dev server. Astro allows only one dev server. In this workspace it was already running at `http://127.0.0.1:4322/` because port 4321 was taken, and `/` returned 200. A second `pnpm dev` exits and prints the running URL. Check with `pnpm exec astro dev status`. Stop it with `pnpm exec astro dev stop`.
 - `pnpm build` wrote the static site to `dist/` in about 2 seconds. It prints a warning that `src/icons` is missing. The build still completes. Icons used by the site come from the Iconify set already configured in `astro.config.mjs`.
-- `pnpm preview` serves that build. Astro allows only one preview server. In this workspace it was already running at `http://127.0.0.1:4321/`, and `/`, `/blog/`, `/projects/`, and `/rss.xml` returned 200 after the latest build. Check with `pnpm exec astro preview status`. Stop it with `pnpm exec astro preview stop` before starting another. `pnpm preview --ignore-lock` can start a second preview if needed.
+- `pnpm preview` serves that build. Astro allows only one preview server. After the latest build, preview was restarted at `http://127.0.0.1:4321/`, and `/blog/` returned 200. Check with `pnpm exec astro preview status`. Stop it with `pnpm exec astro preview stop` before starting another. `pnpm preview --ignore-lock` can start a second preview if needed.
 
 Optional local overrides already supported by `astro.config.mjs`:
 
@@ -112,7 +112,7 @@ Drawn barcode stalks stay hidden while the photo is available, and appear only i
 - `src/utils/blogGraph.ts` builds nodes and edges at build time from the `blog` collection. Project posts are skipped. Edges are date neighbours, shared tags, and `/blog/...` links found in post bodies.
 - Preview text uses an optional frontmatter `description` when one exists. Otherwise it uses the opening words of the post. A post with no hero image shows no image on the card.
 - `src/components/BlogGraph.astro` renders the canvas, preview card, and JSON payload.
-- `src/scripts/blogGraph.ts` runs a small spring layout with gentle drift, drag, hover or tap preview, keyboard focus, arrows and Enter, and a short dive overlay before navigation. The preview card is placed so it does not cover the other dots. Preview images use a small WebP built from the post hero image. The graph mounts once per page, and leaving or finishing a drag clears the highlight.
+- `src/scripts/blogGraph.ts` runs a small spring layout with gentle drift, drag, hover or tap preview, keyboard focus, arrows and Enter, and a short dive overlay before navigation. On a wide screen the preview card is placed so it does not cover the other dots. On a narrow screen the card sits below the graph, and the page scrolls it above the bottom navigation. Preview images use a small WebP built from the post hero image. The graph mounts once per page, and leaving or finishing a drag clears the highlight. A vertical swipe on the graph still scrolls the page.
 - `/blog` shows the graph above the existing list and pagination. The list markup is unchanged and still works without JavaScript. The page veil on `/blog` is only a quiet wave, so the graph dots stay the only post dots.
 - Each post in `src/pages/blog/[slug].astro` ends with a compact graph of that post and its neighbours.
 
@@ -189,7 +189,7 @@ Graph rules:
 - The graph should look good with only a few posts and still work with many.
 - Interaction is wanted on the blog. The homepage rule of nothing to click does not apply here.
 
-The current graph already covers hover preview, keyboard focus preview, tap preview, drag, phone scrolling, the dive into a post, reduced-motion skip, and the neighbour graph at the end of a post. Recheck those if you change the graph again.
+The current graph covers hover preview, keyboard focus preview, tap preview, drag, phone scrolling, the dive into a post, reduced-motion skip, and the neighbour graph at the end of a post. Those were checked on a desktop viewport and a phone viewport after the latest graph change. Recheck them if you change the graph again.
 
 ### 3. Scenes for the other pages
 
@@ -224,7 +224,7 @@ Still to finish:
 - The homepage field continues from the video end frame, with wind motion on that picture. Drawn stalks remain only as a fallback if the photo fails to load.
 - At the constellation scroll point the sky can still read as late dusk. Night deepens as the sphere forms.
 - Fireflies, constellations, and the sphere are present, but the four scenes still need a careful phone and dark-mode pass.
-- The blog graph is in place on `/blog` and at the end of each post. On touch, the first tap shows the card and a tap on the card opens the post.
+- The blog graph is in place on `/blog` and at the end of each post. On touch, the first tap shows the card below the graph, and a tap on the card opens the post.
 - Other pages now have their own quiet scenes. They still need a live check for contrast, phone smoothness, and reduced motion. The veil is hidden on the homepage.
 - `/projects` uses a static list of public non-fork repositories. Recheck that list against GitHub if you change the page.
 - A short light-carry transition now runs with page changes. The existing route curtain still covers top-level section changes. Confirm the carry does not block clicks or reduced-motion navigation.

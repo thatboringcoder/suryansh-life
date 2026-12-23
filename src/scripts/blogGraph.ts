@@ -83,6 +83,7 @@ function mountGraph(root: HTMLElement): void {
   let running = false;
   let diving = false;
   let ignoreCardClick = false;
+  let shownCardId: string | null = null;
 
   const layout = (): void => {
     const count = nodes.length;
@@ -103,8 +104,8 @@ function mountGraph(root: HTMLElement): void {
 
   const resize = (): void => {
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    width = Math.max(1, root.clientWidth);
-    height = Math.max(1, root.clientHeight);
+    width = Math.max(1, canvas.clientWidth);
+    height = Math.max(1, canvas.clientHeight);
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     const ctx = canvas.getContext("2d");
@@ -137,6 +138,7 @@ function mountGraph(root: HTMLElement): void {
   const showCard = (node: LiveNode | null): void => {
     if (!node) {
       card.hidden = true;
+      shownCardId = null;
       return;
     }
     card.hidden = false;
@@ -151,12 +153,22 @@ function mountGraph(root: HTMLElement): void {
       cardImage.hidden = true;
       cardImage.removeAttribute("src");
     }
+    if (getComputedStyle(card).position !== "absolute") {
+      card.style.left = "";
+      card.style.top = "";
+      if (shownCardId !== node.id) {
+        shownCardId = node.id;
+        card.scrollIntoView({ block: "nearest", inline: "nearest" });
+      }
+      return;
+    }
+    shownCardId = node.id;
     const cardW = card.offsetWidth;
     const cardH = card.offsetHeight;
     const clamp = (value: number, min: number, max: number): number => Math.min(max, Math.max(min, value));
     const candidates = [
-      { left: node.x + 18, top: node.y - 24 },
-      { left: node.x - cardW - 18, top: node.y - 24 },
+      { left: node.x + 28, top: node.y - 24 },
+      { left: node.x - cardW - 28, top: node.y - 24 },
       { left: node.x - cardW / 2, top: node.y + 28 },
       { left: node.x - cardW / 2, top: node.y - cardH - 28 },
       { left: 12, top: 12 },
@@ -515,9 +527,15 @@ function mountGraph(root: HTMLElement): void {
   };
   const onTheme = (): void => draw();
   const onCardClick = (event: MouseEvent): void => {
-    if (!ignoreCardClick) return;
+    if (ignoreCardClick) {
+      event.preventDefault();
+      ignoreCardClick = false;
+      return;
+    }
+    const node = byId.get(selectedId ?? hoverId ?? "") ?? null;
+    if (!node || reduced) return;
     event.preventDefault();
-    ignoreCardClick = false;
+    dive(node);
   };
 
   canvas.addEventListener("pointerdown", onPointerDown);

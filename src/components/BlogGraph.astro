@@ -36,7 +36,6 @@ const payload = JSON.stringify({ ...graph, focusId: focusId ?? null, compact });
 <style>
   .blog-graph {
     position: relative;
-    height: min(62vh, 34rem);
     margin: 0 0 1.75rem;
     overflow: hidden;
     border: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
@@ -48,7 +47,6 @@ const payload = JSON.stringify({ ...graph, focusId: focusId ?? null, compact });
   }
 
   .blog-graph-compact {
-    height: 16rem;
     margin: 2rem 0 0;
   }
 
@@ -69,7 +67,11 @@ const payload = JSON.stringify({ ...graph, focusId: focusId ?? null, compact });
   .blog-graph-canvas {
     display: block;
     width: 100%;
-    height: 100%;
+    height: min(62vh, 34rem);
+  }
+
+  .blog-graph-compact .blog-graph-canvas {
+    height: 16rem;
   }
 
   .blog-graph-card {
@@ -81,6 +83,7 @@ const payload = JSON.stringify({ ...graph, focusId: focusId ?? null, compact });
     background: color-mix(in oklab, var(--card) 92%, transparent);
     box-shadow: 0 12px 40px oklch(0.2 0.02 var(--hue-sky) / 0.18);
     backdrop-filter: blur(10px);
+    scroll-margin-bottom: 6.5rem;
   }
 
   .blog-graph-card-link {
@@ -117,12 +120,19 @@ const payload = JSON.stringify({ ...graph, focusId: focusId ?? null, compact });
   }
 
   @media (max-width: 720px) {
-    .blog-graph {
+    .blog-graph-canvas {
       height: 22rem;
     }
 
-    .blog-graph-compact {
+    .blog-graph-compact .blog-graph-canvas {
       height: 14rem;
+    }
+
+    .blog-graph-card,
+    .blog-graph-compact .blog-graph-card {
+      position: static;
+      width: auto;
+      margin: 0.75rem;
     }
 
     .blog-graph-card-image {
