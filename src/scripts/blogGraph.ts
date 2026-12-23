@@ -82,6 +82,7 @@ function mountGraph(root: HTMLElement): void {
   let frame = 0;
   let running = false;
   let diving = false;
+  let ignoreCardClick = false;
 
   const layout = (): void => {
     const count = nodes.length;
@@ -112,7 +113,7 @@ function mountGraph(root: HTMLElement): void {
 
   const hit = (x: number, y: number): LiveNode | null => {
     let best: LiveNode | null = null;
-    let bestDist = 22;
+    let bestDist = coarse ? 30 : 22;
     for (const node of nodes) {
       const dist = Math.hypot(node.x - x, node.y - y);
       if (dist < bestDist) {
@@ -247,7 +248,13 @@ function mountGraph(root: HTMLElement): void {
       ctx.beginPath();
       ctx.arc(node.x, node.y, focus ? 22 : 16, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = on ? "rgba(255, 248, 230, 0.96)" : "rgba(255, 248, 230, 0.35)";
+      ctx.fillStyle = on
+        ? dark
+          ? "rgba(255, 248, 230, 0.96)"
+          : "rgba(122, 92, 32, 0.94)"
+        : dark
+          ? "rgba(255, 248, 230, 0.35)"
+          : "rgba(122, 92, 32, 0.32)";
       ctx.beginPath();
       ctx.arc(node.x, node.y, focus ? 5.5 : 4, 0, Math.PI * 2);
       ctx.fill();
@@ -292,18 +299,29 @@ function mountGraph(root: HTMLElement): void {
       return;
     }
     diving = true;
+    const rect = canvas.getBoundingClientRect();
+    const x = node.x + rect.left;
+    const y = node.y + rect.top;
     const overlay = document.createElement("div");
     overlay.className = "blog-graph-dive";
-    overlay.style.cssText =
-      "position:fixed;inset:0;z-index:80;pointer-events:none;background:radial-gradient(circle at var(--x) var(--y), rgba(255,236,186,0.0) 0 8px, rgba(12,12,20,0.15) 28px, rgba(8,8,16,0.92) 70%);--x:" +
-      `${node.x + canvas.getBoundingClientRect().left}px;--y:${node.y + canvas.getBoundingClientRect().top}px;opacity:0;transition:opacity 420ms ease;`;
+    overlay.style.cssText = [
+      "position:fixed",
+      "inset:0",
+      "z-index:80",
+      "pointer-events:none",
+      "background:radial-gradient(circle at center, rgba(255,236,186,0.95), rgba(18,16,24,0.96) 46%)",
+      `clip-path:circle(10px at ${x}px ${y}px)`,
+      "transition:clip-path 420ms ease",
+    ].join(";");
     document.body.appendChild(overlay);
     requestAnimationFrame(() => {
-      overlay.style.opacity = "1";
+      overlay.style.clipPath = `circle(150vmax at ${x}px ${y}px)`;
     });
-    window.setTimeout(() => {
+    const go = (): void => {
       window.location.href = node.href;
-    }, 460);
+    };
+    window.setTimeout(go, 460);
+    window.setTimeout(go, 900);
   };
 
   const onPointerDown = (event: PointerEvent): void => {
@@ -361,6 +379,10 @@ function mountGraph(root: HTMLElement): void {
       selectedId = node.id;
       hoverId = node.id;
       showCard(node);
+      ignoreCardClick = true;
+      window.setTimeout(() => {
+        ignoreCardClick = false;
+      }, 450);
       return;
     }
     dive(node);
@@ -384,6 +406,12 @@ function mountGraph(root: HTMLElement): void {
     draw();
     event.preventDefault();
   };
+
+  cardLink.addEventListener("click", (event) => {
+    if (!ignoreCardClick) return;
+    event.preventDefault();
+    ignoreCardClick = false;
+  });
 
   canvas.tabIndex = 0;
   canvas.setAttribute("role", "img");

@@ -28,6 +28,7 @@ The owner reviews the work on this branch and pull request before anything is me
 - Light mode and dark mode must both look right, with readable contrast.
 - Existing URLs, RSS, search, comments setting, dark mode, and view transitions must keep working.
 - Update this file in every later commit.
+- On a narrow phone the bottom navigation wraps onto two rows. Page content needs enough space below it so the last lines stay readable.
 
 ## Local commands
 
@@ -189,9 +190,9 @@ Graph rules:
 
 Still to finish on the current graph:
 
-- Confirm hover preview, tap preview, drag, keyboard use, wormhole travel, reduced motion, and dark mode on desktop and phone.
-- The dive currently waits, then sets `window.location.href`. Keep navigation reliable if the animation fails, and do not trap the page.
-- The compact graph at the end of a post should make the next hop obvious.
+- Hover preview, tap preview, drag, and the dive into a post are in place. On touch, the first tap shows the card and a tap on the card opens the post.
+- The dive expands from the chosen dot, then opens the post. A second timeout still navigates if the first one does not.
+- Recheck reduced motion and dark mode if you change the graph again.
 
 ### 3. Scenes for the other pages
 
@@ -226,7 +227,7 @@ Still to finish:
 - The homepage field continues from the video end frame, with wind motion on that picture. Drawn stalks remain only as a fallback if the photo fails to load.
 - At the constellation scroll point the sky can still read as late dusk. Night deepens as the sphere forms.
 - Fireflies, constellations, and the sphere are present, but the four scenes still need a careful phone and dark-mode pass.
-- The blog graph is in place on `/blog` and at the end of each post. Hover, tap, drag, wormhole travel, reduced motion, and dark mode still need a live check.
+- The blog graph is in place on `/blog` and at the end of each post. Touch preview needed a guard so the first tap does not also open the card. Recheck reduced motion and dark mode after further graph changes.
 - Other pages now have their own quiet scenes. They still need a live check for contrast, phone smoothness, and reduced motion. The veil is hidden on the homepage.
 - `/projects` uses a static list of public non-fork repositories. Recheck that list against GitHub if you change the page.
 - A short light-carry transition now runs with page changes. The existing route curtain still covers top-level section changes. Confirm the carry does not block clicks or reduced-motion navigation.
