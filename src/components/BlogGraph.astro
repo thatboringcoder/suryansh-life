@@ -59,9 +59,12 @@ const payload = JSON.stringify({ ...graph, focusId: focusId ?? null, compact });
   }
 
   :global(.dark) .blog-graph {
-    background:
-      radial-gradient(circle at 50% 42%, oklch(0.78 0.06 var(--hue-primary) / 0.18), transparent 48%),
-      linear-gradient(to bottom, oklch(0.16 0.02 var(--hue-sky) / 0.94), oklch(0.13 0.02 var(--hue-sky) / 0.92));
+    background-color: oklch(0.12 0.02 var(--hue-sky));
+    background-image:
+      linear-gradient(to bottom, oklch(0.1 0.02 var(--hue-sky) / 0.42), oklch(0.1 0.02 var(--hue-sky) / 0.62)),
+      url("/photos/world/night-sky.webp");
+    background-position: center;
+    background-size: cover;
   }
 
   .blog-graph-canvas {

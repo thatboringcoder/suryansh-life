@@ -74,22 +74,19 @@ The opening `<main class="home-stage">` is sticky, so the next scene can rise ov
 
 ### Homepage scene below the video
 
-This pass answers two owner notes: the old wireframe sphere did not feel magical, and scrolling out of the barley felt like a different site. The reference for the core was the practical spark, long-exposure trail, and quiet light-wave feeling of the quantum shots in Oppenheimer. No film footage, stills, or music is used.
+This pass replaces the drawn particle core with real photographs and real filmed clips, graded toward the barley opening. No AI-generated media is used. No film footage, stills, or music is used.
 
-The wireframe sphere and constellation lines are gone. The journey is one continuous scroll:
+The journey is one continuous scroll:
 
-1. The opening still plays the barley video and fades to the held end frame, `/videos/wind-barley-end.webp`. The first frame after that hold is the same picture, with the same cover crop and scrims. `#field-scene` now sits under the sticky opening (`margin-top: -100dvh`) and stays invisible until the video hold. After the hold, the field picture is already pinned, and scrolling changes that same picture in place. A desktop check after the video finished showed the held frame, then the next scrolled frames, as one full picture with no sliding horizontal edge.
-2. The same barley picture stays underneath as dusk falls. Wind sway, slow camera drift, grain, and the dusk grade continue from that frame. A speck of light lifts off a stalk, becomes the first firefly, then a star, then the spark that the later core gathers around.
-3. A real night-sky photograph and a real moon photograph fade in over the same field. The field stays visible, darkened, rather than cutting to a new landscape. The moon is now the LRO WAC nearside mosaic, cut with a clean limb and no black ring or notch. It is drawn with screen blending, a slight warm grade, thin haze across the disk, a faint uneven glow, and a little moonlight on the mist and field.
-4. Sparks from the field spiral inward and form a restless glowing core of fine particles with motion trails, additive glow, varied size, and soft depth. There are no mesh lines. The core keeps moving if scrolling stops. The animation loop now stays running while the scene is on screen, including after a jump scroll.
-5. The core opens into a slow wave of light and settles into a quieter living ember. The KIIT sentence fades in only then. The release is a widening glow, not a full-screen flash.
-6. Latest posts follow.
+1. The opening still plays the barley video and fades to the held end frame. `#field-scene` sits under the sticky opening and stays invisible until the video hold. After the hold, scrolling changes that same field in place.
+2. The barley picture stays underneath as dusk falls. A long-exposure photograph of real firefly trails fades in over the field and drifts slowly.
+3. A real Milky Way time-lapse fades into the upper sky, and the NASA moon photograph rises with it. The clips loop, so the sky keeps moving if scrolling stops.
+4. Later, a real spark-trail photograph and a small looping campfire clip gather as the core. The KIIT sentence fades in at the end.
+5. Latest posts follow.
 
-`#field-scene` is `520vh` so the changes overlap instead of cutting. Scroll progress starts only after the barley hold, is eased toward the scroll position, and the canvas keeps animating while the section is on screen.
+Drawn sparks are no longer used. The firefly scene is a long-exposure photograph with gentle movement, because the filmed firefly clips that were checked did not show a clear field of fireflies. The spark scene is a photograph with gentle movement, because no spark video with a checkable allowed licence was used. Pexels pages could not be opened from this workspace, so those clips were left out.
 
-`src/scripts/fieldScene.ts` draws the land on `#field-land` and the sparks on `#field-canvas`. Particle counts are about 1600 on a coarse or narrow screen, 2400 on a low-core machine, and 3600 otherwise. Pixel ratio is capped. Reduced motion draws a still ember and shows the KIIT line. The scene lazy-loads after the opening.
-
-Photograph sources and licences are in `CREDITS.md`. Files live in `public/photos/`. The grain tile is generated noise, not a photograph. No film frames are used.
+`#field-scene` is `520vh`. Clips load only when the scene is near, pause when it is off screen, and use smaller files on a phone. Reduced motion and save-data show stills and follow the scroll. Photograph and footage sources are in `CREDITS.md`. Files live in `public/photos/` and `public/footage/`.
 
 `src/scripts/siteNav.ts` treats the homepage nav as a video surface until `#latest-notes` comes into view.
 
@@ -114,7 +111,7 @@ With the current three posts, date order is the main real relationship. Only Hel
 
 ### Other pages and projects
 
-- `src/layouts/BaseLayout.astro` adds `#world-veil`. `src/scripts/worldVeil.ts` draws a quiet scene on every page except the homepage. Listing pages use a light constellation and a slow wave. Post pages keep an interference pattern in the header only. About has slow orbital rings around the header. Friends shows two lights that mirror each other. Reduced motion draws a still frame.
+- `src/layouts/BaseLayout.astro` adds `#world-veil`. `src/scripts/worldVeil.ts` now lays a quiet real photograph behind each page except the homepage: ripple-tank interference on posts, a sunflower on Projects, star trails on About, Jupiter and its moons on Friends, window frost on Explore and tags, and a night sky on the blog. The photographs drift slowly and stay faint so the text stays readable. Reduced motion draws a still frame. In dark mode the blog graph sits on the real night-sky photograph.
 - Small `SpinMark` decorations were added to page titles. Original headings and body text stay.
 - `/projects` is `src/pages/projects.astro`. It lists public non-fork repositories from https://github.com/thatboringcoder, using each repository's GitHub name, description, and link. The list is written into the page, not fetched in the browser. Nav, Explore, and the route curtain include Projects.
 - `src/site.config.ts` updates the home description and adds the Projects links. The site description now uses facts already present in About and the posts.
@@ -193,10 +190,11 @@ Still to finish:
 
 ## Known problems and half-finished work
 
-- The homepage now continues from the barley end frame into dusk, a photographic night sky and moon, a spiralling particle core, a slow light wave, and a resting ember. Constellation lines and the wireframe sphere are gone.
+- The homepage now continues from the barley end frame into dusk, real firefly trails, a looping night-sky clip, the moon, and a core of real spark trails and campfire footage. Drawn particles are gone.
+- Other pages now use real nature and physics photographs instead of drawn curves. Recheck contrast after this change.
 - The particle loop had been stopping after the first frames, so the core never gathered and froze when scrolling stopped. The loop now keeps running while the scene is on screen.
 - The sharp foreground grass photograph is no longer laid over the barley, because it made the scroll feel like a different place. Softer field photographs remain only as a faint extra layer.
-- A slow phone pass, a reduced-motion pass, and a light-mode pass still need a live check after this scene change.
+- A desktop and phone scroll check showed the barley hold, fireflies, night sky, moon, and spark core. Reduced motion opens on the barley still and then shows stills of the later scenes. The software-rendered check in this workspace ran the full-screen field canvas slowly; a real phone GPU was not available here.
 - The blog graph is in place on `/blog` and at the end of each post. On touch, the first tap shows the card below the graph, and a tap on the card opens the post.
 - Other pages now have their own quiet scenes. They still need a live check for contrast, phone smoothness, and reduced motion. The veil is hidden on the homepage.
 - `/projects` uses a static list of public non-fork repositories. Recheck that list against GitHub if you change the page.

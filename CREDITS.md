@@ -1,6 +1,8 @@
-# Photograph credits
+# Photograph and footage credits
 
-The homepage night scene uses real photographs. Each file was cropped, resized, and compressed for the site. No film footage, stills, or music are used.
+The site uses real photographs and real filmed clips. Each file was cropped, resized, graded, and compressed for the site. No AI-generated images or video are used. No film footage, stills, or music are used.
+
+Pexels pages could not be opened from this workspace, so those earlier downloads were not used. Every file below was checked on its source page.
 
 ## Moon
 
@@ -10,17 +12,55 @@ The homepage night scene uses real photographs. Each file was cropped, resized, 
 - Source: https://science.nasa.gov/photojournal/nearside-spectacular/
 - Also: https://images.nasa.gov/details/PIA14011
 - Also: https://commons.wikimedia.org/wiki/File:Moon_nearside_LRO_5000.jpg
-- Changes: the earlier Apollo 13 frame was replaced because that photograph has a dark bite on the lower-right limb. The LRO disk was cut just inside the limb, given a soft transparent edge, warmed slightly, resized, and compressed
+- Changes: the LRO disk was cut just inside the limb, given a soft transparent edge, warmed slightly, resized, and compressed
 - Used as: `public/photos/moon.webp`
 
-## Night sky
+## Night sky, earlier still
 
 - Photograph: Creative Photography - Night Sky. Sea oats under the night sky at NASA’s Kennedy Space Center, 31 October 2019
 - Author: NASA / Glenn Benson
 - Licence: Public domain in the United States (NASA material). NASA guidelines: https://www.nasa.gov/nasa-brand-center/images-and-media/
 - Source: https://images.nasa.gov/details/KSC-20191031-PH-GEB01_0004
-- Changes: cropped to the open star field above the grass, leaving out the sea oats and the aircraft streak, resized, compressed, and graded to sit with the twilight field
+- Changes: cropped to the open star field above the grass, resized, compressed, and graded
 - Used as: `public/photos/sky-900.webp`, `public/photos/sky-1600.webp`, and the matching AVIF files
+
+## Night-sky time-lapse
+
+- Video: Milky Way Night Sky
+- Author: Johann Mynhardt
+- Licence: Creative Commons Attribution 2.0 Generic, https://creativecommons.org/licenses/by/2.0/
+- Source: https://commons.wikimedia.org/wiki/File:Milky_Way_Night_Sky.webm
+- Also: https://www.flickr.com/photos/50259538@N02/8062823589/
+- Changes: the 4.3 second clip was warmed slightly, resized to 720 and 1280 pixels wide, and encoded as muted WebM and MP4 loops, with a poster frame
+- Used as: `public/footage/sky-720.webm`, `public/footage/sky-720.mp4`, `public/footage/sky-1280.webm`, `public/footage/sky-1280.mp4`, `public/footage/sky-poster.webp`, and `public/photos/world/night-sky.webp`
+
+## Fireflies
+
+- Photograph: Lupines and Fireflies No. 4, a 26-second exposure of firefly trails over a field
+- Author: Mike Lewinski
+- Licence: Creative Commons Attribution 2.0 Generic, https://creativecommons.org/licenses/by/2.0/
+- Source: https://commons.wikimedia.org/wiki/File:Lupines_and_Fireflies_No._4_(14505155544).jpg
+- Also: https://www.flickr.com/photos/73449134@N04/14505155544
+- Changes: the yellow firefly trails were kept and the dark field and flowers were removed so the trails can sit over the barley. The plate drifts slowly. Filmed firefly clips that were checked did not show a clear field of fireflies, so this long exposure is the firefly scene.
+- Used as: `public/footage/firefly-trails.webp`, `public/footage/firefly-trails-800.webp`
+
+## Sparks
+
+- Photograph: Sparks, a long exposure of sparks rising from a fire
+- Author: Rampensau
+- Licence: Creative Commons Attribution 3.0 Unported, https://creativecommons.org/licenses/by/3.0/
+- Source: https://commons.wikimedia.org/wiki/File:Fire_Sparks.JPG
+- Changes: cropped to the rising trails, resized, and compressed. The plate drifts slowly. No licensed spark video with a checkable source page was used.
+- Used as: `public/footage/sparks.webp`, `public/footage/sparks-800.webp`
+
+## Campfire
+
+- Video: Fire.ogv, a campfire
+- Author: Cary Bass
+- Licence: Public domain, released by the author
+- Source: https://commons.wikimedia.org/wiki/File:Fire.ogv
+- Changes: cropped to the flame, audio removed, resized, and encoded as muted WebM and MP4 loops, with a poster frame
+- Used as: `public/footage/embers-480.webm`, `public/footage/embers-480.mp4`, `public/footage/embers-720.webm`, `public/footage/embers-720.mp4`, `public/footage/embers-poster.webp`
 
 ## Barley field
 
@@ -47,6 +87,56 @@ The homepage night scene uses real photographs. Each file was cropped, resized, 
 - Source: https://commons.wikimedia.org/wiki/File:Dry_grass.jpg
 - Changes: cropped, resized, compressed, softened, and graded toward dusk
 - Used as: `public/photos/grass-720.webp`, `public/photos/grass-1400.webp`, and the matching AVIF files
+
+## Other pages
+
+### Posts
+
+- Photograph: 2 Source Interference as observed in the Ripple Tank
+- Author: Psgs123xyz
+- Licence: Creative Commons CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+- Source: https://commons.wikimedia.org/wiki/File:2_Source_Interference_as_observed_in_the_Ripple_Tank._Bright_Spots_Can_be_Distinctly_Seen.jpg
+- Changes: cropped off the dark lower edge, resized, and compressed
+- Used as: `public/photos/world/ripples.webp`
+
+### Projects
+
+- Photograph: Sunflower head, Ukraine
+- Author: George Chernilevsky
+- Licence: Public domain, released by the author
+- Source: https://commons.wikimedia.org/wiki/File:Sunflower_head_2015_G1.jpg
+- Changes: resized and compressed
+- Used as: `public/photos/world/sunflower.webp`
+
+### About
+
+- Photograph: International Space Station star trails, JSC2012E052684
+- Author: NASA / Don Pettit
+- Licence: Public domain in the United States (NASA material)
+- Source: https://commons.wikimedia.org/wiki/File:International_Space_Station_star_trails_-_JSC2012E052684.jpg
+- Changes: cropped toward the star field, resized, and compressed
+- Used as: `public/photos/world/startrails.webp`
+
+### Friends
+
+- Photograph: Jupiter family, Jupiter and the Galilean moons, PIA01481
+- Author: NASA / JPL
+- Licence: Public domain in the United States (NASA material)
+- Source: https://commons.wikimedia.org/wiki/File:Jupiter_family.jpg
+- Also: https://photojournal.jpl.nasa.gov/catalog/PIA01481
+- Changes: resized and compressed
+- Used as: `public/photos/world/jupiter.webp`
+
+### Explore and tags
+
+- Photograph: Fern Frost on a window
+- Author: RonRochester
+- Licence: Creative Commons Attribution 3.0 Unported, https://creativecommons.org/licenses/by/3.0/
+- Source: https://commons.wikimedia.org/wiki/File:Fern_Frost.JPG
+- Changes: resized and compressed
+- Used as: `public/photos/world/frost.webp`
+
+A Chladni-plate photograph was checked and left unused because the lab bench and instrument text would sit behind the page.
 
 ## Opening video
 
