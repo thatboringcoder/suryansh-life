@@ -112,7 +112,7 @@ Scroll phases in the checkpoint:
 
 ### What this checkpoint does not yet do well
 
-The field now continues from the video end frame, and dusk fireflies, constellations, and the sphere read as separate scenes. The constellation frame can still look dusky rather than fully night, and the journey has not yet been captured on mobile or in dark mode. The blog graph and the later site-wide passes are still unstarted.
+The field now continues from the video end frame, and dusk fireflies, constellations, and the sphere read as separate scenes. The constellation frame can still look dusky rather than fully night, and the journey has not yet been captured on mobile or in dark mode. The blog graph is started. Other-page scenes, page transitions, and the projects page are still unstarted.
 
 ## What is left, in order
 
@@ -138,6 +138,8 @@ Implementation notes:
 - Do not add homepage controls, captions, or invented biography.
 
 ### 2. Obsidian-style blog graph
+
+Started in `src/utils/blogGraph.ts`, `src/components/BlogGraph.astro`, and `src/scripts/blogGraph.ts`. `/blog` shows the graph above the existing list. Each post ends with a smaller graph of that post and its neighbours. Finish any remaining interaction gaps before moving on: touch preview, drag, wormhole travel, reduced motion, and dark mode.
 
 The blog page should open with a living graph of posts. The existing blog list and pagination stay below the graph, and the list must still work without JavaScript.
 
@@ -196,7 +198,7 @@ If a projects page is still missing, add `/projects` and a nav link only from th
 - The homepage field now continues from the video end frame, with wind motion on that picture. Drawn stalks remain only as a fallback if the photo fails to load.
 - At the constellation scroll point the sky can still read as late dusk. Night deepens as the sphere forms.
 - Mobile, dark-mode, reduced-motion, and full-scroll captures are still outstanding.
-- The blog graph is not started.
+- The blog graph is in place on `/blog` and at the end of each post. It still needs mobile, dark-mode, drag, and wormhole checks.
 - Other-page scenes, the extra page-transition treatment, and the projects page are not started.
 - Final desktop and mobile captures, the full scroll recording, and the diff review against `origin/main` still need to be done after the remaining work.
 - `pnpm build` prints a warning that `src/icons` is missing. The build still completes. Icons used by the site come from the Iconify set already configured in `astro.config.mjs`.

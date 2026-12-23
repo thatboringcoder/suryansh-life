@@ -1,0 +1,120 @@
+---
+import type { BlogGraphData } from "@/utils/blogGraph";
+
+interface Props {
+  graph: BlogGraphData;
+  focusId?: string;
+  compact?: boolean;
+}
+
+const { graph, focusId, compact = false } = Astro.props;
+const payload = JSON.stringify({ ...graph, focusId: focusId ?? null, compact });
+---
+
+<section
+  class:list={["blog-graph", compact && "blog-graph-compact"]}
+  data-blog-graph
+  aria-label={compact ? "Nearby posts" : "Post graph"}
+>
+  <canvas class="blog-graph-canvas" aria-hidden="true"></canvas>
+  <div class="blog-graph-card" hidden>
+    <a class="blog-graph-card-link" href="/blog">
+      <img class="blog-graph-card-image" alt="" hidden />
+      <span class="blog-graph-card-date"></span>
+      <strong class="blog-graph-card-title"></strong>
+      <span class="blog-graph-card-excerpt"></span>
+    </a>
+  </div>
+  <script type="application/json" data-blog-graph-data set:html={payload} />
+</section>
+
+<style>
+  .blog-graph {
+    position: relative;
+    height: min(62vh, 34rem);
+    margin: 0 0 1.75rem;
+    overflow: hidden;
+    border: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
+    border-radius: 1.75rem;
+    background:
+      radial-gradient(circle at 50% 42%, oklch(0.86 0.05 var(--hue-primary) / 0.16), transparent 46%),
+      linear-gradient(to bottom, oklch(0.28 0.02 var(--hue-sky) / 0.08), transparent 70%);
+    touch-action: pan-y;
+  }
+
+  .blog-graph-compact {
+    height: 16rem;
+    margin: 2rem 0 0;
+  }
+
+  :global(.dark) .blog-graph {
+    background:
+      radial-gradient(circle at 50% 42%, oklch(0.78 0.06 var(--hue-primary) / 0.18), transparent 48%),
+      linear-gradient(to bottom, oklch(0.16 0.02 var(--hue-sky) / 0.55), oklch(0.12 0.02 var(--hue-sky) / 0.2));
+  }
+
+  .blog-graph-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .blog-graph-card {
+    position: absolute;
+    z-index: 2;
+    width: min(18rem, calc(100% - 1.5rem));
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    background: color-mix(in oklab, var(--card) 92%, transparent);
+    box-shadow: 0 12px 40px oklch(0.2 0.02 var(--hue-sky) / 0.18);
+    backdrop-filter: blur(10px);
+  }
+
+  .blog-graph-card-link {
+    display: grid;
+    gap: 0.35rem;
+    padding: 0.85rem 0.95rem 0.95rem;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .blog-graph-card-image {
+    width: 100%;
+    height: 6.5rem;
+    object-fit: cover;
+    border-radius: 0.7rem;
+  }
+
+  .blog-graph-card-date {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.72rem;
+    color: var(--muted-foreground);
+  }
+
+  .blog-graph-card-title {
+    font-family: var(--font-serif, serif);
+    font-size: 1.05rem;
+    line-height: 1.25;
+  }
+
+  .blog-graph-card-excerpt {
+    color: var(--muted-foreground);
+    font-size: 0.86rem;
+    line-height: 1.45;
+  }
+
+  @media (max-width: 720px) {
+    .blog-graph {
+      height: 22rem;
+    }
+
+    .blog-graph-compact {
+      height: 14rem;
+    }
+  }
+</style>
+
+<script>
+  import { initBlogGraphs } from "@/scripts/blogGraph";
+  initBlogGraphs();
+</script>

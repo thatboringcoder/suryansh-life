@@ -11,6 +11,8 @@ import { estimateReadingMinutes } from "@/utils/readingTime";
 import { withBase } from "@/utils/url";
 import { siteConfig } from "@/site.config";
 import SpinMark from "@/components/SpinMark.astro";
+import BlogGraph from "@/components/BlogGraph.astro";
+import { buildBlogGraph } from "@/utils/blogGraph";
 
 export async function getStaticPaths() {
   const posts = await getCollection("blog");
@@ -43,6 +45,16 @@ const tocHeadings = headings.filter((h) => h.depth >= 1 && h.depth <= 4);
 const giscusConfigJson: string | null = siteConfig.comments
   ? JSON.stringify(siteConfig.comments)
   : null;
+const fullGraph = buildBlogGraph(await getCollection("blog"));
+const neighborIds = new Set<string>([post.id]);
+for (const edge of fullGraph.edges) {
+  if (edge.a === post.id) neighborIds.add(edge.b);
+  if (edge.b === post.id) neighborIds.add(edge.a);
+}
+const graph = {
+  nodes: fullGraph.nodes.filter((node) => neighborIds.has(node.id)),
+  edges: fullGraph.edges.filter((edge) => neighborIds.has(edge.a) && neighborIds.has(edge.b)),
+};
 ---
 
 <BaseLayout
@@ -250,6 +262,8 @@ const giscusConfigJson: string | null = siteConfig.comments
             </div>
           )
         }
+
+        <BlogGraph graph={graph} focusId={post.id} compact />
 
         <!-- Giscus Comments -->
         {
