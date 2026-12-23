@@ -138,7 +138,7 @@ Explore, About, Friends, Blog, tags, RSS, search, and view transitions are still
 
 Do the simplest strong version of each item first. If an item will not fit, leave it out cleanly and say so here. Do not leave a half-built page on the branch.
 
-A first version of items 1, 2, 3, and 5 is already on the branch. Finish the gaps. Item 4 has not been started beyond the existing route curtain.
+A first version of items 1, 2, 3, 4, and 5 is already on the branch. Finish the gaps.
 
 ### 1. Scroll-changing homepage scenes
 
@@ -210,7 +210,7 @@ A first version of these scenes is on the branch. Check contrast in light and da
 
 ### 4. Page transitions
 
-The existing Astro view transitions and route curtain in `src/components/RouteTransitionOverlay.astro` still run. A separate short carry of light from one page to the next has not been added. If you add it, do not block navigation, and skip the extra motion for reduced motion.
+The existing Astro view transitions and route curtain in `src/components/RouteTransitionOverlay.astro` still run. `src/scripts/lightCarry.ts` adds a short, non-blocking carry of light on page changes. It skips reduced motion and does not delay navigation. The route curtain still covers top-level section changes.
 
 ### 5. Projects page
 
@@ -229,7 +229,7 @@ Still to finish:
 - The blog graph is in place on `/blog` and at the end of each post. Hover, tap, drag, wormhole travel, reduced motion, and dark mode still need a live check.
 - Other pages now have their own quiet scenes. They still need a live check for contrast, phone smoothness, and reduced motion. The veil is hidden on the homepage.
 - `/projects` uses a static list of public non-fork repositories. Recheck that list against GitHub if you change the page.
-- The existing route curtain is unchanged. A separate light-carry transition was left out rather than half built.
+- A short light-carry transition now runs with page changes. The existing route curtain still covers top-level section changes. Confirm the carry does not block clicks or reduced-motion navigation.
 - `pnpm build` prints a warning that `src/icons` is missing. The build still completes.
 - Astro allows only one `pnpm dev` server and only one `pnpm preview` server. Use the running one, or stop it before starting another.
 

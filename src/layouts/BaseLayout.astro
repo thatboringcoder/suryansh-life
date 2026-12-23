@@ -164,7 +164,9 @@ const themeStyle: string = themeStyleParts.join("; ");
     <SiteNav />
     <script>
       import { initWorldVeil } from "@/scripts/worldVeil";
+      import { initLightCarry } from "@/scripts/lightCarry";
       initWorldVeil();
+      initLightCarry();
     </script>
     <!-- Bottom clearance for fixed site navigation bar -->
     {!dontIncludeFABPadding && <div class="h-24" />}
