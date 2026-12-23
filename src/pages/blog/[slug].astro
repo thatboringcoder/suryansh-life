@@ -12,6 +12,7 @@ import { withBase } from "@/utils/url";
 import { siteConfig } from "@/site.config";
 import SpinMark from "@/components/SpinMark.astro";
 import BlogGraph from "@/components/BlogGraph.astro";
+import PhotoCredit from "@/components/PhotoCredit.astro";
 import { buildBlogGraph } from "@/utils/blogGraph";
 
 export async function getStaticPaths() {
@@ -264,6 +265,7 @@ const graph = {
         }
 
         <BlogGraph graph={graph} focusId={post.id} compact />
+        <PhotoCredit kind="night-sky" />
 
         <!-- Giscus Comments -->
         {

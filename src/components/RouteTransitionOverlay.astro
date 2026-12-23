@@ -1,102 +1,121 @@
 ---
-import RouteIcon from "./RouteIcon.astro";
-import { siteConfig } from "@/site.config";
+import { withBase } from "@/utils/url";
 
-const STRIPS = [0, 1, 2, 3] as const;
-const routesPayload: string = JSON.stringify(siteConfig.navigation.routes);
+const skySrc = withBase("/photos/sky-900.webp");
+const barleySrc = withBase("/videos/wind-barley-end.webp");
 ---
 
 <div
   id="route-transition-overlay"
-  class="route-transition-overlay is-idle pointer-events-none fixed inset-0 z-9998 touch-none overflow-hidden overscroll-none"
+  class="route-dissolve is-idle pointer-events-none fixed inset-0 z-9998 touch-none overflow-hidden overscroll-none"
   aria-hidden="true"
   transition:persist="route-curtain"
 >
-  {
-    STRIPS.map((index) => (
-      <div
-        class="route-transition-strip absolute right-0 left-0 isolate overflow-hidden bg-accent will-change-[clip-path]"
-        data-rt-strip={index}
-        style={`top: ${index * 25}%; height: calc(25% + 2px);`}
-      />
-    ))
-  }
-  <div
-    class="route-copy absolute inset-0 flex flex-col items-center justify-center gap-3 text-primary select-none"
-  >
-    <RouteIcon />
-    <div class="flex items-baseline gap-2.5">
-      <span
-        data-rt-index
-        class="font-mono text-xs tracking-[0.12em] text-muted-foreground"
-      ></span>
-      <span
-        data-rt-label
-        class="font-serif text-2xl font-semibold tracking-[0.14em] text-foreground"
-      ></span>
-    </div>
-    <span
-      data-rt-path
-      class="absolute bottom-8 font-mono text-xs tracking-[0.08em] text-muted-foreground"
-    ></span>
-  </div>
+  <div class="route-dissolve-mist" data-dissolve-plate></div>
+  <img
+    class="route-dissolve-plate route-dissolve-sky"
+    data-dissolve-plate
+    src={skySrc}
+    alt=""
+    decoding="async"
+    loading="eager"
+  />
+  <img
+    class="route-dissolve-plate route-dissolve-barley"
+    data-dissolve-plate
+    src={barleySrc}
+    alt=""
+    decoding="async"
+    loading="eager"
+  />
 </div>
 
 <style>
-  .route-transition-overlay.is-idle {
+  .route-dissolve {
+    opacity: 0;
+    background: oklch(0.78 0.03 75);
+  }
+
+  :global(.dark) .route-dissolve {
+    background: oklch(0.16 0.02 250);
+  }
+
+  .route-dissolve.is-idle {
     visibility: hidden;
   }
 
-  .route-transition-overlay:not(.is-idle) {
+  .route-dissolve:not(.is-idle) {
     visibility: visible;
     pointer-events: auto;
   }
 
-  .route-transition-strip {
-    clip-path: inset(0 100% 0 0);
+  .route-dissolve-mist,
+  .route-dissolve-plate {
+    position: absolute;
+    inset: -6%;
+    width: 112%;
+    height: 112%;
   }
 
-  .is-idle .route-copy {
-    display: none;
+  .route-dissolve-mist {
+    background:
+      radial-gradient(ellipse at 50% 42%, oklch(0.9 0.03 80 / 0.55), transparent 62%),
+      linear-gradient(to bottom, oklch(0.72 0.03 70 / 0.35), oklch(0.62 0.03 60 / 0.2));
   }
 
-  .route-copy {
-    animation: arrive 125ms ease-out 145ms backwards;
+  :global(.dark) .route-dissolve-mist {
+    background:
+      radial-gradient(ellipse at 50% 38%, oklch(0.28 0.03 250 / 0.45), transparent 64%),
+      linear-gradient(to bottom, oklch(0.12 0.02 250 / 0.2), oklch(0.1 0.02 240 / 0.45));
   }
 
-  .is-leaving .route-copy {
-    animation: depart 125ms ease-in 55ms forwards;
+  .route-dissolve-plate {
+    object-fit: cover;
+    opacity: 0;
+    transform: scale(1.045);
   }
 
-  @keyframes arrive {
-    from {
-      opacity: 0;
-      transform: translateY(5px);
-    }
+  .route-dissolve-plate.is-ready {
+    opacity: 1;
   }
 
-  @keyframes depart {
-    to {
-      opacity: 0;
-      transform: translateY(-4px);
-    }
+  .route-dissolve-sky {
+    opacity: 0;
+    mix-blend-mode: multiply;
+    mask-image: radial-gradient(ellipse at 50% 36%, black 28%, transparent 74%);
+  }
+
+  .route-dissolve-sky.is-ready {
+    opacity: 0.22;
+  }
+
+  :global(.dark) .route-dissolve-sky.is-ready {
+    mix-blend-mode: screen;
+    opacity: 0.3;
+  }
+
+  .route-dissolve-barley {
+    mix-blend-mode: multiply;
+    mask-image: radial-gradient(ellipse at 50% 70%, black 18%, transparent 72%);
+  }
+
+  .route-dissolve-barley.is-ready {
+    opacity: 0.42;
+  }
+
+  :global(.dark) .route-dissolve-barley.is-ready {
+    mix-blend-mode: soft-light;
+    opacity: 0.4;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .route-transition-overlay {
+    .route-dissolve {
       display: none !important;
     }
   }
 </style>
 
-<script
-  is:inline
-  id="route-curtain-data"
-  type="application/json"
-  set:html={routesPayload}
-/>
-
 <script>
-  import { initRouteCurtain } from "@/scripts/routeCurtain";
-  initRouteCurtain();
+  import { initRouteDissolve } from "@/scripts/routeDissolve";
+  initRouteDissolve();
 </script>

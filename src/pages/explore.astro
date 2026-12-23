@@ -10,6 +10,7 @@ import DecorativeTitle from "@/components/DecorativeTitle.astro";
 import ExpressiveItalic from "@/components/expressive/ExpressiveItalic.astro";
 import { Icon } from "astro-icon/components";
 import SpinMark from "@/components/SpinMark.astro";
+import PhotoCredit from "@/components/PhotoCredit.astro";
 
 const { navigation, author } = siteConfig;
 ---
@@ -63,5 +64,6 @@ const { navigation, author } = siteConfig;
         </>
       )
     }
+    <PhotoCredit kind="frost" />
   </main>
 </BaseLayout>

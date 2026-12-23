@@ -22,7 +22,7 @@ Pexels pages could not be opened from this workspace, so those earlier downloads
 - Licence: Public domain in the United States (NASA material). NASA guidelines: https://www.nasa.gov/nasa-brand-center/images-and-media/
 - Source: https://images.nasa.gov/details/KSC-20191031-PH-GEB01_0004
 - Changes: cropped to the open star field above the grass, resized, compressed, and graded
-- Used as: `public/photos/sky-900.webp`, `public/photos/sky-1600.webp`, and the matching AVIF files
+- Used as: `public/photos/sky-900.webp`, `public/photos/sky-1600.webp`, the matching AVIF files, and the page-dissolve overlay
 
 ## Night-sky time-lapse
 
@@ -33,6 +33,7 @@ Pexels pages could not be opened from this workspace, so those earlier downloads
 - Also: https://www.flickr.com/photos/50259538@N02/8062823589/
 - Changes: the 4.3 second clip was warmed slightly, resized to 720 and 1280 pixels wide, and encoded as muted WebM and MP4 loops, with a poster frame
 - Used as: `public/footage/sky-720.webm`, `public/footage/sky-720.mp4`, `public/footage/sky-1280.webm`, `public/footage/sky-1280.mp4`, `public/footage/sky-poster.webp`, and `public/photos/world/night-sky.webp`
+- The night-sky still also sits behind the blog page and the blog graph in dark mode. The blog and each post show a short credit for Johann Mynhardt and CC BY 2.0.
 
 ## Fireflies
 
@@ -135,6 +136,11 @@ Pexels pages could not be opened from this workspace, so those earlier downloads
 - Source: https://commons.wikimedia.org/wiki/File:Fern_Frost.JPG
 - Changes: resized and compressed
 - Used as: `public/photos/world/frost.webp`
+- Explore, the tag index, and each tag page show a short credit for RonRochester and CC BY 3.0.
+
+## Page dissolve
+
+The dissolve between pages uses the NASA night-sky still and the site's existing barley end frame, `/videos/wind-barley-end.webp`. No new photograph was added for that overlay.
 
 A Chladni-plate photograph was checked and left unused because the lab bench and instrument text would sit behind the page.
 

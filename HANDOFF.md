@@ -95,7 +95,7 @@ Drawn sparks are no longer used. The firefly scene is a long-exposure photograph
 - `src/utils/blogGraph.ts` builds nodes and edges at build time from the `blog` collection. Project posts are skipped. Edges are date neighbours, shared tags, and `/blog/...` links found in post bodies.
 - Preview text uses an optional frontmatter `description` when one exists. Otherwise it uses the opening words of the post. A post with no hero image shows no image on the card.
 - `src/components/BlogGraph.astro` renders the canvas, preview card, and JSON payload.
-- `src/scripts/blogGraph.ts` runs a small spring layout with gentle drift, drag, hover or tap preview, keyboard focus, arrows and Enter, and a short dive overlay before navigation. On a wide screen the preview card is placed so it does not cover the other dots. On a narrow screen the card sits below the graph, and the page scrolls it above the bottom navigation. Preview images use a small WebP built from the post hero image. The graph mounts once per page, and leaving or finishing a drag clears the highlight. A vertical swipe on the graph still scrolls the page.
+- `src/scripts/blogGraph.ts` runs a small spring layout with gentle drift, drag, hover or tap preview, keyboard focus, arrows and Enter, and opens a post through the shared page dissolve. On a wide screen the preview card is placed so it does not cover the other dots. On a narrow screen the card sits below the graph, and the page scrolls it above the bottom navigation. Preview images use a small WebP built from the post hero image. The graph mounts once per page, and leaving or finishing a drag clears the highlight. A vertical swipe on the graph still scrolls the page.
 - `/blog` shows the graph above the existing list and pagination. The list markup is unchanged and still works without JavaScript. The page veil on `/blog` is only a quiet wave, so the graph dots stay the only post dots.
 - Each post in `src/pages/blog/[slug].astro` ends with a compact graph of that post and its neighbours.
 
@@ -111,9 +111,10 @@ With the current three posts, date order is the main real relationship. Only Hel
 
 ### Other pages and projects
 
+- Internal links dissolve through a dusk overlay. The floating light dots and the strip curtain are removed.
 - `src/layouts/BaseLayout.astro` adds `#world-veil`. `src/scripts/worldVeil.ts` now lays a quiet real photograph behind each page except the homepage: ripple-tank interference on posts, a sunflower on Projects, star trails on About, Jupiter and its moons on Friends, window frost on Explore and tags, and a night sky on the blog. The photographs drift slowly and stay faint so the text stays readable. Reduced motion draws a still frame. In dark mode the blog graph sits on the real night-sky photograph.
 - Small `SpinMark` decorations were added to page titles. Original headings and body text stay.
-- `/projects` is `src/pages/projects.astro`. It lists public non-fork repositories from https://github.com/thatboringcoder, using each repository's GitHub name, description, and link. The list is written into the page, not fetched in the browser. Nav, Explore, and the route curtain include Projects.
+- `/projects` is `src/pages/projects.astro`. It lists public non-fork repositories from https://github.com/thatboringcoder, using each repository's GitHub name, description, and link. The list is written into the page, not fetched in the browser. Nav and Explore include Projects.
 - `src/site.config.ts` updates the home description and adds the Projects links. The site description now uses facts already present in About and the posts.
 - `src/components/BaseHead.astro` only emits social image tags when an image exists, and resolves them against the site URL. `public/og.png` and `scripts/generate-og.mjs` were added for that image.
 
@@ -153,12 +154,12 @@ Graph rules:
 - Hovering a dot lights its connections and dims the rest.
 - Dots can be dragged and drift gently, with physics that settles.
 - The graph must not trap page scrolling on phones.
-- Opening a post should feel like falling through a short wormhole into that dot, under about a second, never blocking navigation, and skipped for reduced motion.
+- Opening a post from the graph uses the same page dissolve as every other internal link. Do not add a second dive overlay.
 - At the end of each post, show a small version of the graph with that post and its neighbours, so the reader can keep travelling from post to post.
 - The graph should look good with only a few posts and still work with many.
 - Interaction is wanted on the blog. The homepage rule of nothing to click does not apply here.
 
-The current graph covers hover preview, keyboard focus preview, tap preview, drag, phone scrolling, the dive into a post, reduced-motion skip, and the neighbour graph at the end of a post. Recheck them if you change the graph again.
+The current graph covers hover preview, keyboard focus preview, tap preview, drag, phone scrolling, opening a post through the shared page dissolve, and the neighbour graph at the end of a post. Recheck them if you change the graph again.
 
 ### 3. Scenes for the other pages
 
@@ -177,11 +178,11 @@ A first version of these scenes is on the branch. Check contrast in light and da
 
 ### 4. Page transitions
 
-The existing Astro view transitions and route curtain in `src/components/RouteTransitionOverlay.astro` still run. `src/scripts/lightCarry.ts` adds a short, non-blocking carry of light on page changes. It skips reduced motion and does not delay navigation. The route curtain still covers top-level section changes.
+Internal navigation uses one dissolve. `src/scripts/lightCarry.ts` and the strip curtain are gone. `src/components/RouteTransitionOverlay.astro` and `src/scripts/routeDissolve.ts` sink the current page into a dusk made from the NASA night-sky still and the barley end frame, then let the next page emerge. There is no text, icon, or hard strip. The dissolve starts on tap, lasts about 740 ms on a fast local load, and does not wait for an image that is still loading. The thin top bar in `src/components/PageLoader.astro` appears only if the load is still going after about half a second. Reduced motion skips the dissolve. The theme toggle keeps its own circular transition.
 
 ### 5. Projects page
 
-`/projects` is on the branch, with a nav link, an Explore card, and a route-curtain entry. It lists public non-fork repositories from https://github.com/thatboringcoder, using each repository's GitHub name, description, and link. If a repository description is empty, leave it blank rather than guess. Do not add repositories that are not public.
+`/projects` is on the branch, with a nav link and an Explore card. It lists public non-fork repositories from https://github.com/thatboringcoder, using each repository's GitHub name, description, and link. If a repository description is empty, leave it blank rather than guess. Do not add repositories that are not public.
 
 Still to finish:
 
@@ -198,7 +199,8 @@ Still to finish:
 - The blog graph is in place on `/blog` and at the end of each post. On touch, the first tap shows the card below the graph, and a tap on the card opens the post.
 - Other pages now have their own quiet scenes. They still need a live check for contrast, phone smoothness, and reduced motion. The veil is hidden on the homepage.
 - `/projects` uses a static list of public non-fork repositories. Recheck that list against GitHub if you change the page.
-- A short light-carry transition now runs with page changes. The existing route curtain still covers top-level section changes. Confirm the carry does not block clicks or reduced-motion navigation.
+- Page changes now use one dusk dissolve. The seven floating dots and the strip curtain are removed. A phone-sized recording of Home, Blog, a post, Projects, About, and Home showed the dissolve with no dots and no hard strips. A real phone GPU was not used; the check ran in desktop Chrome at a phone viewport.
+- Explore, tag pages, the blog, and posts now show the CC BY credit for the photograph behind them. Homepage credits link to the source pages.
 - `pnpm build` prints a warning that `src/icons` is missing. The build still completes.
 - Astro allows only one `pnpm dev` server and only one `pnpm preview` server. Use the running one, or stop it before starting another.
 
@@ -211,7 +213,7 @@ Still to finish:
 5. Check light mode and dark mode.
 6. Open `/blog`, a post, `/about`, `/explore`, `/friends`, `/projects`, `/tag`, and `/rss.xml`.
 7. On `/blog`, hover or tap a dot, drag a dot, and open a post from the graph. Confirm the original list is still below the graph.
-8. Confirm search with the command palette, and confirm a route change still uses the existing view transition.
+8. Confirm search with the command palette, and confirm a route change uses the dusk dissolve once, with no dots and no strip curtain.
 9. Run `pnpm build`.
 10. Compare the branch with `origin/main` and confirm no original page, post, or video file was removed.
 11. Read `CREDITS.md` and confirm every photograph still has a source and licence.

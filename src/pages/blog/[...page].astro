@@ -11,6 +11,7 @@ import ExpressiveItalic from "@/components/expressive/ExpressiveItalic.astro";
 import ExpressiveBadge from "@/components/expressive/ExpressiveBadge.astro";
 import SpinMark from "@/components/SpinMark.astro";
 import BlogGraph from "@/components/BlogGraph.astro";
+import PhotoCredit from "@/components/PhotoCredit.astro";
 import { buildBlogGraph } from "@/utils/blogGraph";
 
 interface Props {
@@ -102,5 +103,6 @@ const graph = await buildBlogGraph(await getCollection("blog"));
     </div>
 
     <ArticlesNavigator page={page} basePath="/blog" />
+    <PhotoCredit kind="night-sky" />
   </main>
 </BaseLayout>

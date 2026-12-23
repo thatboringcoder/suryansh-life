@@ -1,3 +1,5 @@
+import { navigate } from "astro:transitions/client";
+
 interface GraphNode {
   id: string;
   title: string;
@@ -348,34 +350,11 @@ function mountGraph(root: HTMLElement): void {
   };
 
   const dive = (node: LiveNode): void => {
-    if (reduced || diving) {
-      window.location.href = node.href;
-      return;
-    }
+    if (diving) return;
     diving = true;
-    const rect = canvas.getBoundingClientRect();
-    const x = node.x + rect.left;
-    const y = node.y + rect.top;
-    const overlay = document.createElement("div");
-    overlay.className = "blog-graph-dive";
-    overlay.style.cssText = [
-      "position:fixed",
-      "inset:0",
-      "z-index:80",
-      "pointer-events:none",
-      "background:radial-gradient(circle at center, rgba(255,236,186,0.95), rgba(18,16,24,0.96) 46%)",
-      `clip-path:circle(10px at ${x}px ${y}px)`,
-      "transition:clip-path 420ms ease",
-    ].join(";");
-    document.body.appendChild(overlay);
-    requestAnimationFrame(() => {
-      overlay.style.clipPath = `circle(150vmax at ${x}px ${y}px)`;
+    void navigate(node.href).finally(() => {
+      diving = false;
     });
-    const go = (): void => {
-      window.location.href = node.href;
-    };
-    window.setTimeout(go, 460);
-    window.setTimeout(go, 900);
   };
 
   const onPointerDown = (event: PointerEvent): void => {
@@ -533,7 +512,7 @@ function mountGraph(root: HTMLElement): void {
       return;
     }
     const node = byId.get(selectedId ?? hoverId ?? "") ?? null;
-    if (!node || reduced) return;
+    if (!node) return;
     event.preventDefault();
     dive(node);
   };
