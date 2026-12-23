@@ -553,7 +553,7 @@ function mountFieldScene(): void {
     const cx = width * 0.5;
     const cy = height * 0.44;
     const live = reducedMotion ? 0 : time;
-    const follow = reducedMotion ? 1 : 0.28;
+    const follow = reducedMotion ? 1 : 0.38;
     const span = Math.min(width, height);
 
     for (let i = 0; i < sparks.length; i += 1) {
@@ -574,7 +574,7 @@ function mountFieldScene(): void {
       const startR = Math.hypot(dx, dy) || 1;
       const startA = Math.atan2(dy, dx);
       const inward = gather * gather;
-      const spiralR = lerp(startR, 10 + spark.orbit * span * 0.13, inward);
+      const spiralR = lerp(startR, 8 + spark.orbit * span * 0.1, inward);
       const spiralA = startA + gather * (2.4 + spark.lag * 1.8) + live * spark.spin * gather;
       const tremble = reducedMotion ? 0 : Math.sin(live * 2.1 + spark.seed) * (1.2 + gather * 2.4);
       const coreX = cx + Math.cos(spiralA) * spiralR * (1.02 + spark.tilt * 0.08) + tremble;
@@ -587,7 +587,7 @@ function mountFieldScene(): void {
       const splitY = cy + Math.sin(waveA) * waveR * 0.92;
 
       const breath = reducedMotion ? 1 : 1 + Math.sin(live * 0.62) * 0.05;
-      const emberR = (7 + spark.orbit * span * 0.075) * breath;
+      const emberR = (6 + spark.orbit * span * 0.055) * breath;
       const emberA = spark.seed + live * spark.spin * 0.42;
       const emberX = cx + Math.cos(emberA) * emberR * (1.04 + spark.tilt * 0.05);
       const emberY = cy + Math.sin(emberA) * emberR * 0.94;
@@ -704,7 +704,7 @@ function mountFieldScene(): void {
     const time = (now - startTime) / 1000;
     readProgress();
     const target = reducedMotion ? 1 : scrollProgress;
-    const ease = 1 - Math.exp(-dt * 7.4);
+    const ease = 1 - Math.exp(-dt * 9.5);
     shownProgress = reducedMotion ? 1 : lerp(shownProgress, target, ease);
     if (Math.abs(target - shownProgress) < 0.0004) shownProgress = target;
     const progress = shownProgress;
