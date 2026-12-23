@@ -112,7 +112,7 @@ Drawn barcode stalks stay hidden while the photo is available, and appear only i
 - `src/utils/blogGraph.ts` builds nodes and edges at build time from the `blog` collection. Project posts are skipped. Edges are date neighbours, shared tags, and `/blog/...` links found in post bodies.
 - Preview text uses an optional frontmatter `description` when one exists. Otherwise it uses the opening words of the post. A post with no hero image shows no image on the card.
 - `src/components/BlogGraph.astro` renders the canvas, preview card, and JSON payload.
-- `src/scripts/blogGraph.ts` runs a small spring layout with gentle drift, drag, hover or tap preview, keyboard focus, arrows and Enter, and a short dive overlay before navigation. The preview card is placed so it does not cover the other dots. Preview images use a small WebP built from the post hero image.
+- `src/scripts/blogGraph.ts` runs a small spring layout with gentle drift, drag, hover or tap preview, keyboard focus, arrows and Enter, and a short dive overlay before navigation. The preview card is placed so it does not cover the other dots. Preview images use a small WebP built from the post hero image. The graph mounts once per page, and leaving or finishing a drag clears the highlight.
 - `/blog` shows the graph above the existing list and pagination. The list markup is unchanged and still works without JavaScript. The page veil on `/blog` is only a quiet wave, so the graph dots stay the only post dots.
 - Each post in `src/pages/blog/[slug].astro` ends with a compact graph of that post and its neighbours.
 

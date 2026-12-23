@@ -314,7 +314,7 @@ function mountGraph(root: HTMLElement): void {
     draw();
     const active = nodes.find((node) => node.id === (hoverId ?? selectedId)) ?? null;
     if (active && !card.hidden) showCard(active);
-    if (!reduced || dragId) frame = requestAnimationFrame(tick);
+    if (running && (!reduced || dragId)) frame = requestAnimationFrame(tick);
   };
 
   const start = (): void => {
@@ -470,36 +470,24 @@ function mountGraph(root: HTMLElement): void {
     event.preventDefault();
   };
 
-  cardLink.addEventListener("click", (event) => {
-    if (!ignoreCardClick) return;
-    event.preventDefault();
-    ignoreCardClick = false;
-  });
-
   canvas.tabIndex = 0;
   canvas.removeAttribute("aria-hidden");
   resize();
   draw();
   start();
 
-  canvas.addEventListener("pointerdown", onPointerDown);
-  canvas.addEventListener("pointermove", onPointerMove);
-  canvas.addEventListener("pointerup", onPointerUp);
-  canvas.addEventListener("lostpointercapture", () => {
-    if (coarse || dragId) return;
-    if (!canvas.matches(":hover")) clearPreview();
-  });
   const clearPreview = (): void => {
     hoverId = payload.focusId;
+    selectedId = payload.focusId;
     showCard(payload.focusId ? byId.get(payload.focusId) ?? null : null);
     draw();
   };
-  canvas.addEventListener("pointerleave", (event) => {
+  const onPointerLeave = (event: PointerEvent): void => {
     if (coarse) return;
     if (event.relatedTarget instanceof Node && card.contains(event.relatedTarget)) return;
     clearPreview();
-  });
-  card.addEventListener("pointerleave", (event) => {
+  };
+  const onCardLeave = (event: PointerEvent): void => {
     if (coarse) return;
     if (
       event.relatedTarget instanceof Node &&
@@ -508,22 +496,41 @@ function mountGraph(root: HTMLElement): void {
       return;
     }
     clearPreview();
-  });
-  canvas.addEventListener("keydown", onKey);
-  canvas.addEventListener("focus", () => {
+  };
+  const onLostCapture = (): void => {
+    if (coarse || dragId) return;
+    if (!canvas.matches(":hover")) clearPreview();
+  };
+  const onFocus = (): void => {
     const node = byId.get(hoverId ?? selectedId ?? payload.focusId ?? nodes[0].id) ?? nodes[0];
     hoverId = node.id;
     selectedId = node.id;
     showCard(node);
     draw();
-  });
-  canvas.addEventListener("blur", (event) => {
+  };
+  const onBlur = (event: FocusEvent): void => {
     if (coarse) return;
     if (event.relatedTarget instanceof Node && card.contains(event.relatedTarget)) return;
     clearPreview();
-  });
-  window.addEventListener("resize", resize);
+  };
   const onTheme = (): void => draw();
+  const onCardClick = (event: MouseEvent): void => {
+    if (!ignoreCardClick) return;
+    event.preventDefault();
+    ignoreCardClick = false;
+  };
+
+  canvas.addEventListener("pointerdown", onPointerDown);
+  canvas.addEventListener("pointermove", onPointerMove);
+  canvas.addEventListener("pointerup", onPointerUp);
+  canvas.addEventListener("lostpointercapture", onLostCapture);
+  canvas.addEventListener("pointerleave", onPointerLeave);
+  card.addEventListener("pointerleave", onCardLeave);
+  canvas.addEventListener("keydown", onKey);
+  canvas.addEventListener("focus", onFocus);
+  canvas.addEventListener("blur", onBlur);
+  cardLink.addEventListener("click", onCardClick);
+  window.addEventListener("resize", resize);
   window.addEventListener("theme-change", onTheme);
 
   cleanups.push(() => {
@@ -531,6 +538,13 @@ function mountGraph(root: HTMLElement): void {
     canvas.removeEventListener("pointerdown", onPointerDown);
     canvas.removeEventListener("pointermove", onPointerMove);
     canvas.removeEventListener("pointerup", onPointerUp);
+    canvas.removeEventListener("lostpointercapture", onLostCapture);
+    canvas.removeEventListener("pointerleave", onPointerLeave);
+    card.removeEventListener("pointerleave", onCardLeave);
+    canvas.removeEventListener("keydown", onKey);
+    canvas.removeEventListener("focus", onFocus);
+    canvas.removeEventListener("blur", onBlur);
+    cardLink.removeEventListener("click", onCardClick);
     window.removeEventListener("resize", resize);
     window.removeEventListener("theme-change", onTheme);
   });
