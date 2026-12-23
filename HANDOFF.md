@@ -126,7 +126,7 @@ With the current three posts, date order is the main real relationship. Only Hel
 
 ### Other pages and projects
 
-- `src/layouts/BaseLayout.astro` adds `#world-veil`. `src/scripts/worldVeil.ts` draws a faint field of lights on every page except the homepage. On post pages the lights stay in the upper part of the screen. On `/friends` two lights mirror each other. Reduced motion draws a still frame.
+- `src/layouts/BaseLayout.astro` adds `#world-veil`. `src/scripts/worldVeil.ts` draws a quiet scene on every page except the homepage. Listing pages use a light constellation and a slow wave. Post pages keep an interference pattern in the header only. About has slow orbital rings around the header. Friends shows two lights that mirror each other. Reduced motion draws a still frame.
 - Small `SpinMark` decorations were added to page titles. Original headings and body text stay.
 - `/projects` is `src/pages/projects.astro`. It lists public non-fork repositories from https://github.com/thatboringcoder, using each repository's GitHub name, description, and link. The list is written into the page, not fetched in the browser. Nav, Explore, and the route curtain include Projects.
 - `src/site.config.ts` updates the home description and adds the Projects links. The site description now uses facts already present in About and the posts.
@@ -206,7 +206,7 @@ After the blog graph, give the other pages a quiet piece of the same world. Read
 
 Pages to cover: `/blog`, `/blog/[slug]`, `/tag`, `/tag/[tag]`, `/explore`, `/about`, `/friends`, `/projects`.
 
-The current veil is only a faint field of lights. Strengthen each page's scene without covering text or making lists harder to use. About still needs its own quiet scene. The projects page can share the same calm world as Explore.
+A first version of these scenes is on the branch. Check contrast in light and dark mode, and keep motion away from article body text. The projects page shares the listing constellation.
 
 ### 4. Page transitions
 
@@ -227,7 +227,7 @@ Still to finish:
 - At the constellation scroll point the sky can still read as late dusk. Night deepens as the sphere forms.
 - Fireflies, constellations, and the sphere are present, but the four scenes still need a careful phone and dark-mode pass.
 - The blog graph is in place on `/blog` and at the end of each post. Hover, tap, drag, wormhole travel, reduced motion, and dark mode still need a live check.
-- Other pages have a faint fixed veil of lights. Friends shows two lights that mirror each other. Post pages keep that veil in the upper part of the screen only. The veil is hidden on the homepage. About does not yet have its own scene.
+- Other pages now have their own quiet scenes. They still need a live check for contrast, phone smoothness, and reduced motion. The veil is hidden on the homepage.
 - `/projects` uses a static list of public non-fork repositories. Recheck that list against GitHub if you change the page.
 - The existing route curtain is unchanged. A separate light-carry transition was left out rather than half built.
 - `pnpm build` prints a warning that `src/icons` is missing. The build still completes.

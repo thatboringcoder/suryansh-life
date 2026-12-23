@@ -8,7 +8,7 @@ import { Icon } from "astro-icon/components";
 import SpinMark from "@/components/SpinMark.astro";
 
 <BaseLayout title="About" showTitleTemplate>
-  <main>
+  <main data-world="about">
     <div class="mt-12 mb-4 flex flex-col items-center px-4">
       <Avatar src={siteConfig.author.avatar} alt={siteConfig.author.name} />
       <h1 class="page-title mt-5 flex items-center justify-center gap-3"><SpinMark />About <ExpressiveItalic>Me</ExpressiveItalic></h1>
