@@ -134,7 +134,7 @@ The barley join, the particle core, and the real sky and moon are on the branch.
 - Confirm reduced motion shows a still ember and the KIIT line.
 - Confirm light mode and dark mode both keep the line readable.
 - The night sky photograph can still show a soft horizontal change where it meets the field. Soften that further if it reads as a cut. Some stars in the NASA plate are slightly elongated; if they read as rain, crop or replace that plate with another public-domain night sky of point stars.
-- The resting ember should stay a round, quiet glow. If the centre blows out to white, lower particle alpha before adding more particles.
+- The resting ember should stay a round, quiet glow. A desktop check showed sparks gathering into a swirling core, then a brighter ring, then a quieter ember with the KIIT sentence. If the centre blows out to white, lower particle alpha before adding more particles.
 - Scrolling back to the join should clear leftover spark trails, so the barley hold stays clean.
 - Do not bring back constellation lines or the wireframe sphere.
 - Do not replace the barley end frame with a sharper, unrelated field photograph. That is what made the scroll feel like a different site.

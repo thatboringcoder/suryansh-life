@@ -586,12 +586,12 @@ function mountFieldScene(): void {
     const gather = smoothstep(0.42, 0.64, progress);
     const firefly = spark.lag > 0.94 ? 1 : 0;
     const appearField = firefly * smoothstep(0.1, 0.22, progress) * (1 - gather * 0.2);
-    const appearCore = smoothstep(0.38 + spark.lag * 0.12, 0.6, progress);
+    const appearCore = smoothstep(0.34 + spark.lag * 0.1, 0.54, progress);
     const appear = Math.max(appearField, appearCore);
     const depth = clamp(1 - Math.abs(spark.z) * 0.38, 0.28, 1);
     const blink =
       firefly && gather < 0.25 ? 0.55 + 0.45 * Math.sin(spark.seed * 3 + performance.now() * 0.0024) : 1;
-    const lift = (0.1 + spark.heat * 0.24) * (1 - gather * 0.22);
+    const lift = 0.14 + spark.heat * 0.28 + gather * 0.08;
     return appear * depth * lift * blink;
   };
 
@@ -639,7 +639,7 @@ function mountFieldScene(): void {
         ctx.lineTo(spark.x, spark.y);
         ctx.stroke();
       }
-      ctx.globalAlpha = Math.min(0.85, alpha);
+      ctx.globalAlpha = Math.min(0.72, alpha);
       if (Math.abs(spark.z) > 0.5) {
         ctx.drawImage(softSprite, spark.x - size * 2.1, spark.y - size * 2.1, size * 4.2, size * 4.2);
       } else {
