@@ -62,6 +62,11 @@ export const siteConfig: SiteConfig = defineSiteConfig({
     ],
     explore: [
       {
+        title: "Showcase",
+        description: "Try RideSure, my two-wheeler tyre photo experiment.",
+        href: "/showcase",
+      },
+      {
         title: "Home",
         description: "Minimal single-screen landing page.",
         href: "/",
@@ -92,6 +97,7 @@ export const siteConfig: SiteConfig = defineSiteConfig({
       { path: "/", label: "HOME" },
       { path: "/blog", label: "BLOG" },
       { path: "/explore", label: "EXPLORE" },
+      { path: "/showcase", label: "SHOWCASE" },
       { path: "/friends", label: "FRIENDS" },
       { path: "/about", label: "ABOUT" },
       { path: "/tag", label: "TAGS" },
