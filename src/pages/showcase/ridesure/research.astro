@@ -1,0 +1,80 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { Content } from "../../../research/RideSure.md";
+---
+
+<BaseLayout title="RideSure research" showTitleTemplate>
+  <main class="page">
+    <nav class="mb-8 flex flex-wrap gap-5 font-semibold text-primary">
+      <a href="/showcase/ridesure">← RideSure demo</a>
+      <a href="/RideSure-research.md" download>Download Markdown ↓</a>
+    </nav>
+    <article><Content /></article>
+  </main>
+</BaseLayout>
+<style>
+  article {
+    max-width: 52rem;
+    margin: auto;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+  }
+  article :global(h1),
+  article :global(h2) {
+    font-family: var(--font-expressive);
+    font-weight: 700;
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+  }
+  article :global(h1) {
+    font-size: clamp(1.95rem, 4.6vw, 3.1rem);
+  }
+  article :global(h2) {
+    margin-top: 2rem;
+    font-size: 1.6rem;
+  }
+  article :global(p),
+  article :global(li) {
+    margin: 1rem 0;
+  }
+  article :global(a) {
+    color: var(--primary);
+    text-decoration: underline;
+  }
+  article :global(ol) {
+    list-style: decimal;
+    padding-left: 1.5rem;
+  }
+  article :global(ul) {
+    list-style: disc;
+    padding-left: 1.5rem;
+  }
+  article :global(table) {
+    display: block;
+    overflow: auto;
+    margin-top: 1.2rem;
+    font-size: 0.93rem;
+    line-height: 1.55;
+  }
+  article :global(th),
+  article :global(td) {
+    text-align: left;
+    vertical-align: top;
+    padding: 0.8rem;
+    border-bottom: 1px solid var(--border);
+  }
+  article :global(th) {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+  }
+  article :global(td:first-child) {
+    font-weight: 700;
+    min-width: 8rem;
+  }
+  article :global(td:nth-child(2)) {
+    min-width: 16rem;
+  }
+  article :global(td:last-child) {
+    min-width: 10rem;
+  }
+</style>

@@ -14,7 +14,25 @@ class RidePhoto extends HTMLElement {
     let api = "",
       expires = 0,
       result = "";
+    const concern = this.querySelector<HTMLTextAreaElement>("#concern")!;
+    const fields = [concern, input("#make"), input("#model")];
+    let guided = false;
+    function evidence() {
+      el("#evidence").textContent =
+        result && guided && concern.value.trim()
+          ? "The score uses the photo alone. A general flag cannot confirm the specific concern you described."
+          : "";
+    }
+    function resetGuide() {
+      guided = false;
+      el("#guidance").hidden = true;
+      el("#guide-status").textContent = "";
+      evidence();
+    }
+    fields.forEach((field) => (field.oninput = resetGuide));
     function busy(value: boolean) {
+      btn("guide").disabled = value;
+      fields.forEach((f) => (f.disabled = value));
       btn("browse").disabled =
         btn("camera").disabled =
         btn("clear").disabled =
@@ -28,6 +46,7 @@ class RidePhoto extends HTMLElement {
       consent.checked = false;
       note.textContent = "";
       result = "";
+      evidence();
       output.value = "Waiting for a photo";
       el("#score").textContent = "";
       el(".track i").style.width = "0";
@@ -59,7 +78,74 @@ class RidePhoto extends HTMLElement {
           "Live scoring runs on my laptop during test sessions. Try again later.";
       }
     }
-    btn("clear").onclick = clear;
+    btn("guide").onclick = async () => {
+      const [concern, make, model] = fields.map((f) => f.value.trim());
+      resetGuide();
+      const msg = el("#guide-status");
+      if (!concern && !make && !model) {
+        msg.textContent = "Add a concern or a make and model first.";
+        return;
+      }
+      if (Boolean(make) !== Boolean(model)) {
+        msg.textContent = "Enter both make and model, or leave both blank.";
+        return;
+      }
+      busy(true);
+      msg.textContent = "Preparing guidance…";
+      try {
+        if (!(Date.now() < expires)) throw Error();
+        const response = await fetch(api + "/guide", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ concern, make, model }),
+          signal: AbortSignal.timeout(15000),
+          credentials: "omit",
+          redirect: "error",
+        });
+        if (!response.ok) throw Error();
+        const data = await response.json();
+        if (typeof data.tip !== "string" || !Array.isArray(data.history))
+          throw Error();
+        el("#tip").textContent = data.tip;
+        const summary = data.history
+          .map(
+            (r: { yr: number; inspections: number; tyre_failures: number }) =>
+              r.yr +
+              " · " +
+              r.tyre_failures +
+              " of " +
+              r.inspections +
+              " inspections recorded a tyre failure.",
+          )
+          .join(" ");
+        el("#history").textContent = make
+          ? summary
+            ? "Great Britain · " +
+              make +
+              " " +
+              model +
+              ". " +
+              summary +
+              " These are historical counts for the model name only. They cannot establish the condition of this vehicle."
+            : "No matching make and model in the GB sample. No manufacturer or recall check performed."
+          : "";
+        el("#source").hidden = !make;
+        guided = true;
+        el("#guidance").hidden = false;
+        msg.textContent = "";
+        evidence();
+      } catch {
+        msg.textContent =
+          "Guidance is unavailable. You can still try the photo check.";
+      } finally {
+        busy(false);
+      }
+    };
+    btn("clear").onclick = () => {
+      clear();
+      fields.forEach((f) => (f.value = ""));
+      resetGuide();
+    };
     consent.onchange = () => busy(false);
     for (const [id, field] of [
       ["camera", "#capture"],
@@ -131,7 +217,13 @@ class RidePhoto extends HTMLElement {
           : "No defect flagged";
         el("#score").textContent = "Model score · " + n.toFixed(4);
         el(".track i").style.width = 100 * n + "%";
-        result = "005-combined," + n + "," + data.flag;
+        result =
+          "RideSure 005 · " +
+          output.value +
+          " · score " +
+          n +
+          " · threshold 0.50";
+        evidence();
         note.textContent =
           "Analysis complete. Save your result or try another angle.";
         btn("download").hidden = false;
@@ -143,11 +235,26 @@ class RidePhoto extends HTMLElement {
       }
     };
     btn("download").onclick = () => {
-      const rows = ["model,score,flag", result];
+      const rows = [
+        "RideSure research report",
+        new Date().toISOString(),
+        result,
+      ];
+      if (guided)
+        rows.push(
+          "Vehicle · " + [fields[1].value, fields[2].value].join(" ").trim(),
+          "Rider note · " + concern.value,
+          "Guidance · " + el("#tip").textContent,
+          el("#history").textContent || "",
+          el("#evidence").textContent || "",
+        );
+      rows.push(
+        "This prototype cannot confirm tyre safety. No manufacturer or recall check was performed.",
+      );
       const a = document.createElement("a");
-      a.download = "ridesure-" + Date.now() + ".csv";
+      a.download = "ridesure-" + Date.now() + ".txt";
       a.href = URL.createObjectURL(
-        new Blob([rows.join("\n")], { type: "text/csv" }),
+        new Blob([rows.join("\n")], { type: "text/plain;charset=utf-8" }),
       );
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 5000);
