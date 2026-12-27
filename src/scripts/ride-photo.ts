@@ -10,11 +10,10 @@ class RidePhoto extends HTMLElement {
     const consent = input('[type="checkbox"]');
     const status = el("#status"),
       note = el("#feedback");
-    const outputs = this.querySelectorAll("output"),
-      bars = this.querySelectorAll("i");
+    const output = this.querySelector("output")!;
     let api = "",
       expires = 0,
-      result: number[] = [];
+      result = "";
     function busy(value: boolean) {
       btn("browse").disabled =
         btn("camera").disabled =
@@ -28,9 +27,10 @@ class RidePhoto extends HTMLElement {
       canvas.width = canvas.height = 1;
       consent.checked = false;
       note.textContent = "";
-      result = [];
-      outputs.forEach((o) => (o.value = "—"));
-      bars.forEach((b) => (b.style.width = "0"));
+      result = "";
+      output.value = "Waiting for a photo";
+      el("#score").textContent = "";
+      el(".track i").style.width = "0";
       busy(false);
     }
     async function connect() {
@@ -93,7 +93,7 @@ class RidePhoto extends HTMLElement {
     btn("send").onclick = async () => {
       if (!consent.checked || canvas.hidden) return;
       busy(true);
-      note.textContent = "Comparing the same photo across three models…";
+      note.textContent = "Analysing your tyre photo…";
       try {
         if (!(Date.now() < expires)) throw Error();
         const body = await new Promise<Blob | null>((r) =>
@@ -115,25 +115,25 @@ class RidePhoto extends HTMLElement {
         const data = await response.json();
         if (data.retake) {
           note.textContent =
-            "No scores issued. Retake in better light or use a larger image.";
+            "No score issued. Retake in better light or use a larger image.";
           return;
         }
+        const n = data.score;
         if (
-          !Array.isArray(data.scores) ||
-          data.scores.length !== 3 ||
-          !data.scores.every(
-            (n: number) => Number.isFinite(n) && n >= 0 && n <= 1,
-          )
+          !Number.isFinite(n) ||
+          n < 0 ||
+          n > 1 ||
+          typeof data.flag !== "boolean"
         )
           throw Error();
-        result = data.scores;
-        result.forEach((n, i) => {
-          outputs[i].value =
-            n.toFixed(4) + (n >= 0.5 ? " · Flag" : " · No flag");
-          bars[i].style.width = 100 * n + "%";
-        });
+        output.value = data.flag
+          ? "Possible defect flagged"
+          : "No defect flagged";
+        el("#score").textContent = "Model score · " + n.toFixed(4);
+        el(".track i").style.width = 100 * n + "%";
+        result = "005-combined," + n + "," + data.flag;
         note.textContent =
-          "Comparison complete. Save scores before choosing another photo.";
+          "Analysis complete. Save your result or try another angle.";
         btn("download").hidden = false;
       } catch {
         note.textContent =
@@ -143,13 +143,7 @@ class RidePhoto extends HTMLElement {
       }
     };
     btn("download").onclick = () => {
-      const rows = [
-        "model,score,threshold",
-        ...result.map(
-          (n, i) =>
-            ["004-clean", "004-mixed", "005-combined"][i] + "," + n + ",0.5",
-        ),
-      ];
+      const rows = ["model,score,flag", result];
       const a = document.createElement("a");
       a.download = "ridesure-" + Date.now() + ".csv";
       a.href = URL.createObjectURL(

@@ -63,7 +63,7 @@ export const siteConfig: SiteConfig = defineSiteConfig({
     explore: [
       {
         title: "Showcase",
-        description: "Try RideSure, my two-wheeler tyre photo experiment.",
+        description: "Browse my projects and try live demos.",
         href: "/showcase",
       },
       {
