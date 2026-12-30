@@ -11,33 +11,54 @@
     if (window.__topLoaderInitialized) return;
     window.__topLoaderInitialized = true;
 
-    let timer = 0;
+    const SLOW_MS = 520;
+    let showTimer = 0;
+    let finishTimer = 0;
+    let visible = false;
 
     const getBar = () => document.getElementById("top-progress-bar");
+
+    const hide = () => {
+      const bar = getBar();
+      if (!bar) return;
+      visible = false;
+      bar.style.opacity = "0";
+      window.setTimeout(() => {
+        if (!visible) bar.style.width = "0%";
+      }, 200);
+    };
 
     const start = () => {
       const bar = getBar();
       if (!bar) return;
-      clearTimeout(timer);
+      clearTimeout(showTimer);
+      clearTimeout(finishTimer);
+      visible = false;
       bar.style.transition = "none";
       bar.style.width = "0%";
-      bar.style.opacity = "1";
-      requestAnimationFrame(() => {
-        bar.style.transition = "width 380ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease";
-        bar.style.width = "78%";
-      });
+      bar.style.opacity = "0";
+      showTimer = window.setTimeout(() => {
+        visible = true;
+        bar.style.opacity = "1";
+        requestAnimationFrame(() => {
+          bar.style.transition = "width 380ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease";
+          bar.style.width = "78%";
+        });
+      }, SLOW_MS);
     };
 
     const done = () => {
       const bar = getBar();
-      if (!bar) return;
-      bar.style.width = "100%";
-      timer = window.setTimeout(() => {
-        bar.style.opacity = "0";
-        window.setTimeout(() => {
+      clearTimeout(showTimer);
+      if (!bar || !visible) {
+        if (bar) {
+          bar.style.opacity = "0";
           bar.style.width = "0%";
-        }, 200);
-      }, 140);
+        }
+        return;
+      }
+      bar.style.width = "100%";
+      finishTimer = window.setTimeout(hide, 140);
     };
 
     document.addEventListener("astro:before-preparation", start);

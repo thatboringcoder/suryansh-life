@@ -1,0 +1,53 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<span
+  class:list={["spin-mark inline-flex shrink-0 items-center justify-center", className]}
+  aria-hidden="true"
+>
+  <svg viewBox="0 0 48 48" width="28" height="28" fill="none">
+    <circle cx="24" cy="24" r="16.5" stroke="currentColor" stroke-width="1.6" opacity="0.55"
+    ></circle>
+    <ellipse
+      cx="24"
+      cy="24"
+      rx="16.5"
+      ry="6.2"
+      stroke="currentColor"
+      stroke-width="1.2"
+      opacity="0.35"></ellipse>
+    <path d="M24 7.5v33" stroke="currentColor" stroke-width="1.2" opacity="0.4"></path>
+    <path
+      d="M24 24 33.5 14.5"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"></path>
+    <circle cx="33.5" cy="14.5" r="2.4" fill="currentColor"></circle>
+  </svg>
+</span>
+
+<style>
+  .spin-mark {
+    color: var(--primary);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .spin-mark svg {
+      animation: spin-mark-precess 9s linear infinite;
+    }
+  }
+
+  @keyframes spin-mark-precess {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+</style>

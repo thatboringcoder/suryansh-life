@@ -1,0 +1,37 @@
+---
+interface Props {
+  kind: "frost" | "night-sky";
+}
+
+const { kind } = Astro.props;
+---
+
+{
+  kind === "frost" ? (
+    <p class="photo-credit">
+      Frost:{" "}
+      <a href="https://commons.wikimedia.org/wiki/File:Fern_Frost.JPG">RonRochester</a>,{" "}
+      <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.
+    </p>
+  ) : (
+    <p class="photo-credit">
+      Night sky:{" "}
+      <a href="https://commons.wikimedia.org/wiki/File:Milky_Way_Night_Sky.webm">Johann Mynhardt</a>,{" "}
+      <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>.
+    </p>
+  )
+}
+
+<style>
+  .photo-credit {
+    margin: 1.75rem 0 0;
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    line-height: 1.45;
+  }
+
+  .photo-credit a {
+    color: inherit;
+    text-underline-offset: 2px;
+  }
+</style>

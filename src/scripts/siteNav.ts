@@ -12,12 +12,28 @@ function getTopButton(): HTMLElement | null {
   return document.getElementById("site-nav-top");
 }
 
-function syncNavState(): void {
+function homeNavSurface(): "video" | "page" {
+  const notes = document.getElementById("latest-notes");
+  if (notes instanceof HTMLElement) {
+    return notes.getBoundingClientRect().top < window.innerHeight * 0.72
+      ? "page"
+      : "video";
+  }
+  const stage = document.querySelector(".home-stage");
+  if (!(stage instanceof HTMLElement)) return "video";
+  return stage.getBoundingClientRect().bottom > 96 ? "video" : "page";
+}
+
+function syncNavSurface(): void {
   const path: string = stripBase(window.location.pathname);
   const root = getNavRoot();
-  if (root) {
-    root.setAttribute("data-surface", path === "/" ? "video" : "page");
-  }
+  const surface = path === "/" ? homeNavSurface() : "page";
+  if (root && root.dataset.surface !== surface) root.dataset.surface = surface;
+}
+
+function syncNavState(): void {
+  syncNavSurface();
+  const path = stripBase(window.location.pathname);
 
   document.querySelectorAll<HTMLElement>("[data-nav-item]").forEach((el) => {
     const rawHref: string | null = el.getAttribute("data-nav-href");
@@ -52,7 +68,7 @@ function handleNavClick(event: MouseEvent): void {
   }
 
   if (target.closest("#site-nav-top")) {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   }
 }
 
@@ -61,9 +77,14 @@ export function initSiteNav(): void {
     initialized = true;
 
     document.addEventListener("click", handleNavClick);
-    window.addEventListener("scroll", updateScrollTopVisibility, {
-      passive: true,
-    });
+    window.addEventListener(
+      "scroll",
+      () => {
+        updateScrollTopVisibility();
+        syncNavSurface();
+      },
+      { passive: true },
+    );
     window.addEventListener("resize", updateScrollTopVisibility, {
       passive: true,
     });

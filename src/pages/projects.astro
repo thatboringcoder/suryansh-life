@@ -1,0 +1,91 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import FlatGrid from "@/components/FlatGrid.astro";
+import DecorativeCard from "@/components/DecorativeCard.astro";
+import DecorativeIndex from "@/components/DecorativeIndex.astro";
+import DecorativeTitle from "@/components/DecorativeTitle.astro";
+import ExpressiveItalic from "@/components/expressive/ExpressiveItalic.astro";
+import SpinMark from "@/components/SpinMark.astro";
+
+const projects = [
+  {
+    title: "suryansh-life",
+    description: "Personal Website.",
+    href: "https://github.com/thatboringcoder/suryansh-life",
+  },
+  {
+    title: "skynet-shield",
+    description: "A VPN service that can withstand rogue network security.",
+    href: "https://github.com/thatboringcoder/skynet-shield",
+  },
+  {
+    title: "mental_health_matters",
+    description:
+      "A short ML project to study the impact of social media on students. Dataset by shivasingh4945. Hope it turns out good.",
+    href: "https://github.com/thatboringcoder/mental_health_matters",
+  },
+  {
+    title: "practical_ML",
+    description:
+      "Code that i have referenced and tweaked from hands_on_ml book just for learning purpose.",
+    href: "https://github.com/thatboringcoder/practical_ML",
+  },
+  {
+    title: "2sync",
+    description:
+      "A workaround to sync between my linux machine and android device using gdrive.",
+    href: "https://github.com/thatboringcoder/2sync",
+  },
+  {
+    title: "Busy_Life",
+    description: "Just a small Qt Side project for fun.",
+    href: "https://github.com/thatboringcoder/Busy_Life",
+  },
+  {
+    title: "suryansh-portfolio",
+    description: "Just a Intuition.",
+    href: "https://github.com/thatboringcoder/suryansh-portfolio",
+  },
+  {
+    title: "mood-muse",
+    description: "Just a small project",
+    href: "https://github.com/thatboringcoder/mood-muse",
+  },
+  {
+    title: "Checkbox",
+    description: "test project.",
+    href: "https://github.com/thatboringcoder/Checkbox",
+  },
+  {
+    title: "test_run",
+    description: "Just a test",
+    href: "https://github.com/thatboringcoder/test_run",
+  },
+];
+---
+
+<BaseLayout title="Projects" showTitleTemplate>
+  <main class="page" data-world="projects">
+    <h1 class="page-title flex items-center gap-3">
+      <SpinMark />
+      <ExpressiveItalic>Projects</ExpressiveItalic>
+    </h1>
+    <p class="page-subtitle mb-8">Public repositories.</p>
+    <FlatGrid>
+      {
+        projects.map((project, index) => (
+          <DecorativeCard>
+            <DecorativeIndex>
+              {index < 9 ? `0${index + 1}` : index + 1}
+            </DecorativeIndex>
+            <DecorativeTitle
+              href={project.href}
+              title={project.title}
+              description={project.description}
+            />
+          </DecorativeCard>
+        ))
+      }
+    </FlatGrid>
+  </main>
+</BaseLayout>
